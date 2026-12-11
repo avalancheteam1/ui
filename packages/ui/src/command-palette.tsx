@@ -1,14 +1,14 @@
 'use client'
 
 import { Search } from 'lucide-react'
-import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useId, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
 import { Dialog } from './dialog'
 import { isComposing } from './internal/is-composing'
 import { useControlled } from './internal/use-controlled'
 import { cn } from './utils'
 import { useLabels } from './labels'
 
-export interface CommandItem {
+interface CommandItemBase {
   id: string
   label: string
   /** Heading the item is listed under. Items without a group come first. */
@@ -18,8 +18,13 @@ export interface CommandItem {
   keywords?: string[]
   /** Display-only hint, e.g. "G D". */
   shortcut?: string
-  onSelect: () => void
 }
+
+/**
+ * With `href` the item is a real link: Cmd/Ctrl-click, middle-click and Cmd/Ctrl+Enter open it in a new tab.
+ * A plain click or Enter runs `onSelect` (your router's navigate) or, without one, follows the link.
+ */
+export type CommandItem = CommandItemBase & ({ onSelect: () => void; href?: string } | { href: string; onSelect?: () => void })
 
 export interface CommandPaletteLabels {
   title: string
@@ -87,7 +92,8 @@ function Palette({ items, placeholder, empty, onClose }: { items: CommandItem[];
 
   function run(item: CommandItem) {
     onClose()
-    item.onSelect()
+    if (item.onSelect) item.onSelect()
+    else if (item.href) window.location.assign(item.href)
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -98,7 +104,9 @@ function Palette({ items, placeholder, empty, onClose }: { items: CommandItem[];
       setActive((flat.indexOf(current!) + move + flat.length) % flat.length)
     } else if (e.key === 'Enter' && current && !isComposing(e)) {
       e.preventDefault()
-      run(current)
+      // Cmd/Ctrl+Enter: new tab, like Cmd/Ctrl-click; the palette stays open for the next one.
+      if (current.href && (e.metaKey || e.ctrlKey)) window.open(current.href, '_blank', 'noopener')
+      else run(current)
     }
   }
 
@@ -129,24 +137,36 @@ function Palette({ items, placeholder, empty, onClose }: { items: CommandItem[];
             {g && <div className="px-2 py-1.5 text-xs font-medium tracking-wide text-fg-muted uppercase">{g}</div>}
             {shown
               .filter((i) => (i.group ?? '') === g)
-              .map((i) => (
-                <div
-                  key={i.id}
-                  id={`${id}-${i.id}`}
-                  role="option"
-                  aria-selected={i === current}
-                  onClick={() => run(i)}
-                  onMouseMove={() => setActive(flat.indexOf(i))}
-                  className={cn(
-                    'flex min-h-control-md cursor-pointer items-center gap-3 rounded-control px-2 text-sm text-fg',
-                    i === current && 'bg-surface-2 text-fg-strong',
-                  )}
-                >
-                  {i.icon && <span aria-hidden="true" className="shrink-0 text-fg-muted [&_svg]:size-4">{i.icon}</span>}
-                  <span className="min-w-0 flex-1 truncate">{i.label}</span>
-                  {i.shortcut && <kbd className="shrink-0 rounded-chip border border-border px-1.5 text-xs text-fg-muted">{i.shortcut}</kbd>}
-                </div>
-              ))}
+              .map((i) => {
+                const Tag = i.href ? 'a' : 'div'
+                return (
+                  <Tag
+                    key={i.id}
+                    id={`${id}-${i.id}`}
+                    role="option"
+                    aria-selected={i === current}
+                    href={i.href}
+                    // Focus stays in the search field (aria-activedescendant), also after a Ctrl-click that keeps the palette open.
+                    tabIndex={-1}
+                    onMouseDown={(e: MouseEvent) => e.preventDefault()}
+                    onClick={(e: MouseEvent) => {
+                      // Modified clicks on a link are the browser's (new tab, new window); middle-click never reaches onClick.
+                      if (i.href && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) return
+                      e.preventDefault()
+                      run(i)
+                    }}
+                    onMouseMove={() => setActive(flat.indexOf(i))}
+                    className={cn(
+                      'flex min-h-control-md cursor-pointer items-center gap-3 rounded-control px-2 text-sm text-fg',
+                      i === current && 'bg-surface-2 text-fg-strong',
+                    )}
+                  >
+                    {i.icon && <span aria-hidden="true" className="shrink-0 text-fg-muted [&_svg]:size-4">{i.icon}</span>}
+                    <span className="min-w-0 flex-1 truncate">{i.label}</span>
+                    {i.shortcut && <kbd className="shrink-0 rounded-chip border border-border px-1.5 text-xs text-fg-muted">{i.shortcut}</kbd>}
+                  </Tag>
+                )
+              })}
           </div>
         ))}
         <p role="status" className={cn('px-2 py-6 text-center text-sm text-fg-muted', flat.length && 'hidden')}>

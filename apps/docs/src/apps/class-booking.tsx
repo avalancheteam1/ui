@@ -56,6 +56,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useHashParam } from '../hash-param'
 
 export const meta = { name: 'Class booking', description: 'A fictional studio network where people find classes, book a spot and show their pass.', order: 3 }
 
@@ -241,11 +242,11 @@ function Meta({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   )
 }
 
-function ClassCard({ c, pass, onOpen }: { c: StudioClass; pass?: Pass; onOpen: () => void }) {
+function ClassCard({ c, pass, href }: { c: StudioClass; pass?: Pass; href: string }) {
   return (
     <Button
       variant="plain"
-      onClick={onOpen}
+      render={<a href={href} />}
       className="group flex w-full items-stretch justify-start gap-4 rounded-card border border-border bg-surface p-4 text-left font-normal whitespace-normal shadow-card transition-colors duration-(--t1-duration) hover:border-border-strong"
     >
       <DateBlock c={c} />
@@ -300,13 +301,13 @@ function Explore({
   passes,
   filters,
   setFilters,
-  onOpen,
+  href,
 }: {
   query: string
   passes: Pass[]
   filters: Filters
   setFilters: (f: Filters) => void
-  onOpen: (id: string) => void
+  href: (id: string) => string
 }) {
   const [layout, setLayout] = useState('list')
   const [demo, setDemo] = useState<DemoState>('full')
@@ -376,7 +377,7 @@ function Explore({
         <div aria-live="polite">
           {selectedClass ? (
             <div className="max-w-xl">
-              <ClassCard c={selectedClass} pass={passFor(selectedClass.id)} onOpen={() => onOpen(selectedClass.id)} />
+              <ClassCard c={selectedClass} pass={passFor(selectedClass.id)} href={href(selectedClass.id)} />
             </div>
           ) : (
             <p className="text-sm text-fg-muted">
@@ -391,7 +392,7 @@ function Explore({
       <ul className="grid gap-4 md:grid-cols-2" aria-label="Classes">
         {shown.map((c) => (
           <li key={c.id} className="flex">
-            <ClassCard c={c} pass={passFor(c.id)} onOpen={() => onOpen(c.id)} />
+            <ClassCard c={c} pass={passFor(c.id)} href={href(c.id)} />
           </li>
         ))}
       </ul>
@@ -803,13 +804,13 @@ function MyBookings({
   passes,
   onShow,
   onCancel,
-  onOpen,
+  href,
   onExplore,
 }: {
   passes: Pass[]
   onShow: (p: Pass) => void
   onCancel: (p: Pass) => void
-  onOpen: (id: string) => void
+  href: (id: string) => string
   onExplore: () => void
 }) {
   return (
@@ -838,7 +839,7 @@ function MyBookings({
                         <span className="font-mono text-xs text-fg-muted">{p.code}</span>
                       </div>
                       <h3 className="font-heading text-lg leading-snug font-medium text-fg-strong">
-                        <Button variant="plain" onClick={() => onOpen(c.id)} className="block text-left font-medium whitespace-normal hover:text-fg-accent">
+                        <Button variant="plain" render={<a href={href(c.id)} />} className="block text-left font-medium whitespace-normal hover:text-fg-accent">
                           {c.title}
                         </Button>
                       </h3>
@@ -986,7 +987,8 @@ type View = 'explore' | 'bookings' | 'teach'
 
 export default function ClassBooking() {
   const [view, setView] = useState<View>('explore')
-  const [openId, setOpenId] = useState<string | null>(null)
+  // The open class lives in the URL, so class cards are links (new tab works) and Back closes the detail.
+  const [openId, classHref, setOpenId] = useHashParam('class')
   const [query, setQuery] = useState('')
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
   const [passes, setPasses] = useState<Pass[]>([{ code: 'A9-VIE-7K3M2Q', classId: 'vie-wheel', name: ME, status: 'confirmed' }])
@@ -996,11 +998,7 @@ export default function ClassBooking() {
   const openClass = openId ? CLASSES.find((c) => c.id === openId) : null
   const go = (v: View) => {
     setView(v)
-    setOpenId(null)
-  }
-  const open = (id: string) => {
-    setView('explore')
-    setOpenId(id)
+    if (openId) setOpenId(null)
   }
 
   function booked(c: StudioClass, form: BookingForm) {
@@ -1058,7 +1056,7 @@ export default function ClassBooking() {
       </header>
 
       <div className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        {view === 'explore' && openClass ? (
+        {openClass ? (
           <ClassDetail
             c={openClass}
             pass={passes.find((p) => p.classId === openClass.id)}
@@ -1067,7 +1065,7 @@ export default function ClassBooking() {
             onShowPass={(p) => setQr({ pass: p, open: true })}
           />
         ) : view === 'explore' ? (
-          <Explore query={query} passes={passes} filters={filters} setFilters={setFilters} onOpen={open} />
+          <Explore query={query} passes={passes} filters={filters} setFilters={setFilters} href={classHref} />
         ) : view === 'bookings' ? (
           <MyBookings
             passes={passes}
@@ -1076,7 +1074,7 @@ export default function ClassBooking() {
               setPasses((ps) => ps.filter((x) => x.code !== p.code))
               toast('Booking cancelled', { description: 'Your spot went to the next person on the waitlist.' })
             }}
-            onOpen={open}
+            href={classHref}
             onExplore={() => go('explore')}
           />
         ) : (

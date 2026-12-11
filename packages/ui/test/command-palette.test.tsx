@@ -51,3 +51,26 @@ it('Enter during IME composition does not run the command', () => {
   fireEvent.keyDown(input, { key: 'Enter' })
   expect(a).toHaveBeenCalledOnce()
 })
+
+it('href items are links: plain click runs onSelect, Ctrl+click and Ctrl+Enter leave it to a new tab', async () => {
+  const user = userEvent.setup()
+  const onSelect = vi.fn()
+  const open = vi.spyOn(window, 'open').mockReturnValue(null)
+  render(<CommandPalette open items={[{ id: 'a', label: 'Alpha', href: '/alpha', onSelect }]} />)
+  const option = await screen.findByRole('option', { name: 'Alpha' })
+  expect(option).toHaveAttribute('href', '/alpha')
+
+  await user.keyboard('{Control>}')
+  await user.click(option)
+  await user.keyboard('{/Control}')
+  expect(onSelect).not.toHaveBeenCalled()
+
+  // Focus stayed in the search field, so Ctrl+Enter still reaches the palette.
+  await user.keyboard('{Control>}{Enter}{/Control}')
+  expect(open).toHaveBeenCalledWith('/alpha', '_blank', 'noopener')
+  expect(onSelect).not.toHaveBeenCalled()
+
+  await user.click(option)
+  expect(onSelect).toHaveBeenCalledOnce()
+  open.mockRestore()
+})

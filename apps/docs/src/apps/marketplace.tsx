@@ -55,6 +55,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useHashParam } from '../hash-param'
 
 export const meta = {
   name: 'Marketplace',
@@ -213,7 +214,8 @@ export default function Marketplace() {
   const [awardTab, setAwardTab] = useState<AwardTab>('overview')
   const [plugins, setPlugins] = useState(INITIAL_PLUGINS)
   const [scores, setScores] = useState(INITIAL_SCORES)
-  const [openId, setOpenId] = useState<string | null>(null)
+  // The open plugin lives in the URL, so plugin cards are links (new tab works) and Back closes the dialog.
+  const [openId, pluginHref, setOpenId] = useHashParam('plugin')
   const [submitOpen, setSubmitOpen] = useState(false)
   const [mineOnly, setMineOnly] = useState(false)
 
@@ -241,7 +243,7 @@ export default function Marketplace() {
   const browser = (
     <PluginBrowser
       plugins={mineOnly ? plugins.filter((p) => p.authors.includes(ME)) : plugins}
-      onOpen={setOpenId}
+      href={pluginHref}
       onSubmit={() => setSubmitOpen(true)}
     />
   )
@@ -637,11 +639,11 @@ const PAGE_SIZE = 6
 
 function PluginBrowser({
   plugins,
-  onOpen,
+  href,
   onSubmit,
 }: {
   plugins: Plugin[]
-  onOpen: (id: string) => void
+  href: (id: string) => string
   onSubmit: () => void
 }) {
   const [query, setQuery] = useState('')
@@ -743,7 +745,7 @@ function PluginBrowser({
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((p) => (
             <li key={p.id}>
-              <PluginCard plugin={p} onOpen={() => onOpen(p.id)} />
+              <PluginCard plugin={p} href={href(p.id)} />
             </li>
           ))}
         </ul>
@@ -783,16 +785,16 @@ function PluginStats({ plugin: p }: { plugin: Plugin }) {
   )
 }
 
-function PluginCard({ plugin: p, onOpen }: { plugin: Plugin; onOpen: () => void }) {
+function PluginCard({ plugin: p, href }: { plugin: Plugin; href: string }) {
   return (
-    <Card className="relative flex h-full flex-col gap-4 p-5 transition-colors hover:border-border-strong has-[button:focus-visible]:outline-2 has-[button:focus-visible]:outline-offset-2 has-[button:focus-visible]:outline-focus">
+    <Card className="relative flex h-full flex-col gap-4 p-5 transition-colors hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus">
       <div className="flex items-start gap-3">
         <Avatar name={p.name} />
         <div className="min-w-0 flex-1">
           <h3 className="font-heading font-medium text-fg-strong">
             <Button
               variant="plain"
-              onClick={onOpen}
+              render={<a href={href} />}
               className="block text-left font-medium whitespace-normal focus-visible:outline-none after:absolute after:inset-0 after:rounded-card"
             >
               {p.name}

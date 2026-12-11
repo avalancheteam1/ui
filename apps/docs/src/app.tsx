@@ -99,10 +99,6 @@ function Loading({ label }: { label: string }) {
   )
 }
 
-const go = (path: string) => () => {
-  window.location.hash = `#/${path}`
-}
-
 /** Everything the Cmd/Ctrl+K palette can jump to. Description and slug are searchable, not shown. */
 const commands: CommandItem[] = [
   ...GROUPS.flatMap((group) => pages.filter((p) => p.meta.group === group)).map((p) => ({
@@ -110,14 +106,14 @@ const commands: CommandItem[] = [
     label: p.meta.name,
     group: p.meta.group,
     keywords: [p.meta.description, p.slug],
-    onSelect: go(p.slug),
+    href: `#/${p.slug}`,
   })),
   ...apps.map((a) => ({
     id: `app-${a.slug}`,
     label: a.meta.name,
     group: 'Demo apps',
     keywords: [a.meta.description],
-    onSelect: go(`apps/${a.slug}`),
+    href: `#/apps/${a.slug}`,
   })),
 ]
 
@@ -137,7 +133,8 @@ function subscribeHash(cb: () => void) {
 
 function useRoute() {
   const hash = useSyncExternalStore(subscribeHash, () => window.location.hash)
-  return hash.replace(/^#\/?/, '')
+  // ?query is page state (an open drawer, a selected row), not part of the route.
+  return hash.replace(/^#\/?/, '').split('?')[0]!
 }
 
 export const THEME_KEY = 't1-docs-theme'

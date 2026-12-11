@@ -14,7 +14,7 @@ import { Field } from '@avalancheteam1/ui/field'
 import { Heading } from '@avalancheteam1/ui/heading'
 import { IconButton } from '@avalancheteam1/ui/icon-button'
 import { Input } from '@avalancheteam1/ui/input'
-import { Menu, MenuCheckboxItem, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuTrigger } from '@avalancheteam1/ui/menu'
+import { Menu, MenuCheckboxItem, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuLinkItem, MenuSeparator, MenuTrigger } from '@avalancheteam1/ui/menu'
 import { ModalFooter } from '@avalancheteam1/ui/modal-footer'
 import { NavTab, NavTabs } from '@avalancheteam1/ui/nav-tabs'
 import { PageHeader } from '@avalancheteam1/ui/page-header'
@@ -41,6 +41,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
+import { useHashParam } from '../hash-param'
 
 export const meta = { name: 'Admin console', description: 'People, teams and roles for a fictional company workspace.', order: 1 }
 
@@ -192,7 +193,9 @@ function Brand() {
 }
 
 export default function AdminConsole() {
-  const [view, setView] = useState<View>('dashboard')
+  // A profile link opened in a new tab lands on People with that drawer open.
+  const [personId] = useHashParam('person')
+  const [view, setView] = useState<View>(personId ? 'people' : 'dashboard')
   const [people, setPeople] = useState(INITIAL_PEOPLE)
 
   return (
@@ -346,8 +349,12 @@ function People({ people, setPeople }: { people: Person[]; setPeople: (update: (
   const [role, setRole] = useState('all')
   const [page, setPage] = useState(1)
   const [sort, setSort] = useState<Sort | null>({ key: 'started', dir: 'desc' })
-  const [viewing, setViewing] = useState<Person | null>(null)
-  const [drawerOpen, setDrawerOpen] = useState(false)
+  // The open profile lives in the URL, so "Person" links open in a new tab and Back closes the drawer.
+  const [personId, personHref, setPersonId] = useHashParam('person')
+  const open = people.find((p) => p.id === personId) ?? null
+  // Keep the last profile rendered while the drawer animates closed.
+  const [viewing, setViewing] = useState<Person | null>(open)
+  if (open && open !== viewing) setViewing(open)
   const [removing, setRemoving] = useState<Person | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
 
@@ -372,11 +379,6 @@ function People({ people, setPeople }: { people: Person[]; setPeople: (update: (
     toast.success(`${person.name} is now ${next}`)
   }
 
-  function view(person: Person) {
-    setViewing(person)
-    setDrawerOpen(true)
-  }
-
   const columns: Column<Person>[] = [
     {
       key: 'name',
@@ -387,7 +389,7 @@ function People({ people, setPeople }: { people: Person[]; setPeople: (update: (
         <div className="flex items-center gap-3 whitespace-nowrap">
           <Avatar name={p.name} size="sm" />
           <div className="leading-tight">
-            <Button variant="plain" onClick={() => view(p)} className="rounded-chip font-medium text-fg-strong hover:text-fg-accent">
+            <Button variant="plain" render={<a href={personHref(p.id)} />} className="rounded-chip font-medium text-fg-strong hover:text-fg-accent">
               {p.name}
             </Button>
             <p className="text-xs text-fg-muted">@{p.handle}</p>
@@ -425,7 +427,7 @@ function People({ people, setPeople }: { people: Person[]; setPeople: (update: (
           </MenuTrigger>
           {/* bg-surface: MenuLabel (fg-muted) and danger items miss 4.5:1 on the default surface-2 in light theme. */}
           <MenuContent align="end" className="bg-surface">
-            <MenuItem onClick={() => view(p)}>View profile</MenuItem>
+            <MenuLinkItem href={personHref(p.id)}>View profile</MenuLinkItem>
             <MenuSeparator />
             <MenuGroup>
               <MenuLabel>Change role</MenuLabel>
@@ -527,8 +529,8 @@ function People({ people, setPeople }: { people: Person[]; setPeople: (update: (
       </p>
 
       <Drawer
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
+        open={!!open}
+        onOpenChange={(o) => !o && setPersonId(null)}
         title={viewing?.name ?? 'Person'}
         description={viewing ? `Lumen ${officeCity(viewing.office)} office` : undefined}
       >
