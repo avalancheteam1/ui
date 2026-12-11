@@ -1,0 +1,128 @@
+'use client'
+
+import { createContext, use, useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
+import { Button, type ButtonProps } from './button'
+import { FieldErrorsContext } from './field'
+
+type Issue = { message: string; path?: (PropertyKey | { key: PropertyKey })[] }
+type Result<T> = { value: T } | { issues: Issue[] }
+/** Standard Schema v1 (zod, valibot, arktype), typed inline so no schema library is imported. */
+export interface StandardSchema<T = unknown> {
+  '~standard': { validate(value: unknown): Result<T> | Promise<Result<T>> }
+}
+
+export type FormValues = Record<string, FormDataEntryValue | FormDataEntryValue[]>
+
+const SubmittingContext = createContext(false)
+
+/** Warns before the page unloads while `dirty`. */
+export function useUnsavedChangesWarning(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return
+    const handler = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [dirty])
+}
+
+export interface FormProps<T = FormValues> extends Omit<ComponentProps<'form'>, 'onSubmit'> {
+  schema?: StandardSchema<T>
+  /** Receives the (validated) values, typed by the schema's output. May return a promise; the form is submitting until it settles. */
+  onSubmit: (values: T, event: FormEvent<HTMLFormElement>) => unknown
+  /** Server-side errors by field name, merged over validation errors. */
+  errors?: Record<string, ReactNode>
+  warnOnUnsavedChanges?: boolean
+  onDirtyChange?: (dirty: boolean) => void
+}
+
+function readValues(form: HTMLFormElement): FormValues {
+  const values: FormValues = {}
+  for (const [k, v] of new FormData(form)) {
+    const prev = values[k]
+    values[k] = prev === undefined ? v : Array.isArray(prev) ? [...prev, v] : [prev, v]
+  }
+  return values
+}
+
+function firstKey(issue: Issue): string | undefined {
+  const seg = issue.path?.[0]
+  const key = typeof seg === 'object' ? seg?.key : seg
+  return key === undefined ? undefined : String(key)
+}
+
+/** `<form noValidate>` that validates with a Standard Schema, feeds errors to `<Field name>` and tracks submitting and dirty state. */
+export function Form<T = FormValues>({ schema, onSubmit, errors: serverErrors, warnOnUnsavedChanges, onDirtyChange, children, ...props }: FormProps<T>) {
+  const [issues, setIssues] = useState<Record<string, ReactNode>>({})
+  const [submitting, setSubmitting] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  const markDirty = (d: boolean) => {
+    setDirty(d)
+    onDirtyChange?.(d)
+  }
+  useUnsavedChangesWarning(!!warnOnUnsavedChanges && dirty)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    let values: unknown = readValues(form)
+    if (schema) {
+      const result = await schema['~standard'].validate(values)
+      if ('issues' in result) {
+        const next: Record<string, ReactNode> = {}
+        for (const issue of result.issues) {
+          const key = firstKey(issue)
+          if (key !== undefined && !(key in next)) next[key] = issue.message
+        }
+        setIssues(next)
+        // Wait for the errors to render (aria-invalid), then focus the first invalid control.
+        requestAnimationFrame(() => {
+          const el = form.querySelector<HTMLElement>('[aria-invalid="true"]')
+          // Group controls mark a non-focusable container: focus the first focusable inside it.
+          const target = el?.matches('input,select,textarea,button,[tabindex]') ? el : el?.querySelector<HTMLElement>('input:not([type=hidden]),select,textarea,button,[tabindex]:not([tabindex="-1"])') ?? el
+          target?.focus()
+        })
+        return
+      }
+      values = result.value
+    }
+    setIssues({})
+    setSubmitting(true)
+    try {
+      await onSubmit(values as T, event)
+      markDirty(false)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const merged = { ...issues, ...serverErrors }
+  return (
+    <FieldErrorsContext value={Object.keys(merged).length ? merged : null}>
+      <SubmittingContext value={submitting}>
+        <form
+          {...props}
+          
+          noValidate
+          onSubmit={handleSubmit}
+          onInput={(e) => {
+            props.onInput?.(e)
+            markDirty(true)
+            const name = (e.target as HTMLInputElement).name
+            if (name && name in issues) setIssues(({ [name]: _, ...rest }) => rest)
+          }}
+          onChange={(e) => {
+            props.onChange?.(e)
+            markDirty(true)
+          }}
+        >
+          {children}
+        </form>
+      </SubmittingContext>
+    </FieldErrorsContext>
+  )
+}
+
+/** Submit button of a Form: shows `loading` while `onSubmit` is pending. */
+export function FormSubmit(props: Omit<ButtonProps, 'type'>) {
+  return <Button {...props} type="submit" loading={props.loading || use(SubmittingContext)} />
+}

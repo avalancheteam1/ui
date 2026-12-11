@@ -1,0 +1,9 @@
+# CountrySelect
+
+`import { CountrySelect } from '@avalancheteam1/ui/country-select'`
+
+Combobox of countries; values are ISO 3166-1 alpha-2 codes (the search matches names and codes). Props of Combobox (without `options`) plus `codes` (restrict the list) and `locale` (BCP 47, localised names). Also exports `COUNTRY_NAMES` and `flagEmoji(code)`.
+
+```tsx
+<CountrySelect aria-label="Country" value={country} onValueChange={setCountry} />
+```

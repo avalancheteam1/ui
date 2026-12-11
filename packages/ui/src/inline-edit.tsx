@@ -1,0 +1,142 @@
+'use client'
+
+import { Check, Pencil, X } from 'lucide-react'
+import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { IconButton } from './icon-button'
+import { Input } from './input'
+import { cn } from './utils'
+import { isComposing } from './internal/is-composing'
+import { useLabels } from './labels'
+
+export interface InlineEditInputProps {
+  value: string
+  onChange: (value: string) => void
+  onKeyDown: (event: KeyboardEvent) => void
+  disabled: boolean
+  'aria-label': string
+  'aria-invalid'?: boolean
+  'aria-describedby'?: string
+  autoFocus: boolean
+}
+
+export interface InlineEditProps {
+  value: string
+  /** Called with the new value. While the promise is pending the controls are disabled; a rejection keeps edit mode open and shows its message. */
+  onSave: (value: string) => void | Promise<unknown>
+  /** Shown when `value` is empty. */
+  placeholder?: string
+  /** Names the edit button and the input, e.g. "Project name". */
+  label: string
+  /** Custom editor (textarea, select, ...). Receives the props it must spread. Default is `Input`. */
+  renderInput?: (props: InlineEditInputProps) => ReactNode
+  editLabel?: string
+  saveLabel?: string
+  cancelLabel?: string
+  /** Shown when `onSave` rejects without an Error message. */
+  errorText?: string
+  className?: string
+}
+
+/** Click-to-edit text. Enter saves, Escape cancels. */
+export function InlineEdit({
+  value,
+  onSave,
+  placeholder,
+  label,
+  renderInput,
+  editLabel,
+  saveLabel,
+  cancelLabel,
+  errorText,
+  className,
+}: InlineEditProps) {
+  const l = useLabels('inlineEdit', { placeholder, edit: editLabel, save: saveLabel, cancel: cancelLabel, error: errorText })
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(value)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const errorId = useId()
+
+  function open() {
+    setDraft(value)
+    setError(null)
+    setEditing(true)
+  }
+
+  async function save() {
+    if (pending) return
+    setPending(true)
+    setError(null)
+    try {
+      await onSave(draft)
+      setEditing(false)
+    } catch (e) {
+      setError(e instanceof Error && e.message ? e.message : l.error)
+    } finally {
+      setPending(false)
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      if (!pending) setEditing(false)
+    } else if (event.key === 'Enter' && !isComposing(event) && !event.shiftKey && !(event.target instanceof HTMLTextAreaElement)) {
+      event.preventDefault()
+      void save()
+    }
+  }
+
+  if (!editing) {
+    return (
+      <div className={cn('group inline-flex max-w-full items-center gap-1', className)}>
+        <span className={cn('min-w-0 truncate', !value && 'text-fg-muted')}>{value || l.placeholder}</span>
+        <IconButton
+          variant="ghost"
+          size="sm"
+          aria-label={`${l.edit} ${label}`}
+          onClick={open}
+          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:opacity-100"
+        >
+          <Pencil aria-hidden="true" className="size-4" />
+        </IconButton>
+      </div>
+    )
+  }
+
+  const inputProps: InlineEditInputProps = {
+    value: draft,
+    onChange: setDraft,
+    onKeyDown,
+    disabled: pending,
+    'aria-label': label,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': error ? errorId : undefined,
+    autoFocus: true,
+  }
+
+  return (
+    <div className={cn('flex flex-col gap-1', className)}>
+      <div className="flex items-center gap-2">
+        {renderInput ? (
+          renderInput(inputProps)
+        ) : (
+          <Input
+            {...inputProps}
+            onChange={(e) => setDraft(e.target.value)}
+            className="min-w-0 flex-1"
+          />
+        )}
+        <IconButton variant="primary" size="md" aria-label={l.save} loading={pending} onClick={() => void save()}>
+          <Check aria-hidden="true" className="size-4" />
+        </IconButton>
+        <IconButton variant="secondary" size="md" aria-label={l.cancel} disabled={pending} onClick={() => setEditing(false)}>
+          <X aria-hidden="true" className="size-4" />
+        </IconButton>
+      </div>
+      <p id={errorId} role="alert" className="text-sm text-tone-danger empty:hidden">
+        {error}
+      </p>
+    </div>
+  )
+}

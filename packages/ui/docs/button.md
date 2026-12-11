@@ -1,0 +1,15 @@
+# Button
+
+`import { Button, buttonVariants } from '@avalancheteam1/ui/button'`
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `variant` | `'primary' \| 'secondary' \| 'outline' \| 'inverse' \| 'ghost' \| 'danger' \| 'success' \| 'warning' \| 'link' \| 'plain'` | Default `primary`; `inverse` is white on dark (dark on light) for a call to action over imagery; `secondary` is an accent (red) outline for secondary actions; `outline` is a neutral outline for controls that show a value or steer a view (picker triggers, zoom); `danger` is a filled deep red button for destructive actions (darker than the Ava Red primary); `link` is underlined so it reads as a link in running text; `success` and `warning` are filled tone buttons for approve / flag actions; `plain` has no padding, height, background, border or text styling of its own, for custom-shaped clickable areas (cards, logos, tiles): the shape comes from `className`, `size` has no effect, and it keeps `type="button"`, the pointer cursor, the focus ring, the disabled treatment and `render` |
+| `size` | `'sm' \| 'md' \| 'lg'` | Default `md` |
+| `loading` | `boolean` | Spinner, `aria-busy`, disabled |
+| `render` | `ReactElement` | Render another element, e.g. a router link |
+
+```tsx
+<Button variant="secondary" loading={saving} onClick={save}>Save</Button>
+<Button render={<Link to="/members" />}>Members</Button>
+```

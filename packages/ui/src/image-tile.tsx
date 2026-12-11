@@ -1,0 +1,72 @@
+'use client'
+
+import { Upload } from 'lucide-react'
+import { useRef, useState, type ComponentProps } from 'react'
+import { cn } from './utils'
+import { useLabels } from './labels'
+
+const sizes = {
+  sm: 'size-8 text-xs rounded-control',
+  md: 'size-12 text-base rounded-control',
+  lg: 'size-20 text-xl rounded-card',
+  xl: 'size-32 text-3xl rounded-card',
+}
+
+export interface ImageTileProps extends Omit<ComponentProps<'div'>, 'children'> {
+  /** Image URL. Missing or failing to load shows the first letter of `name`. */
+  src?: string | null
+  name: string
+  size?: keyof typeof sizes
+  /** Shows an upload button over the tile; receives the picked image file. */
+  onUpload?: (file: File) => void
+  uploadLabel?: string
+}
+
+/** Square image with an initial-letter fallback and an optional upload overlay. Use `Avatar` for round people images. */
+export function ImageTile({ src, name, size = 'md', onUpload, uploadLabel, className, ...props }: ImageTileProps) {
+  const upload = useLabels('imageTile', { upload: uploadLabel }).upload
+  const [failed, setFailed] = useState<string | null>(null)
+  const input = useRef<HTMLInputElement>(null)
+  const showImage = src && failed !== src
+  return (
+    <div
+      {...props}
+      className={cn(
+        'group relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-surface-hover align-middle font-medium text-fg-strong select-none',
+        sizes[size],
+        className,
+      )}
+    >
+      {showImage ? (
+        <img src={src} alt={name} onError={() => setFailed(src)} className="size-full object-cover" />
+      ) : (
+        <span role="img" aria-label={name} translate="no">
+          {Array.from(name.trim())[0]?.toUpperCase()}
+        </span>
+      )}
+      {onUpload && (
+        <>
+          <input
+            ref={input}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (file) onUpload(file)
+            }}
+          />
+          <button
+            type="button"
+            aria-label={upload}
+            onClick={() => input.current?.click()}
+            className="absolute inset-0 flex cursor-pointer items-center justify-center bg-fg-strong/60 text-background opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
+          >
+            <Upload aria-hidden="true" className="size-1/3" />
+          </button>
+        </>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,192 @@
+'use client'
+
+import { Upload, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
+import { useFieldControlProps } from './field'
+import { IconButton } from './icon-button'
+import { useControlled } from './internal/use-controlled'
+import { useLabels } from './labels'
+import { cn } from './utils'
+
+export type FileRejection = { file: File; reason: 'type' | 'size' | 'count' }
+
+export interface FileUploadProps {
+  accept?: string
+  multiple?: boolean
+  maxBytes?: number
+  maxFiles?: number
+  value?: File[]
+  defaultValue?: File[]
+  onValueChange?: (files: File[]) => void
+  onReject?: (rejections: FileRejection[]) => void
+  disabled?: boolean
+  invalid?: boolean
+  name?: string
+  'aria-label'?: string
+  className?: string
+  labels?: Partial<{
+    prompt: string
+    hint: string
+    remove: (name: string) => string
+    rejected: (file: string, reason: FileRejection['reason']) => string
+  }>
+}
+
+function formatBytes(n: number) {
+  if (n < 1024) return `${n} B`
+  const units = ['KB', 'MB', 'GB']
+  let i = -1
+  do {
+    n /= 1024
+    i++
+  } while (n >= 1024 && i < units.length - 1)
+  return `${n.toFixed(n < 10 ? 1 : 0)} ${units[i]}`
+}
+
+// accept is a comma list of `.ext`, `type/*` or `type/sub`.
+function matchesAccept(file: File, accept?: string) {
+  if (!accept) return true
+  return accept.split(',').some((raw) => {
+    const t = raw.trim().toLowerCase()
+    if (t.startsWith('.')) return file.name.toLowerCase().endsWith(t)
+    if (t.endsWith('/*')) return file.type.toLowerCase().startsWith(t.slice(0, -1))
+    return file.type.toLowerCase() === t
+  })
+}
+
+/** Dropzone on a real `<input type="file">`: the input stays focusable, the drop area is its label. Inside a Field it is labelled and wired automatically. */
+export function FileUpload({
+  accept,
+  multiple,
+  maxBytes,
+  maxFiles,
+  value,
+  defaultValue,
+  onValueChange,
+  onReject,
+  invalid,
+  className,
+  labels: labelOverrides,
+  ...props
+}: FileUploadProps) {
+  const labels = useLabels('fileUpload', labelOverrides)
+  const f = useFieldControlProps({ ...props, 'aria-invalid': invalid || undefined } as {
+    id?: string
+    name?: string
+    disabled?: boolean
+    required?: boolean
+    'aria-label'?: string
+    'aria-describedby'?: string
+    'aria-invalid'?: boolean
+  })
+  const autoId = useId()
+  const id = f.id ?? autoId
+  const [files, setFiles] = useControlled(value, defaultValue ?? [], onValueChange)
+  const [rejections, setRejections] = useState<FileRejection[]>([])
+  const [over, setOver] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+
+  // Keep the native input in step with `files` (also when a controlled parent changes them) so a surrounding <form> submits what is shown.
+  useEffect(() => {
+    if (!input.current || typeof DataTransfer === 'undefined') return
+    const dt = new DataTransfer()
+    files.forEach((x) => dt.items.add(x))
+    input.current.files = dt.files
+  }, [files, rejections]) // rejections: a rejected pick leaves `files` unchanged but the browser already set the input
+
+  function add(incoming: File[]) {
+    const next = multiple ? [...files] : []
+    const rejected: FileRejection[] = []
+    for (const file of multiple ? incoming : incoming.slice(0, 1)) {
+      if (!matchesAccept(file, accept)) rejected.push({ file, reason: 'type' })
+      else if (maxBytes !== undefined && file.size > maxBytes) rejected.push({ file, reason: 'size' })
+      else if (maxFiles !== undefined && next.length >= maxFiles) rejected.push({ file, reason: 'count' })
+      else next.push(file)
+    }
+    setRejections(rejected)
+    if (rejected.length) onReject?.(rejected)
+    // Single mode: keep the current file when nothing valid replaces it.
+    const result = !multiple && next.length === 0 ? files : next
+    setFiles(result)
+  }
+
+  function onChange(e: ChangeEvent<HTMLInputElement>) {
+    add(Array.from(e.target.files ?? []))
+  }
+
+  function onDrop(e: DragEvent) {
+    e.preventDefault()
+    setOver(false)
+    if (!f.disabled) add(Array.from(e.dataTransfer.files))
+  }
+
+  function remove(file: File) {
+    const next = files.filter((x) => x !== file)
+    setFiles(next)
+    setRejections([])
+  }
+
+  return (
+    <div className={cn('flex flex-col gap-2', className)}>
+      <label
+        htmlFor={id}
+        onDragOver={(e) => {
+          e.preventDefault()
+          if (!f.disabled) setOver(true)
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={onDrop}
+        className={cn(
+          'flex cursor-pointer flex-col items-center gap-1 rounded-control border border-dashed border-input bg-surface-2 px-4 py-6 text-center text-sm text-fg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
+          over && 'border-solid border-accent bg-surface-hover',
+          f['aria-invalid'] && 'border-tone-danger',
+          f.disabled && 'cursor-not-allowed opacity-50',
+        )}
+      >
+        <Upload aria-hidden="true" className="size-5 text-fg-muted" />
+        <span className="font-medium text-fg-strong">{f['aria-label'] ?? labels.prompt}</span>
+        <span className="text-fg-muted">{labels.hint}</span>
+        <input
+          ref={input}
+          id={id}
+          type="file"
+          className="sr-only"
+          accept={accept}
+          multiple={multiple}
+          name={f.name}
+          disabled={f.disabled}
+          required={f.required && files.length === 0}
+          aria-describedby={f['aria-describedby']}
+          aria-invalid={f['aria-invalid']}
+          onChange={onChange}
+        />
+      </label>
+      {files.length > 0 && (
+        <ul className="flex flex-col gap-1">
+          {files.map((file, i) => (
+            <li key={`${file.name}-${i}`} className="flex items-center justify-between gap-2 rounded-control border border-input px-3 py-1.5 text-sm">
+              <span className="min-w-0 truncate text-fg-strong">{file.name}</span>
+              <span className="shrink-0 text-fg-muted tabular-nums">{formatBytes(file.size)}</span>
+              <IconButton
+                size="xs"
+                variant="ghost"
+                aria-label={labels.remove(file.name)}
+                disabled={f.disabled}
+                onClick={() => remove(file)}
+              >
+                <X aria-hidden="true" />
+              </IconButton>
+            </li>
+          ))}
+        </ul>
+      )}
+      {rejections.length > 0 && (
+        <div role="alert" className="flex flex-col text-sm text-tone-danger">
+          {rejections.map((r, i) => (
+            <p key={i}>{labels.rejected(r.file.name, r.reason)}</p>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}

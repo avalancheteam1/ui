@@ -1,0 +1,76 @@
+'use client'
+
+import type { ComponentProps, ReactNode } from 'react'
+import { Button } from './button'
+import { useLabels } from './labels'
+import { cn } from './utils'
+
+export interface ModalFooterProps extends ComponentProps<'div'> {
+  /** Error line above the actions (`role="alert"`), e.g. a failed save. */
+  error?: ReactNode
+  /** Top border between the body and the actions. */
+  bordered?: boolean
+  /** Renders a Cancel button that calls this. */
+  onCancel?: () => void
+  cancelLabel?: ReactNode
+  /** Renders the confirm button. Without `onConfirm` it is `type="submit"` and submits the surrounding form. */
+  confirmLabel?: ReactNode
+  onConfirm?: () => void
+  /** Confirm button style: `danger` destructive, `success`, `warning`. */
+  tone?: 'default' | 'danger' | 'success' | 'warning'
+  /** Spinner on confirm, Cancel disabled. */
+  loading?: boolean
+  confirmDisabled?: boolean
+}
+
+/**
+ * Action row for dialogs and drawers: right-aligned on wide screens, stacked full-width on mobile (primary action first on top).
+ * Pass buttons as children, or `confirmLabel` / `onCancel` for the standard Cancel + confirm pair (children then sit left of Cancel).
+ */
+export function ModalFooter({
+  error,
+  bordered = false,
+  onCancel,
+  cancelLabel,
+  confirmLabel,
+  onConfirm,
+  tone = 'default',
+  loading = false,
+  confirmDisabled,
+  className,
+  children,
+  ...props
+}: ModalFooterProps) {
+  const l = useLabels('modalFooter')
+  return (
+    <>
+      {error && (
+        <p role="alert" className="text-sm text-tone-danger">
+          {error}
+        </p>
+      )}
+      <div
+        {...props}
+        className={cn('mt-2 flex flex-col-reverse in-data-modal-body:sticky in-data-modal-body:bottom-0 in-data-modal-body:bg-surface gap-2 sm:flex-row sm:justify-end', bordered && 'border-t border-border pt-4', className)}
+      >
+        {children}
+        {onCancel && (
+          <Button variant="secondary" onClick={onCancel} disabled={loading}>
+            {cancelLabel ?? l.cancel}
+          </Button>
+        )}
+        {confirmLabel !== undefined && (
+          <Button
+            type={onConfirm ? 'button' : 'submit'}
+            variant={tone === 'default' ? 'primary' : tone}
+            loading={loading}
+            disabled={confirmDisabled}
+            onClick={onConfirm}
+          >
+            {confirmLabel}
+          </Button>
+        )}
+      </div>
+    </>
+  )
+}

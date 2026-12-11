@@ -1,0 +1,30 @@
+# Combobox
+
+`import { Combobox, ComboboxPopup, useComboboxItems } from '@avalancheteam1/ui/combobox'`
+
+Searchable select on Base UI Combobox, single or multi (`multiple`, chips). `ComboboxPopup` is the list popup and `useComboboxItems` the Root wiring (items, groups, search, create row) for building other pickers.
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `options` | `{ value: string; label: string; disabled?: boolean; keywords?: string[]; group?: string }[]` | Search matches label, `keywords` and `group`; options with a `group` are listed under its heading |
+| `multiple` | `boolean` | `value` becomes `string[]` |
+| `anchor` | `RefObject<HTMLElement \| null>` | Element the popup is positioned against (default: the input) |
+| `header` | `ReactNode` | Content above the list inside the popup, e.g. the search input of SearchSelect |
+| `value`, `defaultValue`, `onValueChange` | `string \| null` (single), `string[]` (multi) | |
+| `placeholder`, `emptyText`, `renderOption` | | |
+| `size` | `'sm' \| 'md' \| 'lg'` | |
+| `name`, `id`, `required`, `disabled` | | `name` submits through a hidden input |
+| `aria-label`, `aria-describedby`, `aria-invalid` | | |
+| `invalid` | `boolean` | Alias for `aria-invalid` |
+| `clearable` (single) | `boolean` | Default `true` |
+| `clearLabel`, `openLabel` (single), `removeLabel` (multi) | `string` | |
+| `defaultOptions` | `ComboboxOption[]` | Shortlist shown while the search is empty |
+| `onSearchChange`, `searchDelay` | `(query) => void`, `number` | Search text (debounced by `searchDelay` ms, default 0), e.g. to load options from a server |
+| `filter` | `boolean` | `false`: show `options` as given (server-filtered). Default `true` |
+| `loading`, `loadingText` | `boolean`, `ReactNode` | `loadingText` (default `Searching…`) replaces `emptyText` |
+| `onCreate`, `createLabel` | `(text) => void`, `(text) => ReactNode` | Adds an `Add “text”` row when the text matches no label or keyword; you add the option and select it |
+
+```tsx
+<Combobox aria-label="Chapter" options={chapters} value={value} onValueChange={setValue} />
+<Combobox aria-label="Member" options={results} filter={false} onSearchChange={setQuery} searchDelay={250} loading={isLoading} />
+```

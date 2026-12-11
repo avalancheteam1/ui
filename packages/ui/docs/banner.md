@@ -1,0 +1,9 @@
+# Banner
+
+`import { Banner } from '@avalancheteam1/ui/banner'`
+
+Inline message strip. `tone` is `neutral`, `info` (default), `success`, `warning` or `danger`; each has an icon (replace with `icon`, hide with `icon={false}`) so tone is never colour-only. Role is `status` for neutral, info and success and `alert` for warning and danger. `title`, children, `action` (button or link slot), and `onDismiss` (shows a close button; `dismissLabel` renames it).
+
+```tsx
+<Banner tone="warning" title="Maintenance" onDismiss={close}>Saturday 02:00 UTC.</Banner>
+```

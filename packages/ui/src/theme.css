@@ -1,0 +1,273 @@
+/*
+ * @avalancheteam1/ui theme. Every colour, radius, font, control height and shadow the
+ * components use is a --t1-* custom property defined here. A redesign is a
+ * change to this one file.
+ *
+ * Values follow the team1-network redesign (dark canvas #000, Inter body, Kanit
+ * headings, pill buttons, 16px cards). Where a value is changed for accessibility,
+ * the line says so.
+ *
+ * Dark is the default. Light is opt-in via data-theme="light" on <html>.
+ * There is deliberately no prefers-color-scheme block.
+ *
+ * Consumer setup (after Tailwind):
+ *   @import "tailwindcss";
+ *   @import "@avalancheteam1/ui/theme.css";
+ *   @source "../node_modules/@avalancheteam1/ui/dist";
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --t1-bg: #000000;
+  --t1-surface: #161617;
+  --t1-surface-2: #1a1b1c;
+  --t1-surface-subtle: rgba(255, 255, 255, 0.03);
+  --t1-surface-hover: #2a2b2c;
+  --t1-surface-glass: rgba(22, 22, 23, 0.72);
+  --t1-overlay: rgba(0, 0, 0, 0.72);
+  --t1-border: rgba(255, 255, 255, 0.08);
+  --t1-border-strong: rgba(255, 255, 255, 0.15);
+  --t1-input-border: #6b7280; /* hairlines are too faint for a control edge (needs 3:1) */
+
+  /* Text */
+  --t1-fg: #e5e7eb;
+  --t1-fg-strong: #ffffff;
+  --t1-fg-secondary: rgba(255, 255, 255, 0.72); /* between fg and muted: supporting copy */
+  --t1-fg-muted: rgba(255, 255, 255, 0.55);
+  --t1-fg-faint: rgba(255, 255, 255, 0.4); /* icons, separators, disabled hints: 3:1+ non-text, not for body text */
+  --t1-fg-accent: #f54a56; /* red text: #e6212f is 4.0:1 on #161617; nearest red with AA on surfaces and soft tints. Fills keep #e6212f */
+
+  /* Accent red (the only accent) */
+  --t1-accent: #e6212f;
+  --t1-accent-hover: #e02d3d;
+  --t1-accent-active: #d02938;
+  --t1-danger-fill: #b0141f; /* destructive buttons: deeper than Ava Red so Delete never looks like the primary action; white text 7:1 */
+  --t1-danger-fill-hover: #901019;
+  --t1-accent-fg: #ffffff;
+
+  /* Status tones: text/icon colour (AA on bg and surface) */
+  --t1-neutral: #9ca3af;
+  --t1-info: #60a5fa;
+  --t1-success: #4ade80;
+  --t1-warning: #fbbf24;
+  --t1-danger: #ff7043; /* orange-red so errors never read as Ava Red; 5.4:1 on surfaces and its soft tint */
+
+  /* Focus */
+  --t1-focus: var(--t1-fg-accent); /* opaque: 3:1 or more on bg, surface and surface-2 (WCAG 1.4.11) */
+
+  /* Shadows */
+  --t1-shadow-card: 0 4px 24px 0 rgba(0, 0, 0, 0.25);
+  --t1-shadow-overlay: 0 24px 48px -12px rgba(0, 0, 0, 0.8);
+  --t1-shadow-glow: 0 4px 24px 0 rgba(230, 33, 47, 0.15);
+
+  /* Which official logo variant shows (Team1Wordmark, Team1Symbol): the one for dark backgrounds */
+  --t1-logo-on-dark: inline;
+  --t1-logo-on-light: none;
+
+  /* Theme-independent */
+  --t1-font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --t1-font-heading: Kanit, ui-sans-serif, system-ui, sans-serif;
+  --t1-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --t1-radius-chip: 6px;
+  --t1-radius-control: 12px;
+  --t1-radius-button: 9999px;
+  --t1-radius-pill: 9999px;
+  --t1-radius-card: 16px;
+  --t1-h-sm: 36px;
+  --t1-h-md: 44px;
+  --t1-h-lg: 52px;
+  --t1-text-display: clamp(2.25rem, 4.4vw, 3.75rem);
+  --t1-focus-width: 2px;
+  --t1-focus-offset: 2px;
+  --t1-z-sticky: 10;
+  --t1-z-bar: 40;
+  --t1-z-overlay: 50;
+  --t1-duration: 200ms;
+  --t1-duration-fast: 120ms;
+  --t1-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --t1-bg: #ffffff;
+  --t1-surface: #ffffff;
+  --t1-surface-2: #f5f5f9;
+  --t1-surface-subtle: rgba(22, 22, 23, 0.03);
+  --t1-surface-hover: #e8e9ec;
+  --t1-surface-glass: rgba(255, 255, 255, 0.9); /* 0.72 let coloured backdrops drop fg-muted below AA */
+  --t1-overlay: rgba(22, 22, 23, 0.45);
+  --t1-border: #d8d9dc;
+  --t1-border-strong: #b8bac0;
+  --t1-input-border: #80848c;
+
+  --t1-fg: #161617;
+  --t1-fg-strong: #161617;
+  --t1-fg-secondary: #3d434b;
+  --t1-fg-muted: #5f6670; /* brand #6c757d is 4.3:1 on #f5f5f9, below AA */
+  --t1-fg-faint: #848a93; /* 3:1 on #f5f5f9: icons and hints only */
+  --t1-fg-accent: #c4202e; /* red text: #e6212f is 4.2:1 on #f5f5f9; nearest red with AA on surfaces and soft tints */
+
+  --t1-accent: #e6212f;
+  --t1-accent-hover: #e02d3d;
+  --t1-accent-active: #d02938;
+  --t1-danger-fill: #b0141f; /* destructive buttons: deeper than Ava Red so Delete never looks like the primary action; white text 7:1 */
+  --t1-danger-fill-hover: #901019;
+  --t1-accent-fg: #ffffff;
+
+  --t1-neutral: #5f6670;
+  --t1-info: #1d4ed8; /* brand #2563eb is 4.5:1 on its soft badge background, borderline */
+  --t1-success: #166534; /* brand #16a34a / #f59e0b fail AA as text on white */
+  --t1-warning: #92400e;
+  --t1-danger: #b5340c; /* orange-red so errors never read as Ava Red; 4.8:1 on #f5f5f9 and its soft tint */
+
+  --t1-focus: var(--t1-fg-accent); /* opaque: 3:1 or more on bg, surface and surface-2 (WCAG 1.4.11) */
+
+  --t1-shadow-card: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.06);
+  --t1-shadow-overlay: 0 24px 48px -12px rgba(22, 22, 23, 0.25);
+  --t1-shadow-glow: 0 4px 24px 0 rgba(230, 33, 47, 0.12);
+
+  --t1-logo-on-dark: none;
+  --t1-logo-on-light: inline;
+}
+
+/*
+ * Shape preset. Round (default) is the website look: pill buttons, badges and chips, 16px cards.
+ * Things that are round by nature (avatar, switch, slider, spinner, progress, status dot) stay round.
+ * data-shape="sharp" on <html> (or any wrapper) is the edgier look for dense apps.
+ * Pick one per app; do not mix them on one screen.
+ */
+[data-shape="sharp"] {
+  --t1-radius-button: 12px;
+  --t1-radius-pill: 6px;
+  --t1-radius-card: 12px;
+}
+
+/*
+ * Derived values. Declared on every themed element so they recompute when
+ * data-theme is set on a nested element too. Change the base values above,
+ * not these.
+ */
+:root,
+[data-theme] {
+  --t1-accent-soft: color-mix(in srgb, var(--t1-accent) 10%, transparent);
+  --t1-neutral-soft: color-mix(in srgb, var(--t1-neutral) 10%, transparent);
+  --t1-info-soft: color-mix(in srgb, var(--t1-info) 10%, transparent);
+  --t1-success-soft: color-mix(in srgb, var(--t1-success) 10%, transparent);
+  --t1-warning-soft: color-mix(in srgb, var(--t1-warning) 10%, transparent);
+  --t1-danger-soft: color-mix(in srgb, var(--t1-danger) 10%, transparent);
+}
+
+/*
+ * Tailwind utilities: bg-surface, text-fg-muted, border-border, rounded-control,
+ * h-control-md, size-control-sm, shadow-overlay, text-tone-danger,
+ * bg-tone-success-soft, bg-accent, text-accent-fg, ring-focus, font-heading, ...
+ * Tones use a tone- prefix so they never collide with Tailwind palette names.
+ */
+@theme inline {
+  --color-background: var(--t1-bg);
+  --color-surface: var(--t1-surface);
+  --color-surface-2: var(--t1-surface-2);
+  --color-surface-subtle: var(--t1-surface-subtle);
+  --color-surface-hover: var(--t1-surface-hover);
+  --color-surface-glass: var(--t1-surface-glass);
+  --color-overlay: var(--t1-overlay);
+  --color-border: var(--t1-border);
+  --color-border-strong: var(--t1-border-strong);
+  --color-input: var(--t1-input-border);
+
+  --color-fg: var(--t1-fg);
+  --color-fg-strong: var(--t1-fg-strong);
+  --color-fg-secondary: var(--t1-fg-secondary);
+  --color-fg-muted: var(--t1-fg-muted);
+  --color-fg-faint: var(--t1-fg-faint);
+  --color-fg-accent: var(--t1-fg-accent);
+
+  --color-accent: var(--t1-accent);
+  --color-accent-hover: var(--t1-accent-hover);
+  --color-accent-active: var(--t1-accent-active);
+  --color-danger-fill: var(--t1-danger-fill);
+  --color-danger-fill-hover: var(--t1-danger-fill-hover);
+  --color-accent-fg: var(--t1-accent-fg);
+  --color-accent-soft: var(--t1-accent-soft);
+  /* brand-* aliases for apps migrating from a brand scale (e.g. bg-brand-500). New code uses the accent names. */
+  --color-brand-50: var(--t1-accent-soft);
+  --color-brand-400: var(--t1-fg-accent);
+  --color-brand-500: var(--t1-accent);
+  --color-brand-600: var(--t1-accent-hover);
+  --color-brand-700: var(--t1-danger-fill);
+
+  --color-tone-neutral: var(--t1-neutral);
+  --color-tone-neutral-soft: var(--t1-neutral-soft);
+  --color-tone-info: var(--t1-info);
+  --color-tone-info-soft: var(--t1-info-soft);
+  --color-tone-success: var(--t1-success);
+  --color-tone-success-soft: var(--t1-success-soft);
+  --color-tone-warning: var(--t1-warning);
+  --color-tone-warning-soft: var(--t1-warning-soft);
+  --color-tone-danger: var(--t1-danger);
+  --color-tone-danger-soft: var(--t1-danger-soft);
+
+  --color-focus: var(--t1-focus);
+
+  --font-sans: var(--t1-font-sans);
+  --font-heading: var(--t1-font-heading);
+  --font-mono: var(--t1-font-mono);
+
+  --radius-chip: var(--t1-radius-chip);
+  --radius-control: var(--t1-radius-control);
+  --radius-button: var(--t1-radius-button);
+  --radius-pill: var(--t1-radius-pill);
+  --radius-card: var(--t1-radius-card);
+
+  --spacing-control-sm: var(--t1-h-sm);
+  --spacing-control-md: var(--t1-h-md);
+  --spacing-control-lg: var(--t1-h-lg);
+
+  --text-display: var(--t1-text-display);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.035em;
+
+  --shadow-card: var(--t1-shadow-card);
+  --shadow-overlay: var(--t1-shadow-overlay);
+  --shadow-glow: var(--t1-shadow-glow);
+
+  --ease-t1: var(--t1-ease);
+}
+
+/* Inter for text, Kanit (font-heading) for headings. */
+@layer base {
+  html {
+    font-family: var(--t1-font-sans);
+  }
+  body {
+    background-color: var(--t1-bg);
+    color: var(--t1-fg);
+  }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  label,
+  [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/*
+ * iOS Safari zooms into any focused field whose text is under 16px. Unlayered on purpose,
+ * so it beats the text-sm utility on controls; -webkit-touch-callout limits it to iOS.
+ */
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  textarea,
+  select {
+    font-size: max(1rem, 1em);
+  }
+}

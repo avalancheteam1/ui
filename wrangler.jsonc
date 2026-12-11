@@ -1,0 +1,9 @@
+// Cloudflare Workers, static assets only: serves the docs demo site build.
+// No Worker script; the site is hash-routed, so no SPA fallback is needed.
+{
+  "name": "team1-ui",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./apps/docs/dist"
+  }
+}

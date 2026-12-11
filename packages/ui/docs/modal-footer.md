@@ -1,0 +1,21 @@
+# ModalFooter
+
+`import { ModalFooter } from '@avalancheteam1/ui/modal-footer'`
+
+Right-aligned action row at the bottom of a Dialog or Drawer. All `<div>` attributes. Pass buttons as children, or let it render the standard Cancel + confirm pair (children then sit left of Cancel).
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `confirmLabel` | `ReactNode` | Renders the confirm button; without `onConfirm` it is `type="submit"` for the surrounding form |
+| `onConfirm` | `() => void` | |
+| `onCancel`, `cancelLabel` | `() => void`, `ReactNode` | Renders a Cancel button; label default `Cancel` |
+| `tone` | `'default' \| 'danger' \| 'success' \| 'warning'` | Confirm button style |
+| `loading` | `boolean` | Spinner on confirm, Cancel disabled |
+| `confirmDisabled` | `boolean` | |
+| `error` | `ReactNode` | Line above the row, `role="alert"` |
+| `bordered` | `boolean` | Top border |
+
+```tsx
+<ModalFooter><Button variant="ghost">Cancel</Button><Button>Save</Button></ModalFooter>
+<ModalFooter onCancel={close} confirmLabel="Remove" tone="danger" onConfirm={remove} loading={removing} error={error} />
+```

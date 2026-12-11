@@ -1,0 +1,53 @@
+'use client'
+
+import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
+import type { ReactNode } from 'react'
+import { useFieldGroupProps, useNameCheck } from './field'
+import { cn } from './utils'
+
+export interface CheckboxProps extends Omit<BaseCheckbox.Root.Props, 'children'> {
+  /** Visible label. Without it the checkbox needs an `aria-label`. */
+  label?: ReactNode
+  /** Marks the checkbox `aria-invalid` and draws the danger border. */
+  invalid?: boolean
+  /** Class for the wrapping label (when `label` is set); `className` styles the box itself. */
+  labelClassName?: string
+}
+
+/** Checkbox (Base UI). With `label` the whole row is clickable. */
+export function Checkbox({ label, invalid, className, labelClassName, disabled: disabledProp, ...ownProps }: CheckboxProps) {
+  const [wired] = useFieldGroupProps({ ...ownProps, disabled: disabledProp })
+  useNameCheck('Checkbox', !!label || !!ownProps['aria-label'] || !!ownProps['aria-labelledby'])
+  // Inside a Field the Field label names a checkbox that has no `label` of its own.
+  const { disabled, ...props } = label ? { ...ownProps, name: ownProps.name ?? wired.name, disabled: disabledProp } : wired
+  const box = (
+    <BaseCheckbox.Root
+      {...props}
+      disabled={disabled}
+      aria-invalid={invalid || props['aria-invalid'] || undefined}
+      className={cn(
+        'inline-flex size-5 shrink-0 cursor-pointer items-center justify-center align-middle rounded-chip border border-input bg-surface-2 text-accent-fg transition-colors duration-(--t1-duration) ease-t1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-checked:border-accent data-checked:bg-accent data-indeterminate:border-accent data-indeterminate:bg-accent forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:bg-[Highlight] forced-colors:data-checked:text-[HighlightText] forced-colors:data-indeterminate:border-[Highlight] forced-colors:data-indeterminate:bg-[Highlight] forced-colors:data-indeterminate:text-[HighlightText] data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-tone-danger',
+        className,
+      )}
+    >
+      <BaseCheckbox.Indicator keepMounted={false} className="flex data-unchecked:hidden">
+        <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5 fill-none stroke-current stroke-2">
+          <path strokeLinecap="round" strokeLinejoin="round" d={props.indeterminate ? 'M3.5 8h9' : 'M3.5 8.5l3 3 6-7'} />
+        </svg>
+      </BaseCheckbox.Indicator>
+    </BaseCheckbox.Root>
+  )
+  if (!label) return box
+  return (
+    <label
+      className={cn(
+        'inline-flex cursor-pointer items-center gap-2 text-sm text-fg',
+        disabled && 'cursor-not-allowed opacity-50',
+        labelClassName,
+      )}
+    >
+      {box}
+      <span>{label}</span>
+    </label>
+  )
+}

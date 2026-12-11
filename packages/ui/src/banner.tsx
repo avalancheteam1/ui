@@ -1,0 +1,56 @@
+'use client'
+
+import { AlertTriangle, CheckCircle2, Info, OctagonAlert, X } from 'lucide-react'
+import type { ComponentProps, ReactNode } from 'react'
+import { IconButton } from './icon-button'
+import { useLabels } from './labels'
+import { cn } from './utils'
+
+const tones = {
+  neutral: { box: 'border-tone-neutral bg-tone-neutral-soft', icon: 'text-tone-neutral', Icon: Info },
+  info: { box: 'border-tone-info bg-tone-info-soft', icon: 'text-tone-info', Icon: Info },
+  success: { box: 'border-tone-success bg-tone-success-soft', icon: 'text-tone-success', Icon: CheckCircle2 },
+  warning: { box: 'border-tone-warning bg-tone-warning-soft', icon: 'text-tone-warning', Icon: AlertTriangle },
+  danger: { box: 'border-tone-danger bg-tone-danger-soft', icon: 'text-tone-danger', Icon: OctagonAlert },
+}
+
+export interface BannerProps extends Omit<ComponentProps<'div'>, 'title'> {
+  tone?: keyof typeof tones
+  title?: ReactNode
+  /** Replaces the tone icon; `false` hides it. */
+  icon?: ReactNode | false
+  /** Slot for a button or link. */
+  action?: ReactNode
+  /** Shows a close button when set. */
+  onDismiss?: () => void
+  dismissLabel?: string
+}
+
+/** Inline message strip in any tone. `status` for neutral, info and success, `alert` for warning and danger. */
+export function Banner({ tone = 'info', title, icon, action, onDismiss, dismissLabel, className, children, ...props }: BannerProps) {
+  const labels = useLabels('banner', { dismiss: dismissLabel })
+  const { box, icon: iconClass, Icon } = tones[tone]
+  return (
+    <div
+      role={tone === 'warning' || tone === 'danger' ? 'alert' : 'status'}
+      {...props}
+      className={cn('flex items-start gap-3 rounded-control border px-4 py-3 text-sm text-fg-strong', box, className)}
+    >
+      {icon !== false && (
+        <span aria-hidden="true" className={cn('mt-0.5 shrink-0 [&>svg]:size-4', iconClass)}>
+          {icon ?? <Icon />}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        {title && <p className="font-medium">{title}</p>}
+        {children && <div>{children}</div>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+      {onDismiss && (
+        <IconButton size="xs" variant="ghost" aria-label={labels.dismiss} onClick={onDismiss} className="-my-1 -mr-2 shrink-0">
+          <X aria-hidden="true" className="size-4" />
+        </IconButton>
+      )}
+    </div>
+  )
+}

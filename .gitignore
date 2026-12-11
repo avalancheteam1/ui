@@ -1,4 +1,9 @@
 node_modules/
 dist/
 .local/
+.wrangler/
 *.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+apps/docs/e2e/screenshots/

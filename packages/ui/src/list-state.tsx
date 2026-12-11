@@ -1,0 +1,99 @@
+'use client'
+
+import type { ReactNode } from 'react'
+import { useLabels } from './labels'
+import { cn } from './utils'
+import { EmptyState } from './empty-state'
+import { LoadError } from './load-error'
+import { Spinner } from './spinner'
+
+export interface ListStateProps {
+  loading?: boolean
+  /** Truthy shows the error state. A string or node is used as the message. */
+  error?: ReactNode | boolean
+  onRetry?: () => void
+  /** Shows the empty state when true. */
+  empty?: boolean
+  /** Replaces the default EmptyState. */
+  emptyState?: ReactNode
+  /** Title of the default EmptyState. */
+  emptyTitle?: ReactNode
+  loadingLabel?: string
+  /** Bordered card frame around the list, dashed around the empty state. */
+  frame?: boolean
+  children?: ReactNode
+}
+
+/** Switches between loading, error, empty and the list itself, in that order. */
+export function ListState({
+  loading = false,
+  error,
+  onRetry,
+  empty = false,
+  emptyState,
+  emptyTitle,
+  loadingLabel,
+  frame = false,
+  children,
+}: ListStateProps) {
+  const l = useLabels('listState', { loading: loadingLabel })
+  if (loading) {
+    return (
+      <div className="flex justify-center py-12">
+        <Spinner label={l.loading} />
+      </div>
+    )
+  }
+  if (error) {
+    return <LoadError message={typeof error === 'boolean' ? undefined : error} onRetry={onRetry} />
+  }
+  if (empty) {
+    const content = emptyState ?? <EmptyState title={emptyTitle ?? l.emptyTitle} />
+    return frame ? <div className="rounded-card border border-dashed border-border">{content}</div> : <>{content}</>
+  }
+  return frame ? <div className="overflow-hidden rounded-card border border-border">{children}</div> : <>{children}</>
+}
+
+export interface SelectionBarProps {
+  /** Selected item count; the bar renders nothing at 0. */
+  count: number
+  onClear: () => void
+  /**
+   * Sticky (default): sits centred below the list and pins to the bottom of the viewport while
+   * the list runs past it, so it stays reachable and never covers rows. `false` renders it plainly inline.
+   */
+  floating?: boolean
+  labels?: Partial<{ selected: (count: number) => ReactNode; clear: string }>
+  /** Position or offset overrides, e.g. `bottom-20 sm:bottom-6` above a mobile bottom nav. */
+  className?: string
+  /** Bulk actions for the selection. */
+  children?: ReactNode
+}
+
+/** "N selected" bar with bulk actions and Clear, shown while a list has a selection. */
+export function SelectionBar({ count, onClear, floating = true, labels, className, children }: SelectionBarProps) {
+  const t = useLabels('listState', labels)
+  if (count === 0) return null
+  return (
+    <div
+      className={cn(
+        'flex flex-wrap items-center gap-3 rounded-card border border-accent/40 bg-surface-2 px-4 py-2.5 text-sm',
+        floating &&
+          'sticky bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-(--t1-z-bar) mx-auto w-fit max-w-full justify-center shadow-overlay',
+        className,
+      )}
+    >
+      <span aria-live="polite" className="font-medium text-fg-strong tabular-nums">
+        {t.selected(count)}
+      </span>
+      {children}
+      <button
+        type="button"
+        onClick={onClear}
+        className="cursor-pointer rounded-chip text-fg-muted underline hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-focus"
+      >
+        {t.clear}
+      </button>
+    </div>
+  )
+}

@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "@avalancheteam1/ui/theme.css";
+@source "../../../packages/ui/src";
+
+body {
+  @apply bg-background text-fg font-sans antialiased;
+}

@@ -1,0 +1,17 @@
+# ImageTile
+
+`import { ImageTile } from '@avalancheteam1/ui/image-tile'`
+
+Square image with an initial-letter fallback when there is no `src` or it fails to load. With `onUpload` an overlay button opens a hidden image file input. Not round: use `Avatar` for people.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `src` | `string \| null` | Image URL |
+| `name` | `string` | Alt text and source of the initial |
+| `size` | `sm \| md \| lg \| xl` | Default md |
+| `onUpload` | `(file: File) => void` | Shows the upload overlay |
+| `uploadLabel` | `string` | Default "Upload image" |
+
+```tsx
+<ImageTile name="Acme Labs" src={logoUrl} size="lg" onUpload={(file) => upload(file)} />
+```

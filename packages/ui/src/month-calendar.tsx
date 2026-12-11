@@ -1,0 +1,285 @@
+'use client'
+
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { localeWeekStart } from './date-range-picker/calendar'
+import { useControlled } from './internal/use-controlled'
+import { Button } from './button'
+import { cn } from './utils'
+import { useExplicitLocale, useLabels, useLocale } from './labels'
+
+export type MonthCalendarTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'
+
+export interface MonthCalendarEvent {
+  id: string
+  /**
+   * Start, in local time. All-day events: pass local midnight of the day (an all-day date stored
+   * as UTC midnight becomes `new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())`, or it
+   * shifts a day for viewers west of UTC). Recurring events: pass one entry per occurrence.
+   */
+  date: Date
+  /** Default `true`. Timed events (`false`) show their start time and sort after all-day ones by time. */
+  allDay?: boolean
+  label: string
+  tone?: MonthCalendarTone
+}
+
+export interface MonthCalendarLabels {
+  previousMonth: string
+  nextMonth: string
+  today: string
+  /** Shown as "+k more" on a crowded day; expands the day. */
+  more: (count: number) => string
+  /** Collapses an expanded day again. */
+  less: string
+}
+
+export interface MonthCalendarProps {
+  /** Any date in the shown month (controlled). */
+  month?: Date
+  defaultMonth?: Date
+  onMonthChange?: (month: Date) => void
+  events: readonly MonthCalendarEvent[]
+  onSelectDate?: (date: Date) => void
+  onSelectEvent?: (event: MonthCalendarEvent) => void
+  selectedDate?: Date
+  /** 0 = Sunday ... 6 = Saturday. Defaults to the first weekday of an explicit locale (prop or LabelsProvider), else Monday. */
+  weekStartsOn?: number
+  /** BCP 47 tag for month and weekday names. Defaults to the LabelsProvider locale, then `en-US`. */
+  locale?: string
+  labels?: Partial<MonthCalendarLabels>
+  /** Events shown per day before "+k more". Default 3. */
+  maxEvents?: number
+  className?: string
+}
+
+
+const chipTone: Record<MonthCalendarTone, string> = {
+  neutral: 'bg-tone-neutral-soft text-tone-neutral',
+  accent: 'bg-accent-soft text-fg-accent',
+  info: 'bg-tone-info-soft text-tone-info',
+  success: 'bg-tone-success-soft text-tone-success',
+  warning: 'bg-tone-warning-soft text-tone-warning',
+  danger: 'bg-tone-danger-soft text-tone-danger',
+}
+const dotTone: Record<MonthCalendarTone, string> = {
+  neutral: 'bg-tone-neutral',
+  accent: 'bg-accent',
+  info: 'bg-tone-info',
+  success: 'bg-tone-success',
+  warning: 'bg-tone-warning',
+  danger: 'bg-tone-danger',
+}
+
+const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
+const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1)
+const key = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+const sameDay = (a?: Date, b?: Date) => !!a && !!b && key(a) === key(b)
+
+/** Same day-of-month `n` months away, clamped to the target month's length. */
+function addMonths(d: Date, n: number) {
+  const last = new Date(d.getFullYear(), d.getMonth() + n + 1, 0).getDate()
+  return new Date(d.getFullYear(), d.getMonth() + n, Math.min(d.getDate(), last))
+}
+
+const moves: Record<string, (d: Date) => Date> = {
+  ArrowLeft: (d) => addDays(d, -1),
+  ArrowRight: (d) => addDays(d, 1),
+  ArrowUp: (d) => addDays(d, -7),
+  ArrowDown: (d) => addDays(d, 7),
+  PageUp: (d) => addMonths(d, -1),
+  PageDown: (d) => addMonths(d, 1),
+}
+
+/** Month grid with event chips (dots on mobile). Arrow keys move between days, Enter selects; dates are local calendar dates. */
+export function MonthCalendar({
+  month: monthProp,
+  defaultMonth,
+  onMonthChange,
+  events,
+  onSelectDate,
+  onSelectEvent,
+  selectedDate,
+  weekStartsOn: weekStartsOnProp,
+  locale: localeProp,
+  labels: labelsProp,
+  maxEvents = 3,
+  className,
+}: MonthCalendarProps) {
+  const labels = useLabels('monthCalendar', labelsProp)
+  const ctxLocale = useLocale()
+  const locale = localeProp ?? ctxLocale
+  const ctxExplicit = useExplicitLocale()
+  const weekStartsOn = weekStartsOnProp ?? localeWeekStart(localeProp ?? ctxExplicit)
+  const [monthValue, setMonth] = useControlled(monthProp, startOfMonth(defaultMonth ?? new Date()), onMonthChange)
+  const month = startOfMonth(monthValue)
+  const [focus, setFocus] = useState(() => selectedDate ?? month)
+  const moved = useRef(false)
+  const [expandedDays, setExpandedDays] = useState<ReadonlySet<string>>(new Set())
+  const toggleDay = (day: string) =>
+    setExpandedDays((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(day)) next.add(day)
+      return next
+    })
+  const root = useRef<HTMLDivElement>(null)
+
+  const fmt = useMemo(
+    () => ({
+      month: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
+      weekday: new Intl.DateTimeFormat(locale, { weekday: 'short' }),
+      full: new Intl.DateTimeFormat(locale, { dateStyle: 'full' }),
+      time: new Intl.DateTimeFormat(locale, { timeStyle: 'short' }),
+    }),
+    [locale],
+  )
+
+  const weeks = useMemo(() => {
+    const offset = (month.getDay() - weekStartsOn + 7) % 7
+    const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
+    return Array.from({ length: Math.ceil((offset + days) / 7) }, (_, w) =>
+      Array.from({ length: 7 }, (_, i) => addDays(month, w * 7 + i - offset)),
+    )
+  }, [month, weekStartsOn])
+
+  const byDay = useMemo(() => {
+    const map = new Map<string, MonthCalendarEvent[]>()
+    for (const e of events) map.set(key(e.date), [...(map.get(key(e.date)) ?? []), e])
+    // All-day first, then by start time.
+    const at = (e: MonthCalendarEvent) => (e.allDay === false ? e.date.getTime() : -Infinity)
+    for (const list of map.values()) list.sort((a, b) => at(a) - at(b))
+    return map
+  }, [events])
+
+  const today = new Date()
+  const tabKey = weeks.flat().some((d) => sameDay(d, focus)) ? key(focus) : key(month)
+
+  useEffect(() => {
+    if (!moved.current) return
+    moved.current = false
+    root.current?.querySelector<HTMLElement>(`[data-day="${key(focus)}"]`)?.focus()
+  }, [focus, month])
+
+  function goTo(next: Date) {
+    setMonth(startOfMonth(next))
+  }
+
+  function onDayKeyDown(e: KeyboardEvent, date: Date) {
+    const move = moves[e.key]
+    if (!move) return
+    e.preventDefault()
+    const next = move(date)
+    moved.current = true
+    setFocus(next)
+    if (next.getMonth() !== month.getMonth() || next.getFullYear() !== month.getFullYear()) goTo(next)
+  }
+
+  const nav = (n: number) => goTo(addMonths(month, n))
+
+  return (
+    <div ref={root} className={cn('flex flex-col gap-3', className)}>
+      <div className="flex items-center justify-between gap-2">
+        <div aria-live="polite" className="font-heading text-lg font-medium text-fg-strong">
+          {fmt.month.format(month)}
+        </div>
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" aria-label={labels.previousMonth} onClick={() => nav(-1)}>
+            <span aria-hidden="true">‹</span>
+          </Button>
+          <Button variant="outline" size="sm" onClick={() => goTo(new Date())}>
+            {labels.today}
+          </Button>
+          <Button variant="ghost" size="sm" aria-label={labels.nextMonth} onClick={() => nav(1)}>
+            <span aria-hidden="true">›</span>
+          </Button>
+        </div>
+      </div>
+      <table role="grid" aria-label={fmt.month.format(month)} className="w-full table-fixed border-collapse">
+        <thead>
+          <tr>
+            {weeks[0]!.map((d) => (
+              <th key={d.getDay()} scope="col" className="pb-2 text-xs font-medium text-fg-muted">
+                {fmt.weekday.format(d)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {weeks.map((week) => (
+            <tr key={key(week[0]!)}>
+              {week.map((date) => {
+                const dayEvents = byDay.get(key(date)) ?? []
+                const inMonth = date.getMonth() === month.getMonth()
+                const selected = sameDay(date, selectedDate)
+                const expanded = expandedDays.has(key(date))
+                const shown = expanded ? dayEvents : dayEvents.slice(0, maxEvents)
+                const extra = dayEvents.length - maxEvents
+                return (
+                  <td key={key(date)} role="gridcell" aria-selected={selected} className="h-14 border border-border p-0 align-top sm:h-28">
+                    <div className="flex h-full flex-col gap-1 p-1">
+                      <button
+                        type="button"
+                        data-day={key(date)}
+                        tabIndex={key(date) === tabKey ? 0 : -1}
+                        aria-label={fmt.full.format(date)}
+                        aria-current={sameDay(date, today) ? 'date' : undefined}
+                        onFocus={() => setFocus(date)}
+                        onKeyDown={(e) => onDayKeyDown(e, date)}
+                        onClick={() => {
+                          setFocus(date)
+                          onSelectDate?.(date)
+                        }}
+                        className={cn(
+                          'inline-flex size-7 cursor-pointer items-center justify-center self-start rounded-pill text-sm transition-colors duration-(--t1-duration) ease-t1 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+                          inMonth ? 'text-fg' : 'text-fg-muted',
+                          sameDay(date, today) && 'font-semibold text-fg-accent',
+                          selected && 'bg-accent text-accent-fg hover:bg-accent-hover',
+                        )}
+                      >
+                        {date.getDate()}
+                      </button>
+                      <div className="hidden min-w-0 flex-col gap-0.5 sm:flex">
+                        {shown.map((e) => (
+                          <button
+                            key={e.id}
+                            type="button"
+                            title={e.label}
+                            disabled={!onSelectEvent}
+                            onClick={() => onSelectEvent?.(e)}
+                            className={cn(
+                              'cursor-pointer truncate rounded-chip px-1.5 py-0.5 text-start text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default',
+                              chipTone[e.tone ?? 'accent'],
+                            )}
+                          >
+                            {e.allDay === false && <span className="tabular-nums opacity-80">{fmt.time.format(e.date)} </span>}
+                            {e.label}
+                          </button>
+                        ))}
+                        {extra > 0 && (
+                          <button
+                            type="button"
+                            aria-expanded={expanded}
+                            onClick={() => toggleDay(key(date))}
+                            className="cursor-pointer self-start rounded-chip px-1.5 text-xs text-fg-muted hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                          >
+                            {expanded ? labels.less : labels.more(extra)}
+                          </button>
+                        )}
+                      </div>
+                      {dayEvents.length > 0 && (
+                        <div aria-hidden="true" className="flex flex-wrap justify-center gap-0.5 sm:hidden">
+                          {dayEvents.slice(0, 3).map((e) => (
+                            <span key={e.id} className={cn('size-1.5 rounded-pill', dotTone[e.tone ?? 'accent'])} />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}

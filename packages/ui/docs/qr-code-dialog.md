@@ -1,0 +1,23 @@
+# QrCodeDialog
+
+`import { QrCodeDialog, QrCodePanel } from '@avalancheteam1/ui/qr-code-dialog'`
+
+Dialog showing a QR code with light and dark modes, an optional transparent background and PNG/SVG download. Needs `qrcode`. `QrCodePanel` is the body on its own (props `value`, `filename`, `defaultMode`, `size`, `logoSrc`, `logoColor`, `labels`) for a page or another dialog; mount it only while visible.
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `value` | `string` | Required, non-empty |
+| `filename` | `string` | Download base name |
+| `title` | `string` | |
+| `trigger`, `open`, `defaultOpen`, `onOpenChange` | | As Dialog |
+| `defaultMode` | `'light' \| 'dark'` | Independent of the site theme |
+| `size` | `number` | Raster size in px |
+| `logoSrc` | `string` | Centre logo: data URI or same-origin URL. It is embedded as a `data:image/` URI; anything that does not resolve to an image falls back to the Team1 symbol |
+| `logoColor` | `string` | Top colour of the built-in symbol |
+| `labels` | `Partial<{ light, dark, transparent, loading, alt, downloadError }>` | |
+| `children` | `ReactNode` | Extra content below the downloads, e.g. a link to a QR generator |
+
+```tsx
+<QrCodeDialog trigger={<Button>QR code</Button>} value={url} filename="invite" />
+<QrCodePanel value={url} filename="invite" />
+```

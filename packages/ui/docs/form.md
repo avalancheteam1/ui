@@ -1,0 +1,24 @@
+# Form, FormSubmit, useUnsavedChangesWarning
+
+`import { Form, FormSubmit, useUnsavedChangesWarning } from '@avalancheteam1/ui/form'`
+
+`Form` renders `<form noValidate>`, reads values with `FormData` (repeated keys become arrays), validates with an optional Standard Schema (zod, valibot, arktype; none is imported), then calls `onSubmit(values, event)`. Issues are mapped by first path segment to `<Field name>` through `FieldErrorsContext`, the first invalid control is focused, and an error clears when that field is edited.
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `schema` | `StandardSchema` | Optional; validated values are passed to `onSubmit` |
+| `onSubmit` | `(values, event) => void \| Promise` | While the promise is pending the form is submitting |
+| `errors` | `Record<string, ReactNode>` | Server-side errors, merged over validation errors |
+| `warnOnUnsavedChanges` | `boolean` | `beforeunload` prompt while dirty (until a successful submit) |
+| `onDirtyChange` | `(dirty: boolean) => void` | E.g. to feed `<Dialog dirty>` |
+
+`FormSubmit` is a `Button type="submit"` that shows `loading` while submitting. `useUnsavedChangesWarning(dirty)` adds the `beforeunload` guard for pages that track dirtiness themselves.
+
+```tsx
+<Form schema={schema} onSubmit={save}>
+  <Field label="Email" name="email"><Input name="email" /></Field>
+  <FormSubmit>Save</FormSubmit>
+</Form>
+```
+
+Library controls that are not native inputs (TileGroup, CheckboxList, ToggleChipGroup, SegmentedControl, MultiSelectFilter, comboboxes, Switch, Slider, NumberInput) submit their value under the `name` (own prop or `<Field name>`), so `onSubmit` and the schema see them and their error clears when the user edits them. `Form<T>` is generic: with `schema` the handler's `values` has the schema's output type, otherwise `FormValues`. On a schema issue the first control marked `aria-invalid` is focused (for a group, its first focusable element).
