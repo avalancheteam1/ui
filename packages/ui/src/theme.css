@@ -44,8 +44,6 @@
   --t1-accent: #e6212f;
   --t1-accent-hover: #e02d3d;
   --t1-accent-active: #d02938;
-  --t1-danger-fill: #b0141f; /* destructive buttons: deeper than Ava Red so Delete never looks like the primary action; white text 7:1 */
-  --t1-danger-fill-hover: #901019;
   --t1-accent-fg: #ffffff;
 
   /* Status tones: text/icon colour (AA on bg and surface) */
@@ -114,8 +112,6 @@
   --t1-accent: #e6212f;
   --t1-accent-hover: #e02d3d;
   --t1-accent-active: #d02938;
-  --t1-danger-fill: #b0141f; /* destructive buttons: deeper than Ava Red so Delete never looks like the primary action; white text 7:1 */
-  --t1-danger-fill-hover: #901019;
   --t1-accent-fg: #ffffff;
 
   --t1-neutral: #5f6670;
@@ -189,8 +185,6 @@
   --color-accent: var(--t1-accent);
   --color-accent-hover: var(--t1-accent-hover);
   --color-accent-active: var(--t1-accent-active);
-  --color-danger-fill: var(--t1-danger-fill);
-  --color-danger-fill-hover: var(--t1-danger-fill-hover);
   --color-accent-fg: var(--t1-accent-fg);
   --color-accent-soft: var(--t1-accent-soft);
   /* brand-* aliases for apps migrating from a brand scale (e.g. bg-brand-500). New code uses the accent names. */
@@ -198,7 +192,7 @@
   --color-brand-400: var(--t1-fg-accent);
   --color-brand-500: var(--t1-accent);
   --color-brand-600: var(--t1-accent-hover);
-  --color-brand-700: var(--t1-danger-fill);
+  --color-brand-700: var(--t1-accent-active);
 
   --color-tone-neutral: var(--t1-neutral);
   --color-tone-neutral-soft: var(--t1-neutral-soft);

@@ -23,7 +23,6 @@ A redesign is a change to `theme.css` (or an override of these properties in you
 | `--t1-accent` | Brand accent fill (primary buttons, selection) |
 | `--t1-accent-hover` | Accent fill on hover |
 | `--t1-accent-active` | Accent fill while pressed |
-| `--t1-danger-fill`, `--t1-danger-fill-hover` | Fill of the `danger` button (a deeper red than the accent, so destructive actions never look like the primary one) |
 | `--t1-accent-fg` | Text on an accent fill |
 | `--t1-neutral` | Neutral tone (text and icon colour) |
 | `--t1-info` | Info tone |
@@ -68,4 +67,4 @@ Example: a rounder, blue-accented variant in your own stylesheet, after the them
 
 ## Migration aliases
 
-`brand-50`, `brand-400`, `brand-500`, `brand-600` and `brand-700` exist as Tailwind colours (`bg-brand-500` …) so apps that used a brand scale keep working while they migrate. They map to `accent-soft`, `fg-accent`, `accent`, `accent-hover` and `danger-fill`. New code uses the accent names.
+`brand-50`, `brand-400`, `brand-500`, `brand-600` and `brand-700` exist as Tailwind colours (`bg-brand-500` …) so apps that used a brand scale keep working while they migrate. They map to `accent-soft`, `fg-accent`, `accent`, `accent-hover` and `accent-active`. New code uses the accent names.

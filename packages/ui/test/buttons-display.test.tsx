@@ -14,7 +14,7 @@ describe('buttons and display fixes', () => {
         <Button variant="link">Go</Button>
       </>,
     )
-    expect(screen.getByText('Del').className).toContain('bg-danger-fill')
+    expect(screen.getByText('Del').className).toContain('bg-tone-danger')
     expect(screen.getByText('Go').className).toContain('underline')
   })
 

@@ -189,7 +189,7 @@ describe('ConfirmDialog', () => {
 
   it('tone danger styles the confirm button as danger', async () => {
     render(<ConfirmDialog defaultOpen tone="danger" title="Delete?" onConfirm={() => {}} />)
-    expect((await screen.findByRole('button', { name: 'Confirm' })).className).toContain('bg-danger-fill')
+    expect((await screen.findByRole('button', { name: 'Confirm' })).className).toContain('bg-tone-danger')
   })
 
   it('default tone uses the primary style', async () => {

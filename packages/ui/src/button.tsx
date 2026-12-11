@@ -19,9 +19,9 @@ export const buttonVariants = cva(
         // High-contrast call to action on dark imagery: white on dark, dark on light.
         inverse: 'bg-fg-strong text-background hover:opacity-90',
         ghost: 'text-fg hover:bg-surface-hover',
-        // Destructive action: a deeper red fill (the portal's brand-700), so it never looks like the
-        // Ava Red primary. The orange-red danger tone stays for error text and badges.
-        danger: 'bg-danger-fill text-accent-fg hover:bg-danger-fill-hover active:bg-danger-fill-hover',
+        // Destructive action: the orange-red danger tone, not a shade of Ava Red, so Delete never
+        // reads as the primary. Same recipe as success/warning; page-background text has AA on it.
+        danger: 'bg-tone-danger text-background hover:opacity-90 active:opacity-80',
         // Filled tone actions: approve, flag. Text uses the page background, which has AA on both fills.
         success: 'bg-tone-success text-background hover:opacity-90 active:opacity-80',
         warning: 'bg-tone-warning text-background hover:opacity-90 active:opacity-80',
