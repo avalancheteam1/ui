@@ -61,6 +61,10 @@ export interface WorldMapProps {
   renderTooltip?: (code: string, state: { pinned: boolean }) => ReactNode
   /** A click keeps the country's tooltip open (with a close button) until closed, Escape, or a click on empty map. */
   pinOnClick?: boolean
+  /** The data is still loading: the map dims and shows "Loading map data…" (announced), clicks and zoom stay off until it arrives. */
+  busy?: boolean
+  /** There is nothing to show (no values, no markers): the map dims and says so. `busy` wins while both are set. */
+  empty?: boolean
   /** Tint the area (`countries`) of every marker all the time, not only on hover and selection. Countries with a `values` entry keep their value colour. */
   fillMarkerAreas?: boolean
   /** Fit the view to these countries (ISO alpha-2), e.g. a chapter's area. Reset returns here. */
@@ -210,6 +214,8 @@ export function WorldMap({
   focus,
   focusOnly = false,
   fillMarkerAreas = false,
+  busy = false,
+  empty = false,
   zoomable = true,
   wheelZoom = true,
   decorative = false,
@@ -485,8 +491,14 @@ export function WorldMap({
       ref={boxRef}
       aria-hidden={decorative || undefined}
       onKeyDown={decorative ? undefined : onKeyDown}
+      aria-busy={busy || undefined}
       className={cn('relative w-full overflow-hidden select-none', decorative && 'pointer-events-none', className)}
     >
+      {(busy || empty) && !decorative && (
+        <div role="status" className="absolute inset-0 z-10 flex items-center justify-center bg-surface/70 p-4 text-center text-sm text-fg-muted">
+          <span key={busy ? 'busy' : 'empty'}>{busy ? t.loadingData : t.emptyData}</span>
+        </div>
+      )}
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}

@@ -18,6 +18,8 @@ Trigger plus popover with a month grid and two typed date fields (native `<input
 | `labels` | `Partial<{ placeholder, previousMonth, nextMonth, clear, from, to, preset }>` | `preset: (name, dates) => string` is the spoken trigger text while a preset is active |
 | `disabled` | `boolean` | |
 
+`useRangePresets(kinds?, labels?)` returns ready-made `presets`: `thisMonth`, `lastMonth`, `thisQuarter`, `lastQuarter`, `thisYear`, `lastYear` (ids you can keep in the URL; pass `kinds` to pick or reorder; `RangePresetKind` is the type). Ranges run from the first to the last calendar day. Labels come from the `dateRangePresets` namespace.
+
 ```tsx
 <DateRangePicker aria-label="Reporting period" value={range} onValueChange={setRange} />
 ```

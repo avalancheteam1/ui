@@ -1,13 +1,18 @@
 'use client'
 
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import {
   Area,
   AreaChart,
   Bar,
   BarChart as RBarChart,
   CartesianGrid,
+  Cell,
+  Legend,
   Line,
+  Pie,
+  PieChart,
+  ReferenceLine,
   LineChart as RLineChart,
   ResponsiveContainer,
   Tooltip,
@@ -37,12 +42,18 @@ export interface ChartProps<T extends object = Record<string, string | number>> 
   height?: number
   formatValue?: (value: number) => string
   formatX?: (x: string | number) => string
+  /** Show a legend with the series names under the chart. */
+  legend?: boolean
   /** Required: describes the chart for screen readers. A visually hidden data table is rendered next to it. */
   'aria-label': string
   className?: string
 }
 
 const colour = (s: ChartSeries, i: number) => `var(--t1-${s.tone ?? order[i % order.length]})`
+// Past the ninth series the colours repeat; a dash pattern keeps the repeats apart (a line is never told apart by colour alone).
+const dashes = ['6 3', '2 3', '8 3 2 3']
+const dash = (s: ChartSeries, i: number) => (s.tone || i < order.length ? undefined : dashes[(Math.floor(i / order.length) - 1) % dashes.length])
+const legendProps = { iconType: 'plainline', wrapperStyle: { fontSize: 12, color: 'var(--t1-fg-muted)' } } as const
 const axis = { stroke: 'var(--t1-border)', tick: { fill: 'var(--t1-fg-muted)', fontSize: 12 }, tickLine: false } as const
 const tooltip = {
   contentStyle: { background: 'var(--t1-surface)', border: '1px solid var(--t1-border)', borderRadius: 8, color: 'var(--t1-fg)' },
@@ -100,12 +111,20 @@ function Axes({ formatValue, formatX, xKey }: Pick<ChartProps, 'formatValue' | '
 export interface LineChartProps<T extends object = Record<string, string | number>> extends ChartProps<T> {
   /** Fill the area under each line with a fading gradient. */
   gradient?: boolean
+  /** Draw a line across a gap (a `null` or missing value) instead of breaking it. */
+  connectNulls?: boolean
+  /** Horizontal guide lines, e.g. a target or a limit. The label is drawn at the end of the line. */
+  referenceLines?: readonly { value: number; label?: string; tone?: ChartTone }[]
 }
 
 /** Responsive line chart (or area chart with `gradient`) in theme colours. Needs the optional `recharts` peer. */
-export function LineChart<T extends object = Record<string, string | number>>({ gradient, ...props }: LineChartProps<T>) {
+export function LineChart<T extends object = Record<string, string | number>>({ gradient, connectNulls, referenceLines, ...props }: LineChartProps<T>) {
   const id = useId()
   const { data, series, formatValue, formatX, xKey } = props
+  const guides = referenceLines?.map((r, i) => (
+    <ReferenceLine key={i} y={r.value} stroke={`var(--t1-${r.tone ?? 'fg-muted'})`} strokeDasharray="4 4" label={r.label ? { value: r.label, position: 'insideTopRight', fill: 'var(--t1-fg-muted)', fontSize: 12 } : undefined} />
+  ))
+  const legend = props.legend ? <Legend {...legendProps} /> : null
   const tip = <Tooltip {...tooltip} formatter={(v) => (formatValue ? formatValue(Number(v)) : String(v))} labelFormatter={(l) => (formatX ? formatX(l as string | number) : l)} />
   return (
     <Frame {...props}>
@@ -121,16 +140,20 @@ export function LineChart<T extends object = Record<string, string | number>>({ 
           </defs>
           <Axes {...{ formatValue, formatX, xKey }} />
           {tip}
+          {guides}
+          {legend}
           {series.map((s, i) => (
-            <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={colour(s, i)} strokeWidth={2} fill={`url(#${id}${s.key})`} />
+            <Area key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={colour(s, i)} strokeWidth={2} strokeDasharray={dash(s, i)} connectNulls={connectNulls} fill={`url(#${id}${s.key})`} />
           ))}
         </AreaChart>
       ) : (
         <RLineChart data={data as T[]}>
           <Axes {...{ formatValue, formatX, xKey }} />
           {tip}
+          {guides}
+          {legend}
           {series.map((s, i) => (
-            <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={colour(s, i)} strokeWidth={2} dot={false} />
+            <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={colour(s, i)} strokeWidth={2} strokeDasharray={dash(s, i)} connectNulls={connectNulls} dot={false} />
           ))}
         </RLineChart>
       )}
@@ -151,10 +174,70 @@ export function BarChart<T extends object = Record<string, string | number>>({ s
       <RBarChart data={data as T[]}>
         <Axes {...{ formatValue, formatX, xKey }} />
         <Tooltip {...tooltip} formatter={(v) => (formatValue ? formatValue(Number(v)) : String(v))} labelFormatter={(l) => (formatX ? formatX(l as string | number) : l)} />
+        {props.legend && <Legend {...legendProps} iconType="square" />}
         {series.map((s, i) => (
           <Bar key={s.key} dataKey={s.key} name={s.label} fill={colour(s, i)} stackId={stacked ? 'a' : undefined} radius={stacked ? 0 : [4, 4, 0, 0]} />
         ))}
       </RBarChart>
     </Frame>
+  )
+}
+
+export interface DonutSlice {
+  key: string
+  label: string
+  value: number
+  /** Defaults to the same cycle as the series: accent, then cat-1 to cat-8. */
+  tone?: ChartTone
+}
+
+export interface DonutChartProps {
+  data: readonly DonutSlice[]
+  /** Default 240. */
+  height?: number
+  formatValue?: (value: number) => string
+  /** Content in the hole, e.g. the total. */
+  center?: ReactNode
+  /** Legend under the chart. Default true: a slice is named by the legend, not by colour alone. */
+  legend?: boolean
+  /** Required: describes the chart for screen readers. A visually hidden data table is rendered next to it. */
+  'aria-label': string
+  className?: string
+}
+
+/** Responsive donut chart in theme colours. Slices with a value of 0 or less are left out. Needs the optional `recharts` peer. */
+export function DonutChart({ data, height = 240, formatValue, center, legend = true, className, ...rest }: DonutChartProps) {
+  const fv = formatValue ?? String
+  const slices = data.filter((d) => Number.isFinite(d.value) && d.value > 0)
+  const total = slices.reduce((sum, d) => sum + d.value, 0)
+  return (
+    <div className={cn('relative min-w-0', className)}>
+      <div role="img" aria-label={rest['aria-label']} style={{ height }}>
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 320, height }}>
+          <PieChart>
+            <Tooltip {...tooltip} formatter={(v) => fv(Number(v))} />
+            {legend && <Legend {...legendProps} iconType="circle" />}
+            <Pie data={slices as DonutSlice[]} dataKey="value" nameKey="label" innerRadius="60%" outerRadius="90%" paddingAngle={slices.length > 1 ? 2 : 0} stroke="var(--t1-surface)" isAnimationActive={false}>
+              {slices.map((s, i) => (
+                <Cell key={s.key} fill={`var(--t1-${s.tone ?? order[i % order.length]})`} />
+              ))}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+      {center && <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-center text-center" style={{ height: legend ? height - 32 : height }}>{center}</div>}
+      <table className="sr-only">
+        <caption>{rest['aria-label']}</caption>
+        <tbody>
+          {slices.map((s) => (
+            <tr key={s.key}>
+              <th scope="row">{s.label}</th>
+              <td>{fv(s.value)}</td>
+              <td>{`${Math.round((s.value / total) * 100)}%`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

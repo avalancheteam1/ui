@@ -257,3 +257,32 @@ const noSubscribe = () => () => {}
 function evaluate(preset: DateRangePreset): DateRange {
   return (typeof preset.value === 'function' ? preset.value() : preset.value) ?? {}
 }
+
+export type RangePresetKind = 'thisMonth' | 'lastMonth' | 'thisQuarter' | 'lastQuarter' | 'thisYear' | 'lastYear'
+
+const ALL_KINDS: RangePresetKind[] = ['thisMonth', 'lastMonth', 'thisQuarter', 'lastQuarter', 'thisYear', 'lastYear']
+
+/** The first and last day of a calendar month, quarter or year containing `now`, moved by `shift` periods. */
+function periodRange(kind: RangePresetKind, now: Date): DateRange {
+  const y = now.getFullYear()
+  const m = now.getMonth()
+  if (kind === 'thisMonth' || kind === 'lastMonth') {
+    const k = kind === 'thisMonth' ? 0 : -1
+    return { from: new Date(y, m + k, 1), to: new Date(y, m + k + 1, 0) }
+  }
+  if (kind === 'thisQuarter' || kind === 'lastQuarter') {
+    const q = Math.floor(m / 3) * 3 + (kind === 'thisQuarter' ? 0 : -3)
+    return { from: new Date(y, q, 1), to: new Date(y, q + 3, 0) }
+  }
+  const k = kind === 'thisYear' ? 0 : -1
+  return { from: new Date(y + k, 0, 1), to: new Date(y + k, 11, 31) }
+}
+
+/**
+ * Ready-made `presets` for `DateRangePicker`: this and last month, quarter and year, with ids (`thisMonth`, ...) you can
+ * keep in the URL. Pass `kinds` to pick some or reorder them. Labels come from the `dateRangePresets` namespace.
+ */
+export function useRangePresets(kinds: readonly RangePresetKind[] = ALL_KINDS, labels?: LabelsOf<'dateRangePresets'>): DateRangePreset[] {
+  const l = useLabels('dateRangePresets', labels)
+  return kinds.map((kind) => ({ id: kind, label: l[kind], value: () => periodRange(kind, new Date()) }))
+}

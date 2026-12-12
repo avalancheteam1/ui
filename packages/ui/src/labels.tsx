@@ -118,6 +118,7 @@ export const defaultLabels = {
     /** Spoken trigger text while a preset is active: its label and the dates it covers. */
     preset: (name: string, dates: string) => `${name}, ${dates}`,
   },
+  dateRangePresets: { thisMonth: 'This month', lastMonth: 'Last month', thisQuarter: 'This quarter', lastQuarter: 'Last quarter', thisYear: 'This year', lastYear: 'Last year' },
   datePicker: { placeholder: 'Select a date…', previousMonth: 'Previous month', nextMonth: 'Next month', clear: 'Clear', date: 'Date' },
   dateTimeInput: { date: 'Date', time: 'Time', timeZone: 'Time zone' },
   dialog: {
@@ -228,6 +229,8 @@ export const defaultLabels = {
     help: 'Markdown: **bold**, *italic*, [link](https://…), - lists, ## headings.',
     tooLong: 'too long',
   },
+  monthPicker: { month: 'Month', year: 'Year' },
+  poll: { votes: (n: number) => (n === 1 ? '1 vote' : `${n} votes`), total: (n: number) => (n === 1 ? '1 vote in total' : `${n} votes in total`) },
   modalFooter: { cancel: 'Cancel' },
   monthCalendar: { previousMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', more: (n: number) => `+${n} more`, less: 'Show less', dayWithEvents: (date: string, count: number) => `${date}, ${count === 1 ? '1 event' : `${count} events`}` },
   multiSelectFilter: { search: 'Search…', empty: 'No options' as ReactNode, clear: 'Clear' },
@@ -415,6 +418,8 @@ export const defaultLabels = {
     selectCountry: 'Select country',
     /** Tooltip line of a country without a value. */
     noData: 'No data',
+    loadingData: 'Loading map data…',
+    emptyData: 'No data to show yet.',
     wheelHintMac: 'Hold ⌘ and scroll to zoom',
     wheelHintOther: 'Hold Ctrl and scroll to zoom',
   },

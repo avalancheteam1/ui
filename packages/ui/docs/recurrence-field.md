@@ -11,6 +11,8 @@ Builds a recurrence rule. The value is an RFC 5545 RRULE string (`FREQ=WEEKLY;IN
 | `locale` | `string` | Weekday names and summary |
 | `labels` | `Partial<RecurrenceFieldLabels>` | English defaults |
 
+`untilFormat` is `date` (default, `UNTIL=20261231`) or `utc` (`UNTIL=20261231T225959Z`, the end of the picked local day in UTC, which RFC 5545 asks for when the event start has a time). `parseRRule` reads both and gives back the local date. `formatRRule(recurrence, { until })` takes the same option (`FormatRRuleOptions`). Monthly repeats by day of month (`BYMONTHDAY`) as before.
+
 ```tsx
 const [rule, setRule] = useState<string | null>('FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE')
 <RecurrenceField value={rule} onValueChange={setRule} />

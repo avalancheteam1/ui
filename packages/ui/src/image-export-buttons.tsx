@@ -14,6 +14,8 @@ export interface ImageExportButtonsProps extends Omit<ComponentProps<'div'>, 'ch
   filename: string
   /** Width in px of the PNG download and copy; the height keeps the SVG's aspect ratio. */
   pngWidth: number
+  /** Widest image the copy action writes, in px. The clipboard refuses very large PNGs, so the copy is scaled down to this; the download keeps `pngWidth`. Default 2000. */
+  copyMaxWidth?: number
   disabled?: boolean
   /** Per-instance strings; override the defaults and the `LabelsProvider`. */
   labels?: LabelsOf<'imageExportButtons'>
@@ -23,7 +25,7 @@ type Pending = 'png' | 'copy' | null
 type Failure = 'pngFailed' | 'copyFailed' | 'copyUnsupported' | null
 
 /** Download PNG, download SVG and copy-image actions for a generated SVG. Pending, copied and failed states are shown and announced. */
-export function ImageExportButtons({ svg, filename, pngWidth, disabled, labels, className, ...props }: ImageExportButtonsProps) {
+export function ImageExportButtons({ svg, filename, pngWidth, copyMaxWidth = 2000, disabled, labels, className, ...props }: ImageExportButtonsProps) {
   const l = useLabels('imageExportButtons', labels)
   const [pending, setPending] = useState<Pending>(null)
   const [failure, setFailure] = useState<Failure>(null)
@@ -50,7 +52,7 @@ export function ImageExportButtons({ svg, filename, pngWidth, disabled, labels, 
     try {
       if (kind === 'png') await downloadPng(svg, pngWidth, `${filename}.png`)
       else {
-        await copyPng(svg, pngWidth)
+        await copyPng(svg, Math.min(pngWidth, copyMaxWidth))
         if (!mounted.current) return
         setCopied(true)
         timer.current = setTimeout(() => setCopied(false), 2000)

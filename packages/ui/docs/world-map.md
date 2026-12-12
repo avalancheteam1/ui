@@ -30,6 +30,8 @@ Keyboard: focus the map, `+`/`-` zoom, arrows pan, `0` resets, Escape deselects.
 
 `fitView(codes)` and `countriesCentre(codes)` are exported for custom overlays.
 
+`busy` dims the map and shows "Loading map data…" (announced, `aria-busy`); `empty` does the same with "No data to show yet." for a map without values or markers. `busy` wins while both are set. `labels.loadingData` and `labels.emptyData` hold the texts.
+
 ```tsx
 // Chapter overview: areas, hover groups, click a country to pick its chapter
 <WorldMap markers={chapters.map((c) => ({ id: c.slug, label: c.name, description: `${c.members} members`, countries: c.countries }))} selected={sel} onSelect={setSel} onDeselect={() => setSel(null)} />

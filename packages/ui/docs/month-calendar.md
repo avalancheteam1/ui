@@ -15,6 +15,8 @@ Month grid for events with a header (month name, previous, today, next). Each da
 | `locale` | `string` | BCP 47 tag; default the LabelsProvider locale, then `en-US` |
 | `labels` | `{ previousMonth; nextMonth; today; more: (count) => string; less; dayWithEvents: (date, count) => string }` | English defaults |
 
+`MonthCalendarEvent.tone` also takes `cat-1` to `cat-8`; `tooltip` is longer text for the browser tooltip (default the label).
+
 ```tsx
 <MonthCalendar
   events={[{ id: '1', date: new Date(2025, 5, 12), label: 'Design review', tone: 'info' }]}

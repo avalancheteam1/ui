@@ -14,6 +14,8 @@ Download PNG, download SVG and copy-image actions for a generated SVG (a chart, 
 
 Other props go to the wrapping `div`.
 
+`copyMaxWidth` (default 2000) is the widest image the copy action writes: the clipboard refuses very large PNGs, so the copy is scaled down to it, while the PNG download keeps `pngWidth`.
+
 ```tsx
 <ImageExportButtons svg={chartSvg} filename="members-2026" pngWidth={1600} />
 ```

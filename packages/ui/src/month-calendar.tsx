@@ -8,7 +8,7 @@ import { Button } from './button'
 import { cn, isRtl } from './utils'
 import { useExplicitLocale, useLabels, useLocale } from './labels'
 
-export type MonthCalendarTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'
+export type MonthCalendarTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger' | `cat-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`
 
 export interface MonthCalendarEvent {
   id: string
@@ -22,6 +22,8 @@ export interface MonthCalendarEvent {
   allDay?: boolean
   label: string
   tone?: MonthCalendarTone
+  /** Longer text for the browser tooltip (place, time, owner). Defaults to `label`. */
+  tooltip?: string
 }
 
 export interface MonthCalendarLabels {
@@ -63,6 +65,14 @@ const chipTone: Record<MonthCalendarTone, string> = {
   success: 'bg-tone-success-soft text-tone-success',
   warning: 'bg-tone-warning-soft text-tone-warning',
   danger: 'bg-tone-danger-soft text-tone-danger',
+  'cat-1': 'bg-tone-cat-1-soft text-tone-cat-1',
+  'cat-2': 'bg-tone-cat-2-soft text-tone-cat-2',
+  'cat-3': 'bg-tone-cat-3-soft text-tone-cat-3',
+  'cat-4': 'bg-tone-cat-4-soft text-tone-cat-4',
+  'cat-5': 'bg-tone-cat-5-soft text-tone-cat-5',
+  'cat-6': 'bg-tone-cat-6-soft text-tone-cat-6',
+  'cat-7': 'bg-tone-cat-7-soft text-tone-cat-7',
+  'cat-8': 'bg-tone-cat-8-soft text-tone-cat-8',
 }
 const dotTone: Record<MonthCalendarTone, string> = {
   neutral: 'bg-tone-neutral',
@@ -71,6 +81,14 @@ const dotTone: Record<MonthCalendarTone, string> = {
   success: 'bg-tone-success',
   warning: 'bg-tone-warning',
   danger: 'bg-tone-danger',
+  'cat-1': 'bg-tone-cat-1',
+  'cat-2': 'bg-tone-cat-2',
+  'cat-3': 'bg-tone-cat-3',
+  'cat-4': 'bg-tone-cat-4',
+  'cat-5': 'bg-tone-cat-5',
+  'cat-6': 'bg-tone-cat-6',
+  'cat-7': 'bg-tone-cat-7',
+  'cat-8': 'bg-tone-cat-8',
 }
 
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)
@@ -260,7 +278,7 @@ export function MonthCalendar({
                           <button
                             key={e.id}
                             type="button"
-                            title={e.label}
+                            title={e.tooltip ?? e.label}
                             disabled={!onSelectEvent}
                             onClick={() => onSelectEvent?.(e)}
                             className={cn(

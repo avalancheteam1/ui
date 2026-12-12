@@ -16,6 +16,8 @@ Responsive recharts charts in theme colours (CSS variables, so light and dark fo
 | `gradient` | `boolean` | LineChart only: fill under the line. |
 | `stacked` | `boolean` | BarChart only. |
 
+`LineChart` and `BarChart` take `legend` (the series names under the chart). `LineChart` also takes `connectNulls` (draw across a missing value) and `referenceLines` (`{ value, label?, tone? }`: a dashed guide such as a target). Past nine series the colours repeat, and each repeat gets a dash pattern so lines stay apart without colour. `DonutChart` (`DonutSlice`: `key`, `label`, `value`, `tone?`) takes `data`, `height`, `formatValue`, `center` (content in the hole, e.g. the total), `legend` (default true), `aria-label` (required) and `className`. Slices with a value of 0 or less are dropped; a hidden table lists every slice with its share.
+
 ```tsx
 <LineChart
   aria-label="Monthly revenue"

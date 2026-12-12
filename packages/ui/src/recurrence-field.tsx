@@ -39,7 +39,7 @@ export function parseRRule(rule: string | null | undefined): Recurrence {
   const freq = freqs[(parts.FREQ ?? '').toUpperCase()]
   if (!freq) return none
   const int = (v?: string) => (v && /^\d+$/.test(v) && Number(v) > 0 ? Number(v) : undefined)
-  const until = parts.UNTIL?.match(/^\d{8}/)?.[0]
+  const until = untilDate(parts.UNTIL)
   return {
     freq,
     interval: int(parts.INTERVAL) ?? 1,
@@ -50,14 +50,39 @@ export function parseRRule(rule: string | null | undefined): Recurrence {
   }
 }
 
+/**
+ * The local date (YYYYMMDD) of an UNTIL value: a date (`20261231`), or a UTC date-time (`20261231T225959Z`), which is
+ * converted to the local day it falls on so the field shows the date the user picked.
+ */
+function untilDate(value: string | undefined): string | undefined {
+  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/i.exec(value ?? '')
+  if (!m) return undefined
+  if (!m[7]) return `${m[1]}${m[2]}${m[3]}`
+  const d = new Date(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!, +m[5]!, +m[6]!))
+  if (Number.isNaN(d.getTime())) return undefined
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+}
+
+/** End of the local day `YYYYMMDD` as an RFC 5545 UTC date-time: `20261231T225959Z`. */
+function untilUtc(date: string): string {
+  const d = new Date(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8), 23, 59, 59)
+  if (Number.isNaN(d.getTime())) return date
+  return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+}
+
+export interface FormatRRuleOptions {
+  /** `date` (default) writes `UNTIL=20261231`; `utc` writes the end of that local day as `UNTIL=20261231T225959Z`, which RFC 5545 requires when the event start has a time. */
+  until?: 'date' | 'utc'
+}
+
 /** Builds the RRULE string, or `null` for "does not repeat". Weekdays are written in Monday-first order. */
-export function formatRRule(r: Recurrence): string | null {
+export function formatRRule(r: Recurrence, { until = 'date' }: FormatRRuleOptions = {}): string | null {
   if (r.freq === 'none') return null
   const out = [`FREQ=${r.freq.toUpperCase()}`, `INTERVAL=${Math.max(1, r.interval)}`]
   if (r.freq === 'weekly' && r.byDay.length) out.push(`BYDAY=${days.filter((d) => r.byDay.includes(d)).join(',')}`)
   if (r.freq === 'monthly') out.push(`BYMONTHDAY=${r.monthDay}`)
   if (r.count) out.push(`COUNT=${r.count}`)
-  else if (r.until) out.push(`UNTIL=${r.until}`)
+  else if (r.until) out.push(`UNTIL=${until === 'utc' ? untilUtc(r.until) : r.until}`)
   return out.join(';')
 }
 
@@ -102,6 +127,8 @@ export interface RecurrenceFieldLabels {
 
 
 export interface RecurrenceFieldProps {
+  /** How the end date is written: `date` (default, `UNTIL=20261231`) or `utc` (`UNTIL=20261231T225959Z`, what RFC 5545 asks for when the event start has a time). Both are read back. */
+  untilFormat?: 'date' | 'utc'
   /** RFC 5545 RRULE (e.g. `FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE`) or `null` for "does not repeat". */
   value: string | null
   onValueChange: (value: string | null) => void
@@ -135,10 +162,10 @@ function NumberDraft({ value, onCommit, max, ...props }: { value: number; onComm
 }
 
 /** Builds a recurrence rule. The value is an RRULE string; a summary line below shows it in words. */
-export function RecurrenceField({ value, onValueChange, locale, labels: labelsProp, className }: RecurrenceFieldProps) {
+export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'date', labels: labelsProp, className }: RecurrenceFieldProps) {
   const labels = useLabels('recurrenceField', labelsProp)
   const r = parseRRule(value)
-  const set = (patch: Partial<Recurrence>) => onValueChange(formatRRule({ ...r, ...patch }))
+  const set = (patch: Partial<Recurrence>) => onValueChange(formatRRule({ ...r, ...patch }, { until: untilFormat }))
   // An emptied end date cannot be read back from the value, so remember the value it produced: any outside change drops it.
   const [emptiedUntilAt, setEmptiedUntilAt] = useState<string | null>(null)
   const end = r.count ? 'count' : r.until || (emptiedUntilAt !== null && emptiedUntilAt === value) ? 'until' : 'never'
@@ -205,7 +232,7 @@ export function RecurrenceField({ value, onValueChange, locale, labels: labelsPr
                 value={untilInput}
                 onChange={(e) => {
                   const until = e.target.value.replaceAll('-', '') || undefined
-                  const next = formatRRule({ ...r, until, count: undefined })
+                  const next = formatRRule({ ...r, until, count: undefined }, { until: untilFormat })
                   setEmptiedUntilAt(until ? null : next)
                   onValueChange(next)
                 }}
