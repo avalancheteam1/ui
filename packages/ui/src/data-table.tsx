@@ -598,7 +598,11 @@ export function DataTable<T extends object>({
                       onFocus={() => setFocusWidth({ key: c.key, width: thRefs.current.get(c.key)?.offsetWidth ?? DEFAULT_WIDTH })}
                       onKeyDown={(e) => resizeByKey(e, c.key)}
                       onPointerDown={(e) => startResize(e, c.key)}
-                      className="group/grip absolute top-0 -end-1.5 z-[2] flex h-full w-3 cursor-col-resize touch-none justify-center select-none pointer-coarse:-end-2.5 pointer-coarse:w-5"
+                      // The last column has no neighbour to straddle into: the overhang would add a scrollbar.
+                      className={cn(
+                        'group/grip absolute top-0 z-[2] flex h-full w-3 cursor-col-resize touch-none justify-center select-none pointer-coarse:w-5',
+                        i === visible.length - 1 && !trailing ? 'end-0' : '-end-1.5 pointer-coarse:-end-2.5',
+                      )}
                     >
                       <span className="my-auto h-1/2 w-px bg-border transition-[height,width,background-color] group-hover/th:bg-border-strong group-hover/grip:h-full group-hover/grip:w-0.5 group-hover/grip:bg-accent group-active/grip:h-full group-active/grip:w-0.5 group-active/grip:bg-accent" />
                     </span>

@@ -386,10 +386,10 @@ function People({ people, setPeople }: { people: Person[]; setPeople: (update: (
       sortable: true,
       hideable: false,
       render: (p) => (
-        <div className="flex items-center gap-3 whitespace-nowrap">
+        <div className="flex items-center gap-3">
           <Avatar name={p.name} size="sm" />
-          <div className="leading-tight">
-            <Button variant="plain" render={<a href={personHref(p.id)} />} className="rounded-chip font-medium text-fg-strong hover:text-fg-accent">
+          <div className="min-w-0 leading-tight">
+            <Button variant="plain" render={<a href={personHref(p.id)} />} className="rounded-chip text-start font-medium whitespace-normal text-fg-strong hover:text-fg-accent">
               {p.name}
             </Button>
             <p className="text-xs text-fg-muted">@{p.handle}</p>
@@ -408,7 +408,7 @@ function People({ people, setPeople }: { people: Person[]; setPeople: (update: (
     },
     {
       key: 'started',
-      label: 'Start date',
+      label: 'Started',
       sortable: true,
       hideable: false,
       firstSortDir: 'desc',

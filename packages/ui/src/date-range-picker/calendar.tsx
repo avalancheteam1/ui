@@ -306,8 +306,8 @@ interface PickerShellProps {
  * Field it takes the field look, the Field id and describedby/invalid wiring, and is named by label plus its text.
  */
 export function PickerShell({ open, onOpenChange, text, spokenText, hasValue, disabled, invalid, 'aria-label': ariaLabel, name, formValue, className, minChars, initialFocus, children }: PickerShellProps) {
-  // Room for the text plus padding, gap and the calendar icon.
-  const style = minChars ? { minWidth: `calc(${minChars}ch + 4.5rem)` } : undefined
+  // Room for the text plus padding, gap and the calendar icon, but never wider than the space the trigger is given.
+  const style = minChars ? { minWidth: `min(100%, calc(${minChars}ch + 4.5rem))` } : undefined
   const [wired, inField] = useFieldGroupProps<GroupOwn>({ 'aria-label': ariaLabel, 'aria-invalid': invalid || undefined, disabled, name })
   useNameCheck('DatePicker', !!ariaLabel)
   return (
