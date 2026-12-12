@@ -47,7 +47,7 @@ A redesign is a change to `theme.css` (or an override of these properties in you
 | `--t1-radius-pill` | Badges, chips, segmented controls (4px by default, pill in the round preset) |
 | `--t1-radius-card` | Radius of cards and dialogs |
 | `--t1-text-display` | Fluid display heading size (`text-display`) |
-| `--t1-h-xs` | Control height `xs` (28px): sub-items of a compact `SidebarNav` |
+| `--t1-h-xs` | Control height `xs` (32px): sub-items of a compact `SidebarNav` |
 | `--t1-h-sm` | Control height `sm` |
 | `--t1-h-md` | Control height `md` |
 | `--t1-h-lg` | Control height `lg` |

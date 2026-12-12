@@ -48,7 +48,7 @@ export interface SidebarNavProps {
   sections: SidebarNavSection[]
   /** Render a router link: `(item, props) => <Link to={item.href} {...props} />`. Default is a plain `<a>`. */
   renderLink?: (item: SidebarNavItem, props: SidebarNavLinkProps) => ReactNode
-  /** `compact` shrinks rows (36px top level, 28px sub-items) and the gaps, so long navs fit. Default `default`. */
+  /** `compact` shrinks rows (36px top level, 32px sub-items), roomier section gaps and a closer title, so long navs fit. Default `default`. */
   density?: 'default' | 'compact'
   /** Hrefs of the open groups (controlled). */
   openItems?: string[]
@@ -104,11 +104,11 @@ export function SidebarNav({
   )
 
   return (
-    <nav aria-label={ariaLabel ?? l.mainNav} className={cn('flex flex-col', compact ? 'gap-2' : 'gap-4')}>
+    <nav aria-label={ariaLabel ?? l.mainNav} className={cn('flex flex-col', 'gap-4')}>
       {sections.map((s, n) => (
         <div key={s.title ?? n} className={cn('flex flex-col', rowGap)}>
           {s.title && (
-            <div className={cn('px-3 text-xs font-medium tracking-wide text-fg-muted uppercase', collapsed && 'sr-only')}>{s.title}</div>
+            <div className={cn('px-3 text-xs font-medium tracking-wide text-fg-muted uppercase', compact && 'pb-1', collapsed && 'sr-only')}>{s.title}</div>
           )}
           {s.items.map((item) => {
             const children = item.children ?? []
@@ -175,7 +175,7 @@ export function SidebarNav({
                   )}
                 </div>
                 {hasChildren && (
-                  <ul id={panelId} hidden={!isOpen} className={cn('m-0 mt-1 list-none flex-col p-0', isOpen ? 'flex' : 'hidden', rowGap)}>
+                  <ul id={panelId} hidden={!isOpen} className={cn('m-0 list-none flex-col p-0', compact ? 'my-0.5' : 'mt-1', isOpen ? 'flex' : 'hidden', rowGap)}>
                     {children.map((child) => (
                       <li key={child.href}>
                         {renderLink(child, {

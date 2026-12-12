@@ -167,8 +167,18 @@ describe('SidebarNav nested items', () => {
     rerender(nested('/admin/users', { density: 'compact' }))
     expect(screen.getByRole('link', { name: 'Home' })).toHaveClass('h-control-sm')
     expect(screen.getByRole('link', { name: 'Users' })).toHaveClass('h-control-xs')
-    expect(container.querySelector('nav')).toHaveClass('gap-2')
+    expect(container.querySelector('nav')).toHaveClass('gap-4') // sections stay 16px apart in compact
     expect(container.querySelector('nav > div')).toHaveClass('gap-0.5')
+    expect(container.querySelector('ul')).toHaveClass('my-0.5') // breathing room around an open group
+    expect(container.querySelector('ul')).not.toHaveClass('mt-1')
+  })
+
+  it('compact puts a section title 4px above its first row; default leaves it as it was', () => {
+    const sections = [{ title: 'Manage', items: [{ label: 'Home', href: '/', icon: <svg /> }] }]
+    const { rerender } = render(<SidebarNav sections={sections} />)
+    expect(screen.getByText('Manage')).not.toHaveClass('pb-1')
+    rerender(<SidebarNav sections={sections} density="compact" />)
+    expect(screen.getByText('Manage')).toHaveClass('pb-1', 'text-xs', 'uppercase')
   })
 
   it('names the nav from the labels, not a hard-coded string', () => {

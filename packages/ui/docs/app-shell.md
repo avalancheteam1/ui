@@ -21,7 +21,7 @@ The header, the sidebar and the mobile drawer keep clear of the notch, the iOS s
 | --- | --- | --- |
 | `sections` | `{ title?, items }[]` | Item: `{ href, label, icon?, badge?, active?, translate?, defaultOpen?, children? }`. Required. |
 | `renderLink` | `(item, props) => ReactNode` | `(item, props) => <Link to={item.href} {...props} />`; default `<a>`. Also called for children and for the flyout links. |
-| `density` | `'default' \| 'compact'` | `compact`: top-level rows 36px (`h-control-sm`), sub-items 28px (`h-control-xs`), `gap-0.5` between rows and smaller gaps between sections. Default keeps 44px rows and 36px sub-items. |
+| `density` | `'default' \| 'compact'` | `compact`: top-level rows 36px (`h-control-sm`), sub-items 32px (`h-control-xs`, token `--t1-h-xs`), `gap-0.5` between rows, 16px between sections, a section title with `pb-1` and 2px above and below an open group. Default keeps 44px rows, 36px sub-items and its gaps. |
 | `openItems`, `defaultOpenItems`, `onOpenItemsChange` | `string[]`, `string[]`, `(hrefs) => void` | Open groups by the parent's `href`. Controlled, initial, and change callback. |
 | `labels` | `{ mainNav, expandItem, collapseItem, ... }` | `expandItem` and `collapseItem` are `(label) => string` for the toggle's name. |
 | `aria-label` | `string` | Default: `labels.mainNav` ("Main"). |
