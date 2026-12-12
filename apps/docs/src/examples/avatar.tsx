@@ -1,6 +1,6 @@
 import { Avatar } from '@avalancheteam1/ui/avatar'
 
-export const meta = { group: 'Display', name: 'Avatar', description: 'Round avatar with an image and an initials fallback.' }
+export const meta = { group: 'Display', name: 'Avatar', description: 'Avatar with an image and an initials fallback: round for people, rounded square for organisations.' }
 
 // Inline SVG so the demo needs no network.
 const photo =
@@ -35,4 +35,16 @@ export function SizesExample() {
 
 export function CustomImageExample() {
   return <Avatar src={photo} name="Ada Lovelace" render={<img alt="" loading="lazy" />} />
+}
+
+export function SquareExample() {
+  return (
+    <>
+      <Avatar name="Lumen Labs" shape="square" size="xs" />
+      <Avatar name="Lumen Labs" shape="square" size="sm" />
+      <Avatar name="Lumen Labs" shape="square" size="md" />
+      <Avatar name="Lumen Labs" shape="square" size="lg" src={photo} />
+      <Avatar name="Lumen Labs" shape="square" size="xl" src={photo} />
+    </>
+  )
 }

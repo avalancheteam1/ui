@@ -12,6 +12,15 @@ const sizes = {
   xl: 'size-20 text-xl',
 }
 
+// Rounded square: the corner radius grows with the size and comes from the theme, so the sharp and round presets reach it.
+const squareRadius = {
+  xs: 'rounded-chip',
+  sm: 'rounded-chip',
+  md: 'rounded-control',
+  lg: 'rounded-control',
+  xl: 'rounded-card',
+}
+
 /** Up to two initials from a name: "Ada Lovelace" -> "AL". */
 function initials(name: string): string {
   return name
@@ -31,20 +40,23 @@ export interface AvatarProps extends Omit<BaseAvatar.Root.Props, 'children' | 'r
   /** Alt text for the image; defaults to `name`. */
   alt?: string
   size?: keyof typeof sizes
+  /** `circle` for a person, `square` (rounded corners) for an organisation or any other profile image. Default `circle`. */
+  shape?: 'circle' | 'square'
   /** Render a custom `<img>` (e.g. a framework image component): `render={<img loading="lazy" />}`. */
   render?: BaseAvatar.Image.Props['render']
   imageProps?: Omit<ComponentProps<'img'>, 'src' | 'alt'>
 }
 
-/** Round avatar with an image and an initials fallback. */
-export function Avatar({ src, name, alt, size = 'md', render, imageProps, className, ...props }: AvatarProps) {
+/** Avatar with an image and an initials fallback: round for people, rounded square for organisations. */
+export function Avatar({ src, name, alt, size = 'md', shape = 'circle', render, imageProps, className, ...props }: AvatarProps) {
   return (
     <BaseAvatar.Root
       {...props}
       role="img"
       aria-label={alt ?? name}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-hover align-middle font-medium text-fg-strong select-none',
+        'inline-flex shrink-0 items-center justify-center overflow-hidden bg-surface-hover align-middle font-medium text-fg-strong select-none',
+        shape === 'square' ? squareRadius[size] : 'rounded-full',
         sizes[size],
         className,
       )}
