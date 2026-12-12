@@ -59,7 +59,7 @@ export function ListState({
     return <LoadError message={typeof error === 'boolean' ? undefined : error} onRetry={onRetry} />
   }
   if (empty) {
-    const content = emptyState ?? (
+    const content = emptyState !== undefined ? emptyState : (
       <EmptyState
         // Keyed: the title swaps when `filtered` changes, and a translated page needs a new element for it.
         key={filtered ? 'filtered' : 'all'}

@@ -21,7 +21,7 @@ Sortable, searchable, paginated table with optional row selection, resizable col
 | `rowClassName`, `headerClassName` | `(item) => string`, `string` | |
 | `compact`, `fixed`, `stickyHeader` | `boolean` | Dense cells; `table-fixed` widths from column classes; sticky header inside your own scroll container |
 | `onRowClick` | `(item: T) => void` | Click and Enter/Space on the row; a click that starts in a control inside a cell (button, link, input, menu item), in an element marked `data-no-row-click` or in a popup opened from a cell does not fire it |
-| `rowHref`, `renderRowLink` | `(item) => string \| undefined`, `(item, { href, className, children }) => ReactElement` | Rows as real links (Cmd/Ctrl-click, middle-click): the first visible cell links over the whole row, other cells' buttons/links/checkboxes stay clickable. `renderRowLink` plugs in a router `Link`; default `<a>` |
+| `rowHref`, `renderRowLink` | `(item) => string \| undefined`, `(item, { href, className, children }) => ReactElement` | Rows as real links (Cmd/Ctrl-click, middle-click): the first visible cell gets an empty link element named after the row (first text cell) that covers the whole row, so links, buttons and copy buttons in any cell, the first included, are never nested inside it and stay clickable. `renderRowLink` plugs in a router `Link`; default `<a>` |
 | `defaultPageSize`, `onPageSizeChange`, `pageSizeOptions` | | `pageSize` works controlled or not; `pageSizeOptions` adds a "Rows per page" select (back to page 1 on change) |
 | `searchDelay` | `number` | `manual` mode: ms before `onSearchChange` fires while typing (default 300) |
 | `empty`, `loading` | `ReactNode`, `boolean` | `empty` shows when there are no rows and no search is active |

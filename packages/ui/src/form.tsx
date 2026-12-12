@@ -74,6 +74,8 @@ export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverE
   const busy = useRef(false)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    // A nested dialog's own <form> bubbles its submit through the React tree (portals): only this form's own submit counts.
+    if (event.target !== event.currentTarget) return
     event.preventDefault()
     // A second submit (Enter, double click) while validation or onSubmit is pending is ignored.
     if (busy.current) return

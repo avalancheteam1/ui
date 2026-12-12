@@ -119,7 +119,7 @@ export interface DataTableProps<T> {
   /** Makes rows real links (open in new tab works): the first visible cell's content links to this URL, stretched over the row. Replaces `onRowClick` for those rows. */
   rowHref?: (item: T) => string | undefined
   /** Render the row link with your router's Link; default a plain `<a>`. */
-  renderRowLink?: (item: T, props: { href: string; className: string; children: ReactNode }) => ReactElement
+  renderRowLink?: (item: T, props: { href: string; className: string; 'aria-label': string; children: ReactNode }) => ReactElement
   rowClassName?: (item: T) => string | undefined
   /** Classes for the header row, e.g. a background for `stickyHeader`. */
   headerClassName?: string
@@ -751,14 +751,16 @@ export function DataTable<T extends object>({
                   )}
                   {visible.map((c, ci) => {
                     const content = c.render ? c.render(item) : (cellValue(item, c.key) as ReactNode)
-                    const linkProps = { href: href ?? '', className: ROW_LINK, children: content }
+                    const linkProps = { href: href ?? '', className: ROW_LINK, 'aria-label': rowName(item, i), children: null as ReactNode }
                     return (
                       <td
                         key={c.key}
                         style={c.minWidth && !widths ? { minWidth: c.minWidth } : undefined}
-                        className={cn(cellPad, compact ? 'text-xs' : 'text-sm', 'text-fg', c.className, widths && 'max-w-none overflow-hidden text-ellipsis', href && ci > 0 && RAISE)}
+                        className={cn(cellPad, compact ? 'text-xs' : 'text-sm', 'text-fg', c.className, widths && 'max-w-none overflow-hidden text-ellipsis', href && RAISE)}
                       >
-                        {href && ci === 0 ? (renderRowLink ? renderRowLink(item, linkProps) : <a {...linkProps} />) : content}
+                        {/* The row link is its own empty element (named after the row), so links, buttons and copy buttons in this cell are not nested inside it. */}
+                        {href && ci === 0 ? (renderRowLink ? renderRowLink(item, linkProps) : <a {...linkProps} />) : null}
+                        {content}
                       </td>
                     )
                   })}

@@ -10,7 +10,7 @@ Modal on Base UI Dialog: focus trap, Escape closes, focus returns to the trigger
 | `aria-label` | `string` | Accessible name when there is no `title` |
 | `side` | `'center' \| 'left' \| 'right' \| 'start' \| 'end' \| 'bottom'` | Where the panel sits (`DialogPanel`). Dialog uses `center`, Drawer the others. `start` and `end` follow the reading direction, `left` and `right` are physical |
 | `description` | `ReactNode` | |
-| `trigger` | `ReactElement` | Opens it; omit when controlling `open` |
+| `trigger` | `ReactElement` | Opens it. Omit it when you control `open` (a controlled Dialog or Drawer with a `trigger` fights over the open state) |
 | `open`, `defaultOpen`, `onOpenChange` | | Controlled or uncontrolled |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | Max width (28, 32, 42, 48, 64rem); default `md` |
 | `dirty` | `boolean` | Unsaved changes: Escape, backdrop, close button and `DialogClose` ask "Discard changes?" first |

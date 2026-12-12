@@ -1,9 +1,15 @@
 'use client'
 
-import type { ComponentProps, ReactNode } from 'react'
+import { createContext, use, type ComponentProps, type ReactNode } from 'react'
 import { Button } from './button'
 import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
+
+/**
+ * Provided by `Dialog`: asks it to close through its `dirty` guard and then runs the callback. A Cancel button in a
+ * `ModalFooter` uses it so that a dirty dialog asks to discard instead of closing at once.
+ */
+export const DialogCloseRequest = createContext<((afterClose?: () => void) => void) | null>(null)
 
 export interface ModalFooterProps extends ComponentProps<'div'> {
   /** Per-instance strings; override the defaults and the `LabelsProvider`. */
@@ -45,6 +51,7 @@ export function ModalFooter({
   ...props
 }: ModalFooterProps) {
   const l = useLabels('modalFooter', labelOverrides)
+  const requestClose = use(DialogCloseRequest)
   return (
     <>
       {error && (
@@ -58,7 +65,7 @@ export function ModalFooter({
       >
         {children}
         {onCancel && (
-          <Button variant="secondary" onClick={onCancel} disabled={loading}>
+          <Button variant="secondary" onClick={requestClose ? () => requestClose(onCancel) : onCancel} disabled={loading}>
             {cancelLabel ?? l.cancel}
           </Button>
         )}

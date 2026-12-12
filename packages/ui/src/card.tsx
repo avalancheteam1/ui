@@ -20,36 +20,33 @@ export interface CardProps extends ComponentProps<'div'> {
 
 const paddings = { default: 'p-6', compact: 'p-4', none: 'p-0' }
 
-/** Surface container: solid (default) or hairline. */
-export function Card({ variant = 'solid', interactive = false, padding = 'default', highlighted = false, render, className, children, ...props }: CardProps) {
-  const classes = cn(
+function cardClasses(
+  surface: string,
+  { interactive, padding, highlighted, className }: { interactive: boolean; padding: keyof typeof paddings; highlighted: boolean; className?: string },
+) {
+  return cn(
     'min-w-0 rounded-card border',
     highlighted ? 'border-accent ring-1 ring-accent' : 'border-border',
     paddings[padding],
-    variant === 'solid' ? 'bg-surface shadow-card' : 'bg-surface-subtle',
+    surface,
     interactive && interactiveClass,
     className,
   )
-  if (render) return cloneElement(render, { ...props, className: cn(classes, render.props.className) } as object, children)
-  return (
-    <div {...props} className={classes}>
-      {children}
-    </div>
-  )
 }
 
-/** Translucent, blurred variant of Card for use over imagery or gradients. */
-export function GlassCard({ interactive = false, className, ...props }: Omit<CardProps, 'variant'>) {
-  return (
-    <div
-      {...props}
-      className={cn(
-        'min-w-0 rounded-card border border-border bg-surface-glass p-6 shadow-card backdrop-blur-xl',
-        interactive && interactiveClass,
-        className,
-      )}
-    />
-  )
+function renderCard(classes: string, render: CardProps['render'], props: ComponentProps<'div'>) {
+  if (render) return cloneElement(render, { ...props, className: cn(classes, render.props.className) } as object, props.children)
+  return <div {...props} className={classes} />
+}
+
+/** Surface container: solid (default) or hairline. */
+export function Card({ variant = 'solid', interactive = false, padding = 'default', highlighted = false, render, className, ...props }: CardProps) {
+  return renderCard(cardClasses(variant === 'solid' ? 'bg-surface shadow-card' : 'bg-surface-subtle', { interactive, padding, highlighted, className }), render, props)
+}
+
+/** Translucent, blurred variant of Card for use over imagery or gradients. Takes the same props as Card (except `variant`). */
+export function GlassCard({ interactive = false, padding = 'default', highlighted = false, render, className, ...props }: Omit<CardProps, 'variant'>) {
+  return renderCard(cardClasses('bg-surface-glass shadow-card backdrop-blur-xl', { interactive, padding, highlighted, className }), render, props)
 }
 
 export interface CardHeaderProps extends Omit<ComponentProps<'div'>, 'title'> {

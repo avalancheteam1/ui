@@ -12,6 +12,14 @@ const tones = {
   success: 'border-tone-success bg-tone-success-soft',
   warning: 'border-tone-warning bg-tone-warning-soft',
   danger: 'border-tone-danger bg-tone-danger-soft',
+  'cat-1': 'border-tone-cat-1 bg-tone-cat-1-soft',
+  'cat-2': 'border-tone-cat-2 bg-tone-cat-2-soft',
+  'cat-3': 'border-tone-cat-3 bg-tone-cat-3-soft',
+  'cat-4': 'border-tone-cat-4 bg-tone-cat-4-soft',
+  'cat-5': 'border-tone-cat-5 bg-tone-cat-5-soft',
+  'cat-6': 'border-tone-cat-6 bg-tone-cat-6-soft',
+  'cat-7': 'border-tone-cat-7 bg-tone-cat-7-soft',
+  'cat-8': 'border-tone-cat-8 bg-tone-cat-8-soft',
 }
 
 export interface RemovableChipProps {

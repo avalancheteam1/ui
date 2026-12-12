@@ -3,14 +3,14 @@
 import { AlertDialog } from '@base-ui/react/alert-dialog'
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import { X } from 'lucide-react'
-import { useState, type ReactElement, type ReactNode } from 'react'
+import { useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { Button } from './button'
 import { Heading } from './heading'
 import { IconButton } from './icon-button'
 import { warnOnce } from './internal/dev'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
-import { ModalFooter } from './modal-footer'
+import { DialogCloseRequest, ModalFooter } from './modal-footer'
 import { cn } from './utils'
 
 export type DialogSide = 'center' | 'left' | 'right' | 'start' | 'end' | 'bottom'
@@ -145,6 +145,17 @@ export function Dialog({
 }: DialogProps & { side?: DialogSide }) {
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
   const [confirming, setConfirming] = useState(false)
+  // What to run once a close that had to be confirmed has happened (a ModalFooter Cancel's `onCancel`).
+  const afterClose = useRef<(() => void) | null>(null)
+  const requestClose = (then?: () => void) => {
+    if (dirty) {
+      afterClose.current = then ?? null
+      setConfirming(true)
+    } else {
+      setOpen(false)
+      then?.()
+    }
+  }
   const l = useLabels('dialog', panel.labels, {
     close: panel.closeLabel,
     discardTitle: discardLabels?.title,
@@ -164,7 +175,7 @@ export function Dialog({
     >
       {trigger && <BaseDialog.Trigger render={trigger} />}
       <DialogPanel {...panel}>
-        {children}
+        <DialogCloseRequest value={requestClose}>{children}</DialogCloseRequest>
         {(dirty || confirming) && (
           <AlertDialog.Root open={confirming} onOpenChange={setConfirming}>
             <DialogPanel title={l.discardTitle} description={l.discardDescription} size="sm" labels={{ close: l.close }}>
@@ -175,6 +186,8 @@ export function Dialog({
                   onClick={() => {
                     setConfirming(false)
                     setOpen(false)
+                    afterClose.current?.()
+                    afterClose.current = null
                   }}
                 >
                   {l.discardConfirm}

@@ -2,7 +2,7 @@
 
 `import { Form, FormSubmit, useUnsavedChangesWarning } from '@avalancheteam1/ui/form'`
 
-`Form` renders `<form noValidate>`, reads values with `FormData` (repeated keys become arrays), validates with an optional Standard Schema (zod, valibot, arktype; none is imported), then calls `onSubmit(values, event, form)`. Issues are mapped by first path segment to `<Field name>` through `FieldErrorsContext`, the first invalid control is focused, and an error clears when that field is edited.
+`Form` renders `<form noValidate>`, reads values with `FormData` (repeated keys become arrays), validates with an optional Standard Schema (zod, valibot, arktype; none is imported), then calls `onSubmit(values, event, form)`. A submit that bubbles up from a nested `<form>` (a dialog opened from inside this form) is ignored. Issues are mapped by first path segment to `<Field name>` through `FieldErrorsContext`, the first invalid control is focused, and an error clears when that field is edited.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
