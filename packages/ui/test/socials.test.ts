@@ -11,6 +11,9 @@ describe('normalizeSocialValue', () => {
     }
     expect(n('github', 'https://github.com/foo/repo')).toBe('foo')
     expect(n('tiktok', 'https://www.tiktok.com/@foo/video/1')).toBe('foo')
+    // Share links carry a code, not a handle: kept as a link instead of becoming a bogus handle.
+    expect(n('tiktok', 'vm.tiktok.com/ZSabc123/')).toBe('https://vm.tiktok.com/ZSabc123/')
+    expect(n('tiktok', 'https://vt.tiktok.com/ZSabc123/')).toBe('https://vt.tiktok.com/ZSabc123/')
     expect(n('instagram', 'first.last')).toBe('first.last') // dots in a bare handle are not a host
     expect(n('reddit', 'u/foo')).toBe('foo')
     expect(n('reddit', 'https://old.reddit.com/user/foo/')).toBe('foo')

@@ -14,6 +14,8 @@
 
 `TooltipProvider` optionally shares delay state across several tooltips.
 
+The trigger is used as it is when it is a button, link or input. A disabled control, a plain element (`span`, `div`) or a `Badge` is wrapped in a `span` that takes the hover and focus (disabled children get `pointer-events-none`; the choice is made on the first render, so a button that is enabled later keeps its element and focus), so the tooltip still opens on hover and keyboard focus and no `tabIndex={0}` is needed. `wrap` forces (`true`) or prevents (`false`) the wrapper.
+
 ```tsx
 <Tooltip content="Save your changes"><Button>Save</Button></Tooltip>
 ```

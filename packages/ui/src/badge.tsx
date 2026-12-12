@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import type { ComponentProps } from 'react'
+import { cloneElement, type ComponentProps, type ReactElement } from 'react'
 import { cn } from './utils'
 
 export const badgeVariants = cva(
@@ -33,9 +33,17 @@ export const badgeVariants = cva(
   },
 )
 
-export interface BadgeProps extends ComponentProps<'span'>, VariantProps<typeof badgeVariants> {}
+export interface BadgeProps extends ComponentProps<'span'>, VariantProps<typeof badgeVariants> {
+  /** Render another element instead of the `span` (a link: `render={<a href="/x" />}`); its own props are kept and it gets the badge classes. */
+  render?: ReactElement<{ className?: string }>
+}
 
 /** Small status label. Tone: neutral, accent, info, success, warning, danger, or cat-1..cat-8 for categories; variant: soft (tinted fill) or outline. */
-export function Badge({ tone, variant, className, ...props }: BadgeProps) {
-  return <span {...props} className={cn(badgeVariants({ tone, variant }), className)} />
+export function Badge({ tone, variant, className, render, ...props }: BadgeProps) {
+  const classes = cn(badgeVariants({ tone, variant }), className)
+  if (render) return cloneElement(render, { ...props, className: cn(classes, render.props.className) } as Partial<{ className: string }>)
+  return <span {...props} className={classes} />
 }
+
+// A badge is not interactive: `Tooltip` gives it a focusable wrapper so the tooltip is reachable by keyboard.
+Badge.tooltipWrap = true

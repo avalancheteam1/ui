@@ -164,3 +164,35 @@ export function UrlStateExample() {
   const url = useTableUrlState({ prefix: 'demo' })
   return <DataTable columns={columns} data={members} rowKey={rowKey} pageSize={3} {...url} />
 }
+
+export function ExpandableRowsExample() {
+  return (
+    <DataTable
+      columns={columns}
+      data={members}
+      rowKey={(m) => m.id}
+      selectable
+      defaultExpandedRows={['3']}
+      renderExpanded={(m) => (
+        <p className="text-fg-muted">
+          {m.name} joined the {m.chapter} chapter with {m.points} points. {m.status === 'pending' ? 'The membership is waiting for approval.' : null}
+        </p>
+      )}
+    />
+  )
+}
+
+export function ColumnMinWidthExample() {
+  return (
+    <DataTable
+      fixed
+      columns={[
+        { key: 'name', label: 'Name', minWidth: 180 },
+        { key: 'chapter', label: 'Chapter', minWidth: 140 },
+        { key: 'points', label: 'Points', minWidth: 90 },
+      ]}
+      data={members}
+      rowKey={(m) => m.id}
+    />
+  )
+}

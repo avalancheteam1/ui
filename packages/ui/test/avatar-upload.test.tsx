@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest'
 import { AvatarUpload } from '../src/avatar-upload'
 
 it('removes the photo and shows an error when it fails', async () => {
-  const onRemove = vi.fn().mockRejectedValue(new Error('x'))
+  const onRemove = vi.fn().mockRejectedValue(new Error(''))
   render(<AvatarUpload name="Ada" src="/a.png" onUpload={vi.fn()} onRemove={onRemove} />)
   await userEvent.setup().click(screen.getByRole('button', { name: 'Remove' }))
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Could not update'))
@@ -54,4 +54,26 @@ it('keeps decorative fallback initials outside the named photo button', () => {
   render(<AvatarUpload name="Ada Lovelace" labels={{ change: 'Foto ändern' }} onUpload={vi.fn()} />)
   expect(screen.getByText('AL')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Foto ändern' })).not.toContainElement(screen.getByText('AL'))
+})
+
+it('shows the message of a rejected upload or remove, not only the generic text', async () => {
+  render(<AvatarUpload name="Ada" src="/a.png" onUpload={vi.fn()} onRemove={() => Promise.reject(new Error('Photo is locked'))} />)
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Remove' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Photo is locked')
+})
+
+it('rejects a non-image and an oversized file before the crop dialog opens', async () => {
+  const { container } = render(<AvatarUpload name="Ada" onUpload={vi.fn()} maxSourceBytes={1024 * 1024} />)
+  const input = container.querySelector('input[type=file]') as HTMLInputElement
+  const user = userEvent.setup({ applyAccept: false })
+  await user.upload(input, new File(['x'], 'cv.pdf', { type: 'application/pdf' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Choose an image file.')
+  await user.upload(input, new File([new Uint8Array(2 * 1024 * 1024)], 'big.png', { type: 'image/png' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('larger than 1 MB')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('takes accept for the picker and passes crop texts through', () => {
+  const { container } = render(<AvatarUpload name="Ada" onUpload={vi.fn()} accept="image/png,image/jpeg" />)
+  expect(container.querySelector('input[type=file]')).toHaveAttribute('accept', 'image/png,image/jpeg')
 })

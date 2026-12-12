@@ -4,6 +4,7 @@ import { Check, Pencil, X } from 'lucide-react'
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { IconButton } from './icon-button'
 import { Input } from './input'
+import { Textarea } from './textarea'
 import { cn } from './utils'
 import { isComposing } from './internal/is-composing'
 import { useLabels, type LabelsOf } from './labels'
@@ -29,7 +30,13 @@ export interface InlineEditProps {
   placeholder?: string
   /** Names the edit button and the input, e.g. "Project name". */
   label: string
-  /** Custom editor (textarea, select, ...). Receives the props it must spread. Default is `Input`. */
+  /** Shows this node instead of the raw text while not editing, e.g. a formatted date or a link. Not used for an empty value (the placeholder shows). */
+  display?: (value: string) => ReactNode
+  /** Edit in a `Textarea`: Enter inserts a line break, Cmd/Ctrl+Enter saves. Ignored with `renderInput`. */
+  multiline?: boolean
+  /** Saves when focus leaves the editor (not for Cancel or Escape); an unchanged value just closes it. */
+  saveOnBlur?: boolean
+  /** Custom editor (textarea, select, ...). Receives the props it must spread. Default is `Input`, or `Textarea` with `multiline`. */
   renderInput?: (props: InlineEditInputProps) => ReactNode
   /**
    * @deprecated Use `labels.edit`.
@@ -58,6 +65,9 @@ export function InlineEdit({
   placeholder,
   label,
   renderInput,
+  display,
+  multiline,
+  saveOnBlur,
   editLabel,
   saveLabel,
   cancelLabel,
@@ -86,7 +96,8 @@ export function InlineEdit({
       await onSave(draft)
       setEditing(false)
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : l.error)
+      // A thrown string is the message too (`throw 'Name is taken'`, a rejected promise with a plain string).
+      setError(typeof e === 'string' && e ? e : e instanceof Error && e.message ? e.message : l.error)
     } finally {
       setPending(false)
     }
@@ -96,7 +107,11 @@ export function InlineEdit({
     if (event.key === 'Escape') {
       event.preventDefault()
       if (!pending) setEditing(false)
-    } else if (event.key === 'Enter' && !isComposing(event) && !event.shiftKey && !(event.target instanceof HTMLTextAreaElement)) {
+    } else if (
+      event.key === 'Enter' &&
+      !isComposing(event) &&
+      (event.target instanceof HTMLTextAreaElement ? event.metaKey || event.ctrlKey : !event.shiftKey)
+    ) {
       event.preventDefault()
       void save()
     }
@@ -105,7 +120,7 @@ export function InlineEdit({
   if (!editing) {
     return (
       <div className={cn('group inline-flex max-w-full items-center gap-1', className)}>
-        <span className={cn('min-w-0 truncate', !value && 'text-fg-muted')}>{value || l.placeholder}</span>
+        <span className={cn('min-w-0', !display && 'truncate', !value && 'text-fg-muted')}>{value ? (display ? display(value) : value) : l.placeholder}</span>
         <IconButton
           variant="ghost"
           size="sm"
@@ -131,10 +146,19 @@ export function InlineEdit({
   }
 
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <div className="flex items-center gap-2">
+    <div
+      className={cn('flex flex-col gap-1', className)}
+      onBlur={(event) => {
+        if (!saveOnBlur || pending || event.currentTarget.contains(event.relatedTarget as Node | null)) return
+        if (draft === value) setEditing(false)
+        else void save()
+      }}
+    >
+      <div className={cn('flex gap-2', multiline ? 'items-start' : 'items-center')}>
         {renderInput ? (
           renderInput(inputProps)
+        ) : multiline ? (
+          <Textarea {...inputProps} autoResize className="min-w-0 flex-1" />
         ) : (
           <Input
             {...inputProps}

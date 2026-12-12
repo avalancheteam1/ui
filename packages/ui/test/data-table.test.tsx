@@ -400,3 +400,53 @@ describe('DataTable additions', () => {
     expect(window.location.search).toBe('?q=x')
   })
 })
+
+describe('DataTable expandable rows, selected highlight, minWidth', () => {
+  it('expands a detail row under its row, with aria-expanded and aria-controls', async () => {
+    const user = userEvent.setup()
+    render(<DataTable columns={columns} data={people} rowKey={rowKey} renderExpanded={(p) => (p.id === 'e' ? null : <p>Details of {p.name}</p>)} />)
+    const toggle = screen.getByRole('button', { name: 'Expand Carol' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('Details of Carol')).not.toBeInTheDocument()
+    await user.click(toggle)
+    expect(screen.getByRole('button', { name: 'Collapse Carol' })).toHaveAttribute('aria-expanded', 'true')
+    const detail = screen.getByText('Details of Carol').closest('tr')!
+    expect(screen.getByRole('button', { name: 'Collapse Carol' })).toHaveAttribute('aria-controls', detail.id)
+    expect(detail.previousElementSibling?.textContent).toContain('Carol')
+    expect(detail.querySelector('td')).toHaveAttribute('colspan', '5') // expand column + 3 columns + the columns menu column
+    // A row without details has no button.
+    expect(screen.queryByRole('button', { name: /Expand Dave/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Collapse Carol' }))
+    expect(screen.queryByText('Details of Carol')).not.toBeInTheDocument()
+  })
+
+  it('expanded rows can be controlled, and the toggle does not trigger onRowClick', async () => {
+    const user = userEvent.setup()
+    const onExpandedRowsChange = vi.fn()
+    const onRowClick = vi.fn()
+    render(
+      <DataTable columns={columns} data={people} rowKey={rowKey} renderExpanded={(p) => <p>Details of {p.name}</p>} expandedRows={['b']} onExpandedRowsChange={onExpandedRowsChange} onRowClick={onRowClick} />,
+    )
+    expect(screen.getByText('Details of Alice')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Expand Carol' }))
+    expect(onExpandedRowsChange).toHaveBeenCalledWith(['b', 'a'])
+    expect(onRowClick).not.toHaveBeenCalled()
+    expect(screen.queryByText('Details of Carol')).not.toBeInTheDocument() // still controlled
+  })
+
+  it('tints selected rows', async () => {
+    const user = userEvent.setup()
+    render(<DataTable columns={columns} data={people} rowKey={rowKey} selectable />)
+    const row = screen.getByRole('checkbox', { name: 'Select Carol' }).closest('tr')!
+    expect(row).not.toHaveClass('bg-accent-soft')
+    await user.click(screen.getByRole('checkbox', { name: 'Select Carol' }))
+    expect(row).toHaveClass('bg-accent-soft')
+  })
+
+  it('a column minWidth keeps its width in a fixed table and sets the table minimum', () => {
+    render(<DataTable fixed columns={[{ key: 'name', label: 'Name', minWidth: 200 }, { key: 'city', label: 'City', minWidth: 120 }]} data={people} rowKey={rowKey} />)
+    expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveStyle({ minWidth: '200px', width: '200px' })
+    expect(screen.getAllByRole('cell')[0]).toHaveStyle({ minWidth: '200px' })
+    expect(screen.getByRole('table')).toHaveStyle({ minWidth: 'max(100%, 320px)' })
+  })
+})

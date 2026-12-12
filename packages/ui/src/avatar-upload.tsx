@@ -4,19 +4,35 @@ import { Camera } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Avatar, type AvatarProps } from './avatar'
 import { Button } from './button'
-import { ImageCropDialog } from './image-crop-dialog'
+import { ImageCropDialog, type ImageCropDialogProps } from './image-crop-dialog'
 import { useLabels, type Team1Labels } from './labels'
 
 export interface AvatarUploadProps extends Pick<AvatarProps, 'src' | 'name' | 'size'> {
   /** Receives the cropped image. Reject to show the error. */
   onUpload: (blob: Blob) => Promise<unknown>
   onRemove?: () => Promise<unknown>
+  /** Image types the picker accepts and the pre-crop check allows (an `accept` list). Default `image/*`. */
+  accept?: string
+  /** Largest source file in bytes, checked before the crop dialog opens. Default: no limit. */
+  maxSourceBytes?: number
+  /** Texts and output of the crop dialog: `title`, `hint`, `confirmLabel` ("Save photo"), `maxDimension`, `maxBytes`, ... */
+  cropProps?: Partial<Pick<ImageCropDialogProps, 'title' | 'hint' | 'confirmLabel' | 'cancelLabel' | 'zoomLabel' | 'maxDimension' | 'maxBytes' | 'labels'>>
   labels?: Partial<Team1Labels['avatarUpload']>
 }
 
 
+// `accept` is a comma list of `.ext`, `type/*` or `type/sub`.
+function matchesAccept(file: File, accept: string) {
+  return accept.split(',').some((raw) => {
+    const t = raw.trim().toLowerCase()
+    if (t.startsWith('.')) return file.name.toLowerCase().endsWith(t)
+    if (t.endsWith('/*')) return file.type.toLowerCase().startsWith(t.slice(0, -1))
+    return file.type.toLowerCase() === t
+  })
+}
+
 /** Clickable avatar with a camera overlay on hover and focus: pick an image, crop it round (needs the optional peer `react-easy-crop`), upload. */
-export function AvatarUpload({ src, name, size = 'xl', onUpload, onRemove, labels: l }: AvatarUploadProps) {
+export function AvatarUpload({ src, name, size = 'xl', onUpload, onRemove, accept = 'image/*', maxSourceBytes, cropProps, labels: l }: AvatarUploadProps) {
   const labels = useLabels('avatarUpload', l)
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
@@ -28,8 +44,9 @@ export function AvatarUpload({ src, name, size = 'xl', onUpload, onRemove, label
     setFailed(null)
     try {
       await action()
-    } catch {
-      setFailed(labels.error) // the crop dialog closes so the error below is visible
+    } catch (e) {
+      // The server's own message wins over the generic one (the crop dialog closes so the error below is visible).
+      setFailed(typeof e === 'string' && e ? e : e instanceof Error && e.message ? e.message : labels.error)
     } finally {
       setPending(false)
     }
@@ -82,15 +99,20 @@ export function AvatarUpload({ src, name, size = 'xl', onUpload, onRemove, label
       <input
         ref={input}
         type="file"
-        accept="image/*"
+        accept={accept}
         hidden
         onChange={(e) => {
-          setFailed(null)
-          setFile(e.target.files?.[0] ?? null)
+          const picked = e.target.files?.[0] ?? null
           e.target.value = ''
+          setFile(null)
+          if (!picked) return setFailed(null)
+          if (!picked.type.startsWith('image/') || !matchesAccept(picked, accept)) return setFailed(labels.notAnImage)
+          if (maxSourceBytes !== undefined && picked.size > maxSourceBytes) return setFailed(labels.tooLarge(Math.round((maxSourceBytes / 1048576) * 10) / 10))
+          setFailed(null)
+          setFile(picked)
         }}
       />
-      <ImageCropDialog file={file} cropShape="round" onClose={() => setFile(null)} onError={setFailed} onCropped={(f) => run(() => onUpload(f))} />
+      <ImageCropDialog {...cropProps} file={file} cropShape="round" onClose={() => setFile(null)} onError={setFailed} onCropped={(f) => run(() => onUpload(f))} />
     </div>
   )
 }

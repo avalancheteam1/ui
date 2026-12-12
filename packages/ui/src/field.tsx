@@ -121,6 +121,10 @@ export interface FieldProps {
   optional?: boolean
   /** `horizontal`: label left, control right from the `sm` breakpoint. Default `vertical`. */
   orientation?: 'vertical' | 'horizontal'
+  /** A small control at the end of the label row, e.g. a visibility `Select` (give it its own `aria-label`). It is not wired to the Field. */
+  labelExtra?: ReactNode
+  /** `before` puts the description between the label and the control (for a group of options: the text belongs under the legend, not after the last option). Default `after`. */
+  descriptionPlacement?: 'before' | 'after'
   /** Passed to the control as `name`; also picks the error from `FieldErrorsContext`. */
   name?: string
   /** Error message. When set the control is marked `aria-invalid`. */
@@ -169,6 +173,8 @@ export function Field({
   hideLabel = false,
   optional = false,
   orientation = 'vertical',
+  labelExtra,
+  descriptionPlacement = 'after',
   name,
   error: errorProp,
   required = false,
@@ -201,6 +207,11 @@ export function Field({
       {optional && !required && <span className="ms-1 font-normal text-fg-muted">({labels.optional})</span>}
     </FieldLabel>
   )
+  const descriptionElement = description ? (
+    <p id={descriptionId} className="text-sm text-fg-muted">
+      {description}
+    </p>
+  ) : null
   return (
     <FieldContext value={{ id, describedBy, invalid: !!error, required, disabled, labelId, name, claim }}>
       <div
@@ -210,11 +221,11 @@ export function Field({
           className,
         )}
       >
-        {hint ? (
+        {hint || labelExtra ? (
           <div className="flex items-center gap-1">
             {labelElement}
             {/* Outside the <label> so clicking it does not focus the control. */}
-            <button
+            {hint && <button
               type="button"
               aria-label={labels.hint}
               aria-expanded={hintOpen}
@@ -223,7 +234,8 @@ export function Field({
               className="relative inline-flex size-6 cursor-pointer after:absolute after:-inset-3 after:content-[''] items-center justify-center rounded-pill text-fg-muted hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <Info aria-hidden="true" className="size-3.5" />
-            </button>
+            </button>}
+            {labelExtra && <div className="ms-auto flex shrink-0 items-center"><FieldReset>{labelExtra}</FieldReset></div>}
           </div>
         ) : (
           labelElement
@@ -233,12 +245,9 @@ export function Field({
             {hint}
           </div>
         )}
+        {descriptionPlacement === 'before' && descriptionElement}
         {children}
-        {description && (
-          <p id={descriptionId} className="text-sm text-fg-muted">
-            {description}
-          </p>
-        )}
+        {descriptionPlacement === 'after' && descriptionElement}
         {error && <FieldError id={errorId}>{error}</FieldError>}
       </div>
     </FieldContext>

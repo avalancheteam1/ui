@@ -141,3 +141,49 @@ describe('Field and popovers / SearchInput', () => {
     expect(data.getAll('p')).toEqual(['a', 'c'])
   })
 })
+
+describe('Field labelExtra and descriptionPlacement', () => {
+  it('puts a small control in the label row without wiring it to the Field', async () => {
+    render(
+      <Field label="Email" description="Shown on your profile" labelExtra={<button type="button" aria-label="Visibility">Public</button>}>
+        <Input />
+      </Field>,
+    )
+    const input = screen.getByRole('textbox', { name: 'Email' })
+    const extra = screen.getByRole('button', { name: 'Visibility' })
+    expect(extra).not.toHaveAttribute('id', input.id)
+    expect(extra.closest('div')?.previousElementSibling ?? extra.closest('div')?.parentElement).toBeTruthy()
+    // Same row as the label.
+    expect(screen.getByText('Email').parentElement).toContainElement(extra)
+  })
+
+  it('descriptionPlacement="before" shows the description between label and control', () => {
+    const { container } = render(
+      <Field label="Topics" description="Pick up to three" descriptionPlacement="before">
+        <Input />
+      </Field>,
+    )
+    const order = Array.from(container.firstElementChild!.children).map((c) => c.tagName + (c.id.endsWith('description') ? ':desc' : ''))
+    expect(order).toEqual(['LABEL', 'P:desc', 'INPUT'])
+    expect(screen.getByRole('textbox')).toHaveAccessibleDescription('Pick up to three')
+  })
+
+  it('keeps the description after the control by default', () => {
+    const { container } = render(
+      <Field label="Topics" description="Pick up to three">
+        <Input />
+      </Field>,
+    )
+    expect(Array.from(container.firstElementChild!.children).map((c) => c.tagName)).toEqual(['LABEL', 'INPUT', 'P'])
+  })
+
+  it('works together with the hint button', async () => {
+    render(
+      <Field label="Name" hint="Why we ask" labelExtra={<button type="button" aria-label="Visibility">Public</button>}>
+        <Input />
+      </Field>,
+    )
+    expect(screen.getByRole('button', { name: 'More information' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Visibility' })).toBeInTheDocument()
+  })
+})

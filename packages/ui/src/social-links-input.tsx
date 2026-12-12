@@ -57,6 +57,15 @@ export interface SocialLinksInputProps<T extends SocialLinkValue = SocialLinkVal
    * Required when `T` has required fields of its own; when omitted a new row is the base value.
    */
   createRow?: (base: SocialLinkValue) => T
+  /** One row per platform: a second row of the same platform gets an inline error (custom links are exempt). Default false. */
+  uniquePlatforms?: boolean
+  /** Placeholder per platform, e.g. `{ x: 'x.com/yourname' }`; other platforms keep the built-in example. */
+  placeholders?: Partial<Record<SocialPlatform, string>>
+  /**
+   * What a row stores: the `handle` (`team1`, default) or the full profile `url` (`https://x.com/team1`), for apps whose data model keeps links.
+   * Platforms without a profile URL (a Discord username) keep their handle.
+   */
+  store?: 'handle' | 'url'
   /** The empty row disappears once reached. Default 10. */
   max?: number
   error?: string
@@ -72,8 +81,13 @@ export interface SocialLinksInputProps<T extends SocialLinkValue = SocialLinkVal
 
 const isLink = (v: string) => /^https?:\/\//i.test(v)
 
+/** The value as the app stores it: the handle, or the profile URL when there is one. */
+function stored(platform: SocialPlatform, value: string, store: 'handle' | 'url'): string {
+  return store === 'url' ? (socialUrl(platform, value) ?? value) : value
+}
+
 /** One pasted token -> a canonical row; the platform comes from the host, else `platform`. Links to unknown sites on a handle platform move to `fallback`. */
-function toRow(raw: string, platform: SocialPlatform | null, platforms: readonly SocialPlatform[], fallback: SocialPlatform): SocialLinkValue {
+function toRow(raw: string, platform: SocialPlatform | null, platforms: readonly SocialPlatform[], fallback: SocialPlatform, store: 'handle' | 'url' = 'handle'): SocialLinkValue {
   const detected = detectSocialPlatform(raw)
   let p = detected && platforms.includes(detected) ? detected : (platform ?? fallback)
   let v = normalizeSocialValue(p, raw)
@@ -81,12 +95,13 @@ function toRow(raw: string, platform: SocialPlatform | null, platforms: readonly
     p = fallback
     v = normalizeSocialValue(p, v)
   }
-  return { platform: p, value: v }
+  return { platform: p, value: stored(p, v, store) }
 }
 
 /** `row` with `platform` and `value` replaced; `label` kept only for a custom row. Other fields of the app stay. */
-function withPlatform<T extends SocialLinkValue>(row: T, choice: Choice, value: string): T {
-  const next = { ...row, platform: choice === CUSTOM ? 'website' : choice, value: normalizeSocialValue(choice === CUSTOM ? 'website' : choice, value) }
+function withPlatform<T extends SocialLinkValue>(row: T, choice: Choice, value: string, store: 'handle' | 'url'): T {
+  const p = choice === CUSTOM ? 'website' : choice
+  const next = { ...row, platform: p, value: stored(p, normalizeSocialValue(p, value), store) }
   if (choice === CUSTOM) next.label = row.label ?? ''
   else delete next.label
   return next
@@ -106,6 +121,9 @@ export function SocialLinksInput<T extends SocialLinkValue = SocialLinkValue>({
   allowCustom = false,
   renderRowExtra,
   createRow = (base) => base as T,
+  uniquePlatforms = false,
+  placeholders,
+  store = 'handle',
   max = 10,
   error,
   name,
@@ -126,6 +144,16 @@ export function SocialLinksInput<T extends SocialLinkValue = SocialLinkValue>({
   const [draftChoice, setDraftChoice] = useState<Choice | null>(null)
   const fallback = platforms.includes('website') ? 'website' : platforms[0]!
   const canAdd = value.length < max
+  // Index of every non-custom row whose platform an earlier row already has.
+  const duplicates = new Set<number>()
+  if (uniquePlatforms) {
+    const seenPlatforms = new Set<SocialPlatform>()
+    value.forEach((r, i) => {
+      if (allowCustom && r.label !== undefined) return
+      if (seenPlatforms.has(r.platform)) duplicates.add(i)
+      seenPlatforms.add(r.platform)
+    })
+  }
   const update = (i: number, row: T) => onValueChange(value.map((r, j) => (j === i ? row : r)))
   // After a removal focus goes to the link input now at that index (the next row, else the empty row), not to <body>.
   const inputs = useRef<(HTMLInputElement | null)[]>([])
@@ -151,7 +179,7 @@ export function SocialLinksInput<T extends SocialLinkValue = SocialLinkValue>({
     e.preventDefault()
     const seen = new Set(value.map((r) => `${r.platform}:${r.value.toLowerCase()}`))
     const rows = tokens
-      .map((t) => createRow(toRow(t, null, platforms, fallback)))
+      .map((t) => createRow(toRow(t, null, platforms, fallback, store)))
       .filter((r) => r.value && !seen.has(`${r.platform}:${r.value.toLowerCase()}`) && seen.add(`${r.platform}:${r.value.toLowerCase()}`))
     const replace = i < value.length && !value[i]!.value
     if (replace) dropKey(i)
@@ -186,7 +214,7 @@ export function SocialLinksInput<T extends SocialLinkValue = SocialLinkValue>({
           const custom = allowCustom && row?.label !== undefined
           const choice: Choice | null = row ? (custom ? CUSTOM : row.platform) : draftChoice
           const href = row && socialUrl(row.platform, row.value)
-          const pick = (c: Choice) => (row ? update(i, withPlatform(row, c, row.value)) : setDraftChoice(c))
+          const pick = (c: Choice) => (row ? update(i, withPlatform(row, c, row.value, store)) : setDraftChoice(c))
           return (
             <div key={(keys.list[i] ??= keys.next++)} data-row className="flex min-w-0 flex-col gap-2 @md:flex-row @md:items-center">
               {/* A custom link's name: its own line in a narrow list, so the URL keeps the full width; before the link from 28rem. */}
@@ -236,14 +264,14 @@ export function SocialLinksInput<T extends SocialLinkValue = SocialLinkValue>({
                   aria-label={draft ? newRowLabel : l.row(n, label)}
                   // A required list is announced (and validated natively) on its empty row while there is no link yet.
                   required={draft && value.length === 0 && wired.required ? true : undefined}
-                  aria-invalid={invalid && !draft ? true : undefined}
+                  aria-invalid={(invalid || (row && duplicates.has(i))) && !draft ? true : undefined}
                   value={row?.value ?? ''}
                   placeholder={
                     draft
                       ? draftChoice
-                        ? socialPlaceholder(draftChoice === CUSTOM ? 'website' : draftChoice)
+                        ? (placeholders?.[draftChoice === CUSTOM ? 'website' : draftChoice] ?? socialPlaceholder(draftChoice === CUSTOM ? 'website' : draftChoice))
                         : l.addPlaceholder
-                      : socialPlaceholder(row.platform)
+                      : (placeholders?.[row.platform] ?? socialPlaceholder(row.platform))
                   }
                   autoComplete="off"
                   autoCapitalize="off"
@@ -277,7 +305,7 @@ export function SocialLinksInput<T extends SocialLinkValue = SocialLinkValue>({
                       if (!(custom && row.label)) remove(i, withinRow)
                       return
                     }
-                    const next = custom ? { platform: row.platform, value: normalizeSocialValue('website', row.value) } : toRow(row.value, row.platform, platforms, fallback)
+                    const next = custom ? { platform: row.platform, value: stored('website', normalizeSocialValue('website', row.value), store) } : toRow(row.value, row.platform, platforms, fallback, store)
                     if (next.platform !== row.platform || next.value !== row.value) update(i, { ...row, ...next })
                   }}
                 />
@@ -310,6 +338,11 @@ export function SocialLinksInput<T extends SocialLinkValue = SocialLinkValue>({
           )
         })}
       </FieldReset>
+      {[...duplicates].map((i) => (
+        <p key={i} role="alert" className="text-sm text-tone-danger">
+          <span key={value[i]!.platform}>{l.duplicate(SOCIAL_PLATFORM_LABELS[value[i]!.platform])}</span>
+        </p>
+      ))}
       {error ? (
         <p id={errorId} role="alert" className="text-sm text-tone-danger">
           <span key={error}>{error}</span>

@@ -4,6 +4,8 @@
 
 `tone`: `'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger' | 'cat-1'` ... `'cat-8'` (default `neutral`); `variant`: `'soft'` (tinted fill, default) or `'outline'` (border in the tone colour, no fill); all `<span>` attributes. A leading lucide icon is sized automatically. For a one-off colour pass `className`; it wins over the tone.
 
+`render` renders another element instead of the `span` (`render={<a href="/status" />}`); it keeps its own props and gets the badge classes. A `Badge` inside a `Tooltip` works: the tooltip wraps it in a focusable element.
+
 ```tsx
 <Badge tone="success">Active</Badge>
 ```

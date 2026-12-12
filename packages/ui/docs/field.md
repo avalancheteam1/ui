@@ -19,6 +19,8 @@ Wires label, description and error to the one control inside it (`id`, `aria-des
 | `children` | `ReactNode` | One Input, Textarea or Select |
 | `labels` | `LabelsOf<'field'>` | Per-instance strings (keys `optional`). |
 
+`labelExtra` puts a small control at the end of the label row (a visibility `Select`; give it its own `aria-label`, it is not wired to the Field). `descriptionPlacement="before"` shows the description between the label and the control: use it for `TileGroup`, `CheckboxList` and other groups, where the text belongs under the legend and not after the last option.
+
 ```tsx
 <Field label="Username" description="Letters and numbers only." error={error}><Input /></Field>
 ```

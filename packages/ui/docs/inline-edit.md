@@ -2,7 +2,7 @@
 
 `import { InlineEdit, type InlineEditInputProps } from '@avalancheteam1/ui/inline-edit'`
 
-Click-to-edit text: the value (or a placeholder) with a pencil button that shows on hover and focus (always visible on small screens). Edit mode shows an input with Save and Cancel buttons; Enter saves, Escape cancels. While `onSave` is pending the controls are disabled; a rejection keeps edit mode open and shows the error in a `role="alert"` line.
+Click-to-edit text: the value (or a placeholder) with a pencil button that shows on hover and focus (always visible on small screens). Edit mode shows an input with Save and Cancel buttons; Enter saves, Escape cancels. While `onSave` is pending the controls are disabled; a rejection keeps edit mode open and shows the error in a `role="alert"` line (the message of an `Error`, or the rejection itself when it is a plain string).
 
 | Prop | Type | Default |
 | --- | --- | --- |
@@ -10,6 +10,9 @@ Click-to-edit text: the value (or a placeholder) with a pencil button that shows
 | `onSave` | `(value: string) => void \| Promise<unknown>` | required |
 | `label` | `string` (names the edit button and input) | required |
 | `placeholder` | `string` | `Empty` |
+| `display` | `(value) => ReactNode` | Shown instead of the raw text while not editing (a formatted date, a link); an empty value still shows the placeholder |
+| `multiline` | `boolean` | Edits in a `Textarea`: Enter inserts a line break, Cmd/Ctrl+Enter saves. Ignored with `renderInput` |
+| `saveOnBlur` | `boolean` | Saves when focus leaves the editor (not for Cancel or Escape); an unchanged value just closes it |
 | `renderInput` | `(props: InlineEditInputProps) => ReactNode` (custom editor; spread the props) | `Input` |
 | `InlineEditInputProps`: `onValueChange`, `onKeyDown`, `aria-label`, `aria-invalid`, `aria-describedby`, `autoFocus` | | Passed to `renderInput`; spread them on a library control (`Input`, `Textarea`, ...) so typing, Enter/Escape, naming, the error link and focus on open keep working; a native `<textarea>` needs `onChange={(e) => props.onValueChange(e.target.value)}` |
 | `editLabel`, `saveLabel`, `cancelLabel`, `errorText` | `string` | English labels. Deprecated: `editLabel` (use `labels.edit`); `saveLabel` (use `labels.save`); `cancelLabel` (use `labels.cancel`); `errorText` (use `labels.error`). |

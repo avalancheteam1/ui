@@ -142,6 +142,8 @@ export function normalizeSocialValue(platform: SocialPlatform, raw: string | nul
     case 'farcaster':
     case 'arena':
     case 'facebook':
+      // TikTok share links (vm.tiktok.com/ZS…, vt.tiktok.com/…) carry a code, not a handle: keep the link.
+      if (platform === 'tiktok' && /^(?:https?:\/\/)?(?:vm|vt)\.tiktok\.com\//i.test(s)) return ensureUrlScheme(s)
       return handleOf(platform, s) ?? ensureUrlScheme(s)
     case 'discord': {
       // Invites are links; a username has no URL.

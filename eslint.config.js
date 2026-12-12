@@ -52,6 +52,12 @@ export default tseslint.config(
     rules: { 'jsx-a11y/heading-has-content': 'off' },
   },
   {
+    files: ['packages/ui/src/tooltip.tsx', 'packages/ui/test/tooltip-badge.test.tsx'],
+    // Tooltip wraps a trigger that cannot take focus itself (a disabled control, a Badge, a plain span) in a focusable span:
+    // the wrapper is the tooltip's trigger, so keyboard users reach the tooltip.
+    rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
+  },
+  {
     files: ['packages/ui/src/scroll-row.tsx'],
     // A keyboard-focusable scroll region (role="region" with a label) is correct: arrow keys scroll it.
     rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },

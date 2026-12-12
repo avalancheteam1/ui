@@ -3,6 +3,7 @@
 import { Upload, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { useFieldControlProps } from './field'
+import { Button, type ButtonProps } from './button'
 import { IconButton } from './icon-button'
 import { useControlled } from './internal/use-controlled'
 import { useLabels } from './labels'
@@ -24,6 +25,12 @@ export interface FileUploadProps {
   name?: string
   'aria-label'?: string
   className?: string
+  /** `dropzone` (default): a drop area with the file list. `button`: one Button that opens the file dialog, for actions such as "Import CSV". */
+  variant?: 'dropzone' | 'button'
+  /** Look of the trigger in `button` mode (`outline`, `md` by default). */
+  buttonProps?: Pick<ButtonProps, 'variant' | 'size'>
+  /** List the chosen files below. Default: yes for `dropzone`, no for `button` (the app usually consumes the file at once). */
+  showFiles?: boolean
   labels?: Partial<{
     prompt: string
     hint: string
@@ -66,6 +73,9 @@ export function FileUpload({
   onReject,
   invalid,
   className,
+  variant = 'dropzone',
+  buttonProps,
+  showFiles,
   labels: labelOverrides,
   ...props
 }: FileUploadProps) {
@@ -126,8 +136,43 @@ export function FileUpload({
     setRejections([])
   }
 
+  const asButton = variant === 'button'
+  const listFiles = showFiles ?? !asButton
+  const hiddenInput = (
+    <input
+      ref={input}
+      id={id}
+      type="file"
+      className={asButton ? 'hidden' : 'sr-only'}
+      accept={accept}
+      multiple={multiple}
+      name={f.name}
+      disabled={f.disabled}
+      required={f.required && files.length === 0}
+      aria-describedby={f['aria-describedby']}
+      aria-invalid={f['aria-invalid']}
+      onChange={onChange}
+    />
+  )
+
   return (
     <div className={cn('flex flex-col gap-2', className)}>
+      {asButton ? (
+        <div className="flex">
+          <Button
+            variant={buttonProps?.variant ?? 'outline'}
+            size={buttonProps?.size}
+            disabled={f.disabled}
+            aria-invalid={f['aria-invalid']}
+            aria-describedby={f['aria-describedby']}
+            onClick={() => input.current?.click()}
+          >
+            <Upload aria-hidden="true" className="size-4" />
+            {f['aria-label'] ?? labels.prompt}
+          </Button>
+          {hiddenInput}
+        </div>
+      ) : (
       <label
         htmlFor={id}
         onDragOver={(e) => {
@@ -146,22 +191,10 @@ export function FileUpload({
         <Upload aria-hidden="true" className="size-5 text-fg-muted" />
         <span className="font-medium text-fg-strong">{f['aria-label'] ?? labels.prompt}</span>
         <span className="text-fg-muted">{labels.hint}</span>
-        <input
-          ref={input}
-          id={id}
-          type="file"
-          className="sr-only"
-          accept={accept}
-          multiple={multiple}
-          name={f.name}
-          disabled={f.disabled}
-          required={f.required && files.length === 0}
-          aria-describedby={f['aria-describedby']}
-          aria-invalid={f['aria-invalid']}
-          onChange={onChange}
-        />
+        {hiddenInput}
       </label>
-      {files.length > 0 && (
+      )}
+      {listFiles && files.length > 0 && (
         <ul className="flex flex-col gap-1">
           {files.map((file, i) => (
             <li key={`${file.name}-${i}`} className="flex items-center justify-between gap-2 rounded-control border border-input px-3 py-1.5 text-sm">

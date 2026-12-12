@@ -102,6 +102,7 @@ export function SocialHandleInput({
           </>
         ) : undefined
       }
+      name={fieldName}
       error={message}
       required={required}
       disabled={disabled}
@@ -113,6 +114,9 @@ export function SocialHandleInput({
         </span>
         <Input
           {...props}
+          // The Field's `name` is for its form errors only: the canonical value is submitted by the HiddenInput below,
+          // and an empty name keeps the visible (as typed) text out of the form data.
+          name=""
           className={socialGroupInputClasses}
           type="text"
           value={current}

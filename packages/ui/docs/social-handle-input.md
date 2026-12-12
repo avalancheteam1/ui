@@ -13,7 +13,7 @@ Labelled input for one social account. Accepts a handle, `@handle` or any profil
 | `error` | `ReactNode` | Overrides built-in validation (e.g. server error) |
 | `invalidMessage`, `requiredMessage` | `ReactNode` | Override the `labels` messages |
 | `labels` | `LabelsOf<'socialHandleInput'>` | `required`, `wrongPlatform(found, platform)`, `invalid(platform)` |
-| `name` | `string` | Submits the canonical value with the form, also on Enter without a blur |
+| `name` | `string` | Submits the canonical value with the form, also on Enter without a blur. Also picks the error from a surrounding `Form` (shown on the field, cleared when it is edited) |
 | (other `<input>` attributes) | | |
 
 Normalize on the server too; the client value is only a convenience:

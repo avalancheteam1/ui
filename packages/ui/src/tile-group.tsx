@@ -1,5 +1,7 @@
 'use client'
 
+import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
+import { CheckboxGroup } from '@base-ui/react/checkbox-group'
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { useId, type ReactNode } from 'react'
@@ -15,11 +17,13 @@ export interface TileOption {
   disabled?: boolean
 }
 
-export interface TileGroupProps {
+/** Single choice (radio) by default; `multiple` turns the tiles into checkboxes and the value into a list. */
+type TileSelection =
+  | { multiple?: false; value?: string; defaultValue?: string; onValueChange?: (value: string) => void }
+  | { multiple: true; value?: string[]; defaultValue?: string[]; onValueChange?: (value: string[]) => void }
+
+export type TileGroupProps = TileSelection & {
   options: readonly TileOption[]
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
   /** Names the radio group. Optional inside a Field, which names it. */
   'aria-label'?: string
   name?: string
@@ -31,9 +35,10 @@ export interface TileGroupProps {
   className?: string
 }
 
-/** Radio group shown as large selectable tiles. Arrow keys move and select, Tab leaves the group. */
+/** Radio group shown as large selectable tiles (or, with `multiple`, a checkbox group). Radio: arrow keys move and select; checkboxes: Tab and Space. */
 export function TileGroup({
   options,
+  multiple,
   onValueChange,
   error,
   variant = 'default',
@@ -50,17 +55,15 @@ export function TileGroup({
   })
   useNameCheck('TileGroup', !!ariaLabel)
   const compact = variant === 'compact'
-  const group = (
-    <RadioGroup
-      {...wired}
-      onValueChange={(next) => onValueChange?.(next as string)}
-      className={cn('grid', compact ? 'grid-cols-4 gap-2' : 'gap-3 sm:grid-cols-2', className)}
-    >
+  const gridClass = cn('grid', compact ? 'grid-cols-4 gap-2' : 'gap-3 sm:grid-cols-2', className)
+  const Tile = multiple ? BaseCheckbox.Root : Radio.Root
+  const tiles = (
+    <>
       {options.map((option, i) => {
         const titleId = `${id}-${i}-title`
         const descId = `${id}-${i}-desc`
         return (
-          <Radio.Root
+          <Tile
             key={option.value}
             value={option.value}
             disabled={option.disabled}
@@ -90,9 +93,33 @@ export function TileGroup({
                 </span>
               )}
             </span>
-          </Radio.Root>
+          </Tile>
         )
       })}
+    </>
+  )
+  const group = multiple ? (
+    <CheckboxGroup
+      id={wired.id}
+      aria-label={wired['aria-label']}
+      aria-labelledby={wired['aria-labelledby']}
+      aria-describedby={wired['aria-describedby']}
+      aria-invalid={wired['aria-invalid']}
+      value={rest.value as string[] | undefined}
+      defaultValue={rest.defaultValue as string[] | undefined}
+      onValueChange={(next) => (onValueChange as ((v: string[]) => void) | undefined)?.(next)}
+      disabled={wired.disabled}
+      className={gridClass}
+    >
+      {tiles}
+    </CheckboxGroup>
+  ) : (
+    <RadioGroup
+      {...wired}
+      value={rest.value as string | undefined}
+      defaultValue={rest.defaultValue as string | undefined}
+      onValueChange={(next) => (onValueChange as ((v: string) => void) | undefined)?.(next as string)} className={gridClass}>
+      {tiles}
     </RadioGroup>
   )
   if (!error) return group

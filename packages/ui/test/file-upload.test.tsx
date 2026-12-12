@@ -61,3 +61,31 @@ describe('FileUpload native input sync', () => {
     delete (HTMLInputElement.prototype as { files?: unknown }).files
   })
 })
+
+describe('FileUpload variant="button"', () => {
+  it('is one button that opens the file dialog, with no dropzone and no file list', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    const { container } = render(<FileUpload variant="button" aria-label="Import CSV" accept=".csv" onValueChange={onValueChange} />)
+    const button = screen.getByRole('button', { name: 'Import CSV' })
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    const click = vi.spyOn(input, 'click')
+    await user.click(button)
+    expect(click).toHaveBeenCalled()
+    await user.upload(input, new File(['a,b'], 'people.csv', { type: 'text/csv' }))
+    expect(onValueChange).toHaveBeenCalledWith([expect.objectContaining({ name: 'people.csv' })])
+    expect(screen.queryByText('people.csv')).not.toBeInTheDocument()
+    // The input is not a second tab stop.
+    expect(input).toHaveClass('hidden')
+  })
+
+  it('still reports rejected files, and can list files when asked', async () => {
+    const user = userEvent.setup({ applyAccept: false })
+    const { container } = render(<FileUpload variant="button" showFiles accept=".csv" aria-label="Import" />)
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement
+    await user.upload(input, new File(['x'], 'ok.csv', { type: 'text/csv' }))
+    expect(screen.getByText('ok.csv')).toBeInTheDocument()
+    await user.upload(input, new File(['x'], 'bad.png', { type: 'image/png' }))
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+  })
+})

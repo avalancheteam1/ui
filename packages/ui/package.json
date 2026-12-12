@@ -38,6 +38,10 @@
       "types": "./dist/app-shell.d.ts",
       "default": "./dist/app-shell.js"
     },
+    "./async-search-select": {
+      "types": "./dist/async-search-select.d.ts",
+      "default": "./dist/async-search-select.js"
+    },
     "./avatar": {
       "types": "./dist/avatar.d.ts",
       "default": "./dist/avatar.js"

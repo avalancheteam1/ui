@@ -357,3 +357,57 @@ describe('SocialLink with a stored value', () => {
     expect(screen.getByText('foo.bar')).toBeInTheDocument()
   })
 })
+
+describe('SocialLinksInput uniquePlatforms, placeholders, store', () => {
+  const rows = () => JSON.parse(document.querySelector('output')!.textContent!) as SocialLinkValue[]
+
+  it('flags a second row of the same platform inline, and clears it when removed', async () => {
+    render(<Links uniquePlatforms initial={[{ platform: 'x', value: 'a' }, { platform: 'x', value: 'b' }]} />)
+    expect(screen.getByRole('alert')).toHaveTextContent('X is already in the list')
+    expect(screen.getByLabelText('Socials 1')).not.toHaveAttribute('aria-invalid')
+    expect(screen.getByLabelText('Socials 2')).toHaveAttribute('aria-invalid', 'true')
+    await userEvent.click(screen.getByRole('button', { name: 'Remove link 2' }))
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('does not flag duplicates without the option', () => {
+    render(<Links initial={[{ platform: 'x', value: 'a' }, { platform: 'x', value: 'b' }]} />)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('takes a placeholder per platform', () => {
+    render(<Links placeholders={{ x: 'x.com/yourname' }} initial={[{ platform: 'x', value: 'a' }, { platform: 'github', value: 'b' }]} />)
+    expect(screen.getByLabelText('Socials 1')).toHaveAttribute('placeholder', 'x.com/yourname')
+    expect(screen.getByLabelText('Socials 2')).not.toHaveAttribute('placeholder', 'x.com/yourname')
+  })
+
+  it('store="url" keeps the full profile URL in the row, handle is the default', async () => {
+    const { unmount } = render(<Links store="url" initial={[]} />)
+    await userEvent.click(screen.getByLabelText('Add to Socials'))
+    await userEvent.paste('https://t.me/foo')
+    await userEvent.tab()
+    expect(rows()).toEqual([{ platform: 'telegram', value: 'https://t.me/foo' }])
+    unmount()
+    render(<Links initial={[]} />)
+    await userEvent.click(screen.getByLabelText('Add to Socials'))
+    await userEvent.paste('https://t.me/foo')
+    await userEvent.tab()
+    expect(rows()).toEqual([{ platform: 'telegram', value: 'foo' }])
+  })
+})
+
+describe('SocialHandleInput name', () => {
+  it('shows a Form-style field error by name and submits only the canonical value', async () => {
+    const { FieldErrorsContext } = await import('../src/field')
+    render(
+      <FieldErrorsContext value={{ handle: 'Handle is taken' }}>
+        <form data-testid="f">
+          <SocialHandleInput platform="x" name="handle" defaultValue="@Ada" />
+        </form>
+      </FieldErrorsContext>,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Handle is taken')
+    const data = new FormData(screen.getByTestId('f') as HTMLFormElement)
+    expect(data.getAll('handle')).toEqual(['Ada'])
+  })
+})

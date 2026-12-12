@@ -1,7 +1,8 @@
 'use client'
 
-import { ChevronDown, ChevronsUpDown, ChevronUp, Columns3 } from 'lucide-react'
+import { ChevronDown, ChevronRight, ChevronsUpDown, ChevronUp, Columns3 } from 'lucide-react'
 import {
+  Fragment,
   useId,
   useMemo,
   useRef,
@@ -14,6 +15,7 @@ import {
   type ReactNode,
 } from 'react'
 import { Checkbox } from './checkbox'
+import { IconButton } from './icon-button'
 import { CollapseToggle } from './collapse-toggle'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, useLocale, type Team1Labels } from './labels'
@@ -45,6 +47,8 @@ export interface Column<T> {
   defaultHidden?: boolean
   /** `false` removes the drag handle on this column's right edge. */
   resizable?: boolean
+  /** Smallest width in px. Text columns keep it in a `fixed` table (the table scrolls sideways instead of squeezing them to "t…"). */
+  minWidth?: number
 }
 
 export interface Sort {
@@ -126,7 +130,16 @@ export interface DataTableProps<T> {
    * horizontal scroll wrapper, which would trap the sticky positioning.
    */
   stickyHeader?: boolean
-  /** `table-fixed` layout: widths come from the column classNames. Use when stacked tables must align. */
+  /**
+   * A detail row under a row: the content shown when it is expanded. Adds a chevron button column (`aria-expanded`,
+   * `aria-controls`). Return `null` for a row that has no details (it gets no button).
+   */
+  renderExpanded?: (item: T) => ReactNode
+  /** Keys of the expanded rows (see `rowKey`). */
+  expandedRows?: string[]
+  defaultExpandedRows?: string[]
+  onExpandedRowsChange?: (keys: string[]) => void
+  /** `table-fixed` layout: widths come from the column classNames (and `Column.minWidth`). Use when stacked tables must align. */
   fixed?: boolean
   /** Shown when there are no rows and no search is active. */
   empty?: ReactNode
@@ -301,6 +314,10 @@ export function DataTable<T extends object>({
   compact,
   stickyHeader,
   fixed,
+  renderExpanded,
+  expandedRows: expandedRowsProp,
+  defaultExpandedRows = [],
+  onExpandedRowsChange,
   empty,
   noResults,
   loading,
@@ -319,6 +336,7 @@ export function DataTable<T extends object>({
   const [draft, setDraft] = useState<string | null>(null)
   const [focusWidth, setFocusWidth] = useState<{ key: string; width: number } | null>(null)
   const [rawSelected, setSelected] = useControlled(selectedProp, defaultSelected, onSelectedChange)
+  const [openRows, setOpenRows] = useControlled(expandedRowsProp, defaultExpandedRows, onExpandedRowsChange)
   const [anchor, setAnchor] = useState<string | null>(null)
   const [expanded, setExpanded] = useState(false)
   const [layout, setLayout] = useLayout(layoutKey, columns.map((c) => c.key))
@@ -476,12 +494,21 @@ export function DataTable<T extends object>({
     const v = visible.map((c) => cellValue(item, c.key)).find((x) => (typeof x === 'string' && x.trim() !== '') || typeof x === 'number')
     return v === undefined ? t.selectRowN(index + 1) : t.selectRow(String(v))
   }
+  // The row's own name (first text cell), for the expand button.
+  function rowName(item: T, index: number) {
+    const v = visible.map((c) => cellValue(item, c.key)).find((x) => (typeof x === 'string' && x.trim() !== '') || typeof x === 'number')
+    return v === undefined ? t.rowN(index + 1) : String(v)
+  }
   const labelRow = rowLabel ?? defaultRowLabel
   const showToolbar = searchable || countShown
   // Trailing column: holds the columns menu and, once widths are fixed, soaks up the slack so dragging tracks the pointer.
   const trailing = hideable.length > 0 || !!widths
   const visibleHideable = hideable.filter(isShown).length
   const cellPad = compact ? 'px-3 py-2' : 'px-4 py-3'
+  const expandable = !!renderExpanded
+  const columnCount = (selectable ? 1 : 0) + (expandable ? 1 : 0) + visible.length + (trailing ? 1 : 0)
+  // Columns with a `minWidth` keep it: the cell asks for it and the table never gets narrower than all of them together.
+  const minTotal = visible.reduce((sum, c) => sum + (c.minWidth ?? 0), 0) + (selectable ? 40 : 0) + (expandable ? 40 : 0)
   const tableWidth = widths ? visible.reduce((sum, c) => sum + (widths[c.key] ?? DEFAULT_WIDTH), 0) + (selectable ? 40 : 0) + 44 : undefined
 
   return (
@@ -528,7 +555,7 @@ export function DataTable<T extends object>({
       >
         <table
           className={cn('w-full border-collapse', (fixed || widths) && 'table-fixed')}
-          style={tableWidth ? { width: tableWidth, minWidth: '100%' } : undefined}
+          style={tableWidth ? { width: tableWidth, minWidth: '100%' } : minTotal > (selectable ? 40 : 0) + (expandable ? 40 : 0) ? { minWidth: `max(100%, ${minTotal}px)` } : undefined}
         >
           <thead className={stickyHeader ? 'sticky top-0 z-(--t1-z-sticky)' : undefined}>
             <tr className={cn('border-b border-border', headerClassName)}>
@@ -543,6 +570,11 @@ export function DataTable<T extends object>({
                   />
                 </th>
               )}
+              {expandable && (
+                <th scope="col" className={cn('w-10', cellPad)}>
+                  <span className="sr-only">{t.details}</span>
+                </th>
+              )}
               {visible.map((c, i) => (
                 <th
                   key={c.key}
@@ -553,7 +585,7 @@ export function DataTable<T extends object>({
                     if (el) thRefs.current.set(c.key, el)
                     else thRefs.current.delete(c.key)
                   }}
-                  style={widths?.[c.key] ? { width: widths[c.key] } : undefined}
+                  style={widths?.[c.key] ? { width: widths[c.key] } : c.minWidth ? { minWidth: c.minWidth, ...(fixed ? { width: c.minWidth } : null) } : undefined}
                   aria-sort={c.sortable && sort?.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
                   className={cn(
                     'group/th relative text-start text-xs font-medium tracking-wider text-fg-muted uppercase',
@@ -653,6 +685,7 @@ export function DataTable<T extends object>({
               Array.from({ length: pageSize ?? 5 }, (_, r) => (
                 <tr key={r} className="border-b border-border last:border-b-0">
                   {selectable && <td className={cn('w-10', cellPad)} />}
+                  {expandable && <td className={cn('w-10', cellPad)} />}
                   {visible.map((c) => (
                     <td key={c.key} className={cellPad}>
                       <Skeleton className="h-4 w-3/4" />
@@ -664,9 +697,13 @@ export function DataTable<T extends object>({
             {rows.map(({ item, key }, i) => {
               const href = rowHref?.(item)
               const clickable = !!onRowClick && !href
+              const details = renderExpanded?.(item)
+              const hasDetails = details !== null && details !== undefined && details !== false
+              const open = hasDetails && openRows.includes(key)
+              const detailsId = `${headId}-details-${i}`
               return (
+                <Fragment key={key}>
                 <tr
-                  key={key}
                   onClick={clickable ? (e) => !clickStartedInControl(e) && onRowClick(item) : undefined}
                   // Clickable rows are keyboard-reachable: Enter and Space activate.
                   tabIndex={clickable ? 0 : undefined}
@@ -676,6 +713,8 @@ export function DataTable<T extends object>({
                     href && 'relative',
                     (clickable || href) && 'transition-colors hover:bg-surface-hover',
                     clickable && 'cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
+                    // Selected rows are tinted; the checked checkbox is the cue that does not depend on colour.
+                    selected.includes(key) && 'bg-accent-soft forced-colors:outline-2 forced-colors:-outline-offset-2 forced-colors:outline-[Highlight]',
                     rowClassName?.(item),
                   )}
                 >
@@ -691,12 +730,32 @@ export function DataTable<T extends object>({
                       />
                     </td>
                   )}
+                  {expandable && (
+                    <td className={cn('w-10', cellPad, href && RAISE)}>
+                      {hasDetails && (
+                        <IconButton
+                          variant="ghost"
+                          size="sm"
+                          aria-label={open ? t.collapseRow(rowName(item, i)) : t.expandRow(rowName(item, i))}
+                          aria-expanded={open}
+                          aria-controls={detailsId}
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setOpenRows(open ? openRows.filter((k) => k !== key) : [...openRows, key])
+                          }}
+                        >
+                          <ChevronRight aria-hidden="true" className={cn('transition-transform duration-(--t1-duration) ease-t1 motion-reduce:transition-none rtl:-scale-x-100', open && 'rotate-90 rtl:-rotate-90')} />
+                        </IconButton>
+                      )}
+                    </td>
+                  )}
                   {visible.map((c, ci) => {
                     const content = c.render ? c.render(item) : (cellValue(item, c.key) as ReactNode)
                     const linkProps = { href: href ?? '', className: ROW_LINK, children: content }
                     return (
                       <td
                         key={c.key}
+                        style={c.minWidth && !widths ? { minWidth: c.minWidth } : undefined}
                         className={cn(cellPad, compact ? 'text-xs' : 'text-sm', 'text-fg', c.className, widths && 'max-w-none overflow-hidden text-ellipsis', href && ci > 0 && RAISE)}
                       >
                         {href && ci === 0 ? (renderRowLink ? renderRowLink(item, linkProps) : <a {...linkProps} />) : content}
@@ -705,6 +764,14 @@ export function DataTable<T extends object>({
                   })}
                   {trailing && <td />}
                 </tr>
+                {open && (
+                  <tr id={detailsId} className="border-b border-border bg-surface-subtle last:border-b-0">
+                    <td colSpan={columnCount} className={cn(cellPad, compact ? 'text-xs' : 'text-sm', 'text-fg')}>
+                      {details}
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               )
             })}
           </tbody>

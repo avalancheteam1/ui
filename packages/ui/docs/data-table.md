@@ -36,6 +36,12 @@ Sortable, searchable, paginated table with optional row selection, resizable col
 
 Column resize handles are keyboard separators (focus, then ArrowLeft/ArrowRight, 16px steps). A search with no matches shows "No results for ..." with a Clear search button. With `pageSize` the count becomes a range (`1–20 of 143`). While `loading` with no rows, skeleton rows fill the table. Row checkboxes default to `Select <first text cell>`.
 
+## Detail rows, selection highlight, column minimum
+
+- `renderExpanded(item)` adds a detail row under each row and a chevron button column (`aria-expanded`, `aria-controls`; the name is "Expand <row label>", `labels.expandRow` / `collapseRow`). Return `null` for a row without details: it gets no button. `expandedRows` / `defaultExpandedRows` / `onExpandedRowsChange` (keys from `rowKey`) control it. The button does not trigger `onRowClick`.
+- With `selectable`, selected rows are tinted (`bg-accent-soft`, an outline in forced-colors mode); the checked checkbox is the cue that does not depend on colour. Other highlights (an open drawer) go through `rowClassName`.
+- `Column.minWidth` (px) keeps a text column from squeezing to "t…": the cell asks for that width, in a `fixed` table the column gets it, and the table never gets narrower than all minimums together (the scroll wrapper scrolls sideways).
+
 ## URL state
 
 `useTableUrlState({ prefix? })` keeps sort, search and page in the query string (`?sort=name:asc&q=x&page=2`), router-free and SSR-safe; defaults are omitted.
