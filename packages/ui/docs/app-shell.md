@@ -30,6 +30,8 @@ Item fields: `children` is one level of `{ href, label, icon?, badge?, active?, 
 
 In the collapsed rail, children are not shown inline: the group's icon opens a flyout with the parent link and its children. Hover opens it for a pointer; Enter, Space or ArrowRight (ArrowLeft in right-to-left) open it from the keyboard and move focus into it, so every link stays reachable. Items without children keep the `title` tooltip.
 
+A `SidebarNavSection` with `collapsible` (and a `title`) turns the title into a button (`aria-expanded`, `aria-controls`) that hides its section; `defaultCollapsed` starts it closed unless an item of the section is active. In the icon rail every section stays visible.
+
 ```tsx
 <AppShell
   header={<h1>Projects</h1>}

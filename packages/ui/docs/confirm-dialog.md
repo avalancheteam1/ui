@@ -15,6 +15,8 @@
 | `loading` | `boolean` | Spinner on confirm; cannot be dismissed |
 | `labels` | `LabelsOf<'confirmDialog'>` | Per-instance strings (keys `cancel`). |
 
+`children` is block content between the question and the buttons (a `Banner`, a list of what will be removed); `description` stays one line of text.
+
 ```tsx
 <ConfirmDialog trigger={<Button variant="danger">Delete</Button>} title="Delete this item?" tone="danger" onConfirm={remove} />
 ```

@@ -14,6 +14,8 @@ export interface ConfirmDialogProps {
   /** Required: the question, e.g. "Delete this item?". */
   title: ReactNode
   description?: ReactNode
+  /** Block content between the question and the buttons (a `Banner`, a list of what will be removed). `description` is for one line of text. */
+  children?: ReactNode
   /** Element that opens the dialog. Omit when controlling `open` yourself. */
   trigger?: ReactElement
   open?: boolean
@@ -45,6 +47,7 @@ export interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   description,
+  children,
   trigger,
   open: openProp,
   defaultOpen = false,
@@ -90,6 +93,7 @@ export function ConfirmDialog({
     <AlertDialog.Root open={open} onOpenChange={change}>
       {trigger && <AlertDialog.Trigger render={trigger} />}
       <DialogPanel title={title} description={description} labels={{ close: l.close }}>
+        {children}
         <ModalFooter>
           <AlertDialog.Close render={<Button variant="secondary" disabled={busy} />}>{l.cancel}</AlertDialog.Close>
           <Button variant={tone === 'default' ? 'primary' : tone} loading={busy} onClick={confirm}>

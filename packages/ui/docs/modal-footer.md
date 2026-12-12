@@ -15,6 +15,8 @@ Right-aligned action row at the bottom of a Dialog or Drawer. All `<div>` attrib
 | `error` | `ReactNode` | Line above the row, `role="alert"` |
 | `bordered` | `boolean` | Top border |
 
+`start` puts a secondary action on the inline start side (a Delete button on the left, Cancel and Save on the right); on mobile it stacks last.
+
 ```tsx
 <ModalFooter><Button variant="ghost">Cancel</Button><Button>Save</Button></ModalFooter>
 <ModalFooter onCancel={close} confirmLabel="Remove" tone="danger" onConfirm={remove} loading={removing} error={error} />

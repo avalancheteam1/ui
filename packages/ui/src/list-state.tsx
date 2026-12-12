@@ -10,6 +10,13 @@ import { Spinner } from './spinner'
 
 export interface ListStateProps {
   loading?: boolean
+  /** Replaces the spinner while loading, e.g. a skeleton of the list. */
+  loadingState?: ReactNode
+  /**
+   * While `loading`, keep showing `children` (dimmed, `aria-busy`) instead of the loading state: a refetch of a list that is already on screen.
+   * The first load, with nothing to keep, still shows the loading state.
+   */
+  keepContent?: boolean
   /** Truthy shows the error state. A string or node is used as the message. */
   error?: ReactNode | boolean
   onRetry?: () => void
@@ -35,6 +42,8 @@ export interface ListStateProps {
 /** Switches between loading, error, empty and the list itself, in that order. */
 export function ListState({
   loading = false,
+  loadingState,
+  keepContent = false,
   error,
   onRetry,
   empty = false,
@@ -48,8 +57,25 @@ export function ListState({
   children,
 }: ListStateProps) {
   const l = useLabels('listState', labelOverrides, { loading: loadingLabel })
-  if (loading) {
+  if (loading && keepContent && !empty && !error) {
     return (
+      <div aria-busy="true" className="opacity-60 transition-opacity duration-(--t1-duration) motion-reduce:transition-none">
+        <span role="status" className="sr-only">
+          {l.loading}
+        </span>
+        {frame ? <div className="overflow-hidden rounded-card border border-border">{children}</div> : children}
+      </div>
+    )
+  }
+  if (loading) {
+    return loadingState !== undefined ? (
+      <div aria-busy="true">
+        <span role="status" className="sr-only">
+          {l.loading}
+        </span>
+        {loadingState}
+      </div>
+    ) : (
       <div className="flex justify-center py-12">
         <Spinner label={l.loading} />
       </div>

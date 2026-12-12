@@ -38,6 +38,11 @@ export interface FormProps<T = FormValues> extends Omit<ComponentProps<'form'>, 
   /** Server-side errors by field name, merged over validation errors. */
   errors?: Record<string, ReactNode>
   warnOnUnsavedChanges?: boolean
+  /**
+   * Marks the form dirty from outside, for controls that do not fire `input` events (a date picker, a chip group). Combined with the
+   * form's own tracking: it only adds, it never clears. Controls wired with `FieldValue` need no help.
+   */
+  dirty?: boolean
   onDirtyChange?: (dirty: boolean) => void
 }
 
@@ -50,14 +55,13 @@ function readValues(form: HTMLFormElement): FormValues {
   return values
 }
 
-function firstKey(issue: Issue): string | undefined {
-  const seg = issue.path?.[0]
-  const key = typeof seg === 'object' ? seg?.key : seg
-  return key === undefined ? undefined : String(key)
+/** Path segments of an issue as strings (`['links', '0', 'url']`). */
+function pathOf(issue: Issue): string[] {
+  return (issue.path ?? []).map((seg) => String(typeof seg === 'object' ? seg.key : seg))
 }
 
 /** `<form noValidate>` that validates with a Standard Schema, feeds errors to `<Field name>` and tracks submitting and dirty state. */
-export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverErrors, warnOnUnsavedChanges, onDirtyChange, children, ...props }: FormProps<T>) {
+export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverErrors, warnOnUnsavedChanges, dirty: dirtyProp, onDirtyChange, children, ...props }: FormProps<T>) {
   const t = useLabels('form', labels)
   const [messages, setMessages] = useState<string[]>([])
   const revision = useRef(0)
@@ -69,7 +73,7 @@ export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverE
     setDirty(d)
     onDirtyChange?.(d)
   }
-  useUnsavedChangesWarning(!!warnOnUnsavedChanges && dirty)
+  useUnsavedChangesWarning(!!warnOnUnsavedChanges && (dirty || !!dirtyProp))
 
   const busy = useRef(false)
 
@@ -105,9 +109,14 @@ export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverE
         const next: Record<string, ReactNode> = {}
         const general: string[] = []
         for (const issue of result.issues) {
-          const key = firstKey(issue)
-          if (key === undefined) general.push(issue.message)
-          else if (!(key in next)) next[key] = issue.message
+          const path = pathOf(issue)
+          if (!path.length) general.push(issue.message)
+          else {
+            // The full path (`links.0.url`) for a Field with that name, the first segment (`links`) for one that groups the rest.
+            const full = path.join('.')
+            if (!(full in next)) next[full] = issue.message
+            if (!(path[0]! in next)) next[path[0]!] = issue.message
+          }
         }
         setMessages(general)
         setIssues(next)

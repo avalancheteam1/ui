@@ -3,6 +3,7 @@
 import { Info } from 'lucide-react'
 import { createContext, use, useEffect, useId, useState, type ComponentProps, type ReactNode } from 'react'
 import { warnOnce } from './internal/dev'
+import { HiddenInput } from './internal/hidden-input'
 import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
@@ -94,6 +95,16 @@ function wireControl<P extends ControlProps>(field: FieldState, props: P): P {
     required: props.required ?? (field.required || undefined),
     disabled: props.disabled ?? (field.disabled || undefined),
   }
+}
+
+/**
+ * Submits the value of a custom control (a rich text editor, a map picker) under the Field's `name`, as a hidden input.
+ * A change of `value` counts as an edit: the surrounding `Form` marks itself dirty and clears this field's error.
+ * Wire the control itself with `useFieldGroupProps` (its `id` and `aria-labelledby`); the Field shows the error below it.
+ */
+export function FieldValue({ value, name }: { value: string | readonly string[] | null | undefined; name?: string }) {
+  const field = use(FieldContext)
+  return <HiddenInput name={name ?? field?.name} value={value} disabled={field?.disabled} />
 }
 
 /** Dev warning when a control renders outside a Field without a name. Callers pass `named`: has aria-label or aria-labelledby. */

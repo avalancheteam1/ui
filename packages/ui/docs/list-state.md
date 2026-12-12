@@ -4,6 +4,8 @@
 
 Picks loading, error, empty or content for a list. `loading`, `error` (truthy; string or node becomes the message), `onRetry`, `empty`, `emptyState` (replaces the default EmptyState; `null` renders nothing, only `undefined` keeps the default), `emptyTitle` (title of the default EmptyState), `filtered` (the list is empty because of active filters: the default empty state says "No results match these filters"), `onClearFilters` (with `filtered`, adds a "Clear filters" link button that calls it; a custom `emptyState` still wins, `emptyTitle` still overrides the title; the button unmounts when the list fills, so move focus in `onClearFilters`, e.g. to the filter bar), `loadingLabel`, `frame` (bordered card around the content, dashed around the empty state), `children` (the content).
 
+`loadingState` replaces the spinner (a skeleton of the list); `keepContent` keeps `children` on screen, dimmed and `aria-busy`, while `loading` is true, for a refetch of a list that is already shown. The first load, with nothing to keep (`empty`), still shows the loading state.
+
 ```tsx
 <ListState loading={isLoading} error={error} onRetry={refetch} empty={items.length === 0}>{list}</ListState>
 ```

@@ -19,6 +19,8 @@ Structure: with `columns` it is a `<table>` (visible column headers, the name as
 
 An item whose `rowKey`, `label` or `values` throws is left out (with a development warning); a non-array `values` gives an empty row.
 
+`sublabel(item)` is a second line under the name (a chapter, a role) and `leading(item)` a mark before it (a `ColorDot`, a flag, an avatar); both work in the list and in the table. A change column is a `TrendChip` in `values`.
+
 ```tsx
 <RankedList
   items={members}

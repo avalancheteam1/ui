@@ -21,6 +21,8 @@ Wires label, description and error to the one control inside it (`id`, `aria-des
 
 `labelExtra` puts a small control at the end of the label row (a visibility `Select`; give it its own `aria-label`, it is not wired to the Field). `descriptionPlacement="before"` shows the description between the label and the control: use it for `TileGroup`, `CheckboxList` and other groups, where the text belongs under the legend and not after the last option.
 
+`FieldValue` wires a custom control (a rich text editor, a map picker) into a `Form`: render `<FieldValue value={html} />` next to it inside the `<Field name>` and the value is submitted under that name; a change of `value` counts as an edit, so the Form marks itself dirty and clears this field's error. Name the control itself with `useFieldGroupProps` (`id`, `aria-labelledby`, `aria-invalid`); the Field shows the error below it.
+
 ```tsx
 <Field label="Username" description="Letters and numbers only." error={error}><Input /></Field>
 ```

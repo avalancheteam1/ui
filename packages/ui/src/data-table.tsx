@@ -47,6 +47,8 @@ export interface Column<T> {
   defaultHidden?: boolean
   /** `false` removes the drag handle on this column's right edge. */
   resizable?: boolean
+  /** Hides the column below this breakpoint (`sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px). Keep what it shows reachable on small screens, e.g. in `renderExpanded`. */
+  hideBelow?: 'sm' | 'md' | 'lg' | 'xl'
   /** Smallest width in px. Text columns keep it in a `fixed` table (the table scrolls sideways instead of squeezing them to "t…"). */
   minWidth?: number
 }
@@ -229,6 +231,7 @@ const isHideable = <T,>(c: Column<T>) => c.hideable !== false && typeof c.label 
 
 // Pads the 20px checkbox to a ~44px touch target without moving the layout.
 // Keeps interactive content above a row link's stretched ::after.
+const HIDE_BELOW = { sm: 'max-sm:hidden', md: 'max-md:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' }
 const RAISE = '[&_:is(a,button,input,select,[role=checkbox])]:relative'
 const ROW_LINK = "after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
 const HIT = "relative after:absolute after:-inset-3 after:content-['']"
@@ -590,6 +593,7 @@ export function DataTable<T extends object>({
                   className={cn(
                     'group/th relative text-start text-xs font-medium tracking-wider text-fg-muted uppercase',
                     cellPad,
+                    c.hideBelow && HIDE_BELOW[c.hideBelow],
                     c.className,
                     // A dragged width beats any max-w-* cap from the column's own classes.
                     widths && 'max-w-none',
@@ -756,7 +760,7 @@ export function DataTable<T extends object>({
                       <td
                         key={c.key}
                         style={c.minWidth && !widths ? { minWidth: c.minWidth } : undefined}
-                        className={cn(cellPad, compact ? 'text-xs' : 'text-sm', 'text-fg', c.className, widths && 'max-w-none overflow-hidden text-ellipsis', href && RAISE)}
+                        className={cn(cellPad, compact ? 'text-xs' : 'text-sm', 'text-fg', c.hideBelow && HIDE_BELOW[c.hideBelow], c.className, widths && 'max-w-none overflow-hidden text-ellipsis', href && RAISE)}
                       >
                         {/* The row link is its own empty element (named after the row), so links, buttons and copy buttons in this cell are not nested inside it. */}
                         {href && ci === 0 ? (renderRowLink ? renderRowLink(item, linkProps) : <a {...linkProps} />) : null}

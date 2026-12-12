@@ -39,6 +39,10 @@ export interface SidebarNavItem extends SidebarNavChild {
 export interface SidebarNavSection {
   title?: string
   items: SidebarNavItem[]
+  /** The title becomes a button that shows or hides the section (a long knowledge-base sidebar). Needs a `title`. In the icon rail every section stays visible. */
+  collapsible?: boolean
+  /** Start closed. Ignored while an item of the section is active. */
+  defaultCollapsed?: boolean
 }
 
 /** Props to spread onto your router link in `renderLink`. */
@@ -77,6 +81,8 @@ export function SidebarNav({
   const uid = useId()
   const compact = density === 'compact'
   const groups = sections.flatMap((s) => s.items).filter((i) => i.children?.length)
+  // Titles of the collapsible sections the user has closed; a section with the active item starts open.
+  const [shut, setShut] = useState<string[]>(() => sections.filter((s) => s.collapsible && s.title && s.defaultCollapsed && !s.items.some(isActive)).map((s) => s.title!))
   const [open, setOpen] = useControlled(openItems, defaultOpenItems ?? groups.filter((g) => g.defaultOpen ?? isActive(g)).map((g) => g.href), onOpenItemsChange)
 
   // The user's toggle wins until navigation makes a closed group's item active again.
@@ -107,9 +113,24 @@ export function SidebarNav({
     <nav aria-label={ariaLabel ?? l.mainNav} className={cn('flex flex-col', 'gap-4')}>
       {sections.map((s, n) => (
         <div key={s.title ?? n} className={cn('flex flex-col', rowGap)}>
-          {s.title && (
-            <div className={cn('px-3 text-xs font-medium tracking-wide text-fg-muted uppercase', compact && 'pb-1', collapsed && 'sr-only')}>{s.title}</div>
+          {s.title && s.collapsible && !collapsed ? (
+            <button
+              type="button"
+              aria-expanded={!shut.includes(s.title)}
+              aria-controls={`${uid}-s${n}`}
+              onClick={() => setShut(shut.includes(s.title!) ? shut.filter((t) => t !== s.title) : [...shut, s.title!])}
+              className={cn(
+                'flex w-full cursor-pointer items-center justify-between gap-2 rounded-control px-3 text-start text-xs font-medium tracking-wide text-fg-muted uppercase hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+                compact ? 'pb-1' : 'py-1',
+              )}
+            >
+              <span>{s.title}</span>
+              <ChevronRight aria-hidden="true" className={cn('size-3.5 shrink-0 transition-transform duration-(--t1-duration) ease-t1 motion-reduce:transition-none rtl:-scale-x-100', !shut.includes(s.title) && 'rotate-90 rtl:-rotate-90')} />
+            </button>
+          ) : (
+            s.title && <div className={cn('px-3 text-xs font-medium tracking-wide text-fg-muted uppercase', compact && 'pb-1', collapsed && 'sr-only')}>{s.title}</div>
           )}
+          <div id={`${uid}-s${n}`} hidden={!collapsed && !!s.collapsible && !!s.title && shut.includes(s.title)} className={cn('flex flex-col', rowGap)}>
           {s.items.map((item) => {
             const children = item.children ?? []
             const hasChildren = children.length > 0
@@ -196,6 +217,7 @@ export function SidebarNav({
               </div>
             )
           })}
+          </div>
         </div>
       ))}
     </nav>

@@ -28,6 +28,8 @@ Sortable, searchable, paginated table with optional row selection, resizable col
 | `noResults` | `ReactNode \| (query) => ReactNode` | Shown when a search matches nothing, instead of the built-in "No results for …" message (the "Clear search" button stays below it). Default: the built-in message |
 | `labels`, `paginationLabels` | `Partial<...>` | English strings (from the `dataTable` namespace, incl. `count`, `noResults`, `range`, `resizeColumn`, `resetColumns`, `selectedCount`, `showMore`) |
 
+`Column.hideBelow` (`'sm' | 'md' | 'lg' | 'xl'`) hides a column below that breakpoint, header and cells. Keep what it shows reachable on small screens, for example in `renderExpanded`.
+
 ```tsx
 <DataTable columns={[{ key: 'name', label: 'Name', sortable: true }]} data={members} rowKey={(m) => m.id} pageSize={10} />
 ```

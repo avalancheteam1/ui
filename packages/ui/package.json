@@ -110,6 +110,10 @@
       "types": "./dist/collapse-toggle.d.ts",
       "default": "./dist/collapse-toggle.js"
     },
+    "./color-dot": {
+      "types": "./dist/color-dot.d.ts",
+      "default": "./dist/color-dot.js"
+    },
     "./color-picker": {
       "types": "./dist/color-picker.d.ts",
       "default": "./dist/color-picker.js"
@@ -533,6 +537,10 @@
     "./translate-button": {
       "types": "./dist/translate-button.d.ts",
       "default": "./dist/translate-button.js"
+    },
+    "./trend-chip": {
+      "types": "./dist/trend-chip.d.ts",
+      "default": "./dist/trend-chip.js"
     },
     "./turnstile": {
       "types": "./dist/turnstile.d.ts",

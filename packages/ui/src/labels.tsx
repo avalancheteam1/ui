@@ -202,6 +202,7 @@ export const defaultLabels = {
     empty: 'No items',
     moveTo: 'Move to…',
   },
+  timeline: { active: 'Current', upcoming: 'Upcoming' },
   listState: {
     emptyTitle: 'Nothing here yet',
     loading: 'Loading',

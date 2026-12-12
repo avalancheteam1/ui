@@ -24,6 +24,12 @@ export interface FormDialogProps<T = FormValues> {
   onSubmit: (values: T) => void | Promise<unknown>
   /** Server-side errors by field name, as on `Form`. */
   errors?: Record<string, ReactNode>
+  /** Confirm button style: `danger` for a destructive form dialog (Reject, Decline). Default `default`. */
+  submitTone?: 'default' | 'danger' | 'success' | 'warning'
+  /** Disables the confirm button, e.g. until a required choice is made. */
+  submitDisabled?: boolean
+  /** Marks the dialog dirty from outside (a picker that fires no `input` event), so closing asks to discard. Only adds to the form's own tracking. */
+  dirty?: boolean
   /** Max width, as on Dialog. */
   size?: DialogSize
   /** Per-instance strings (`submit`, `cancel`, `error`; `close` and `discard*` go to the Dialog). */
@@ -45,6 +51,9 @@ export function FormDialog<T = FormValues>({
   schema,
   onSubmit,
   errors,
+  submitTone = 'default',
+  submitDisabled,
+  dirty: dirtyProp = false,
   size,
   labels: labelOverrides,
   className,
@@ -106,7 +115,7 @@ export function FormDialog<T = FormValues>({
         if (!next && pending) return
         setOpen(next)
       }}
-      dirty={!pending && (dirty || !!failure?.dirty)}
+      dirty={!pending && (dirty || dirtyProp || !!failure?.dirty)}
       labels={{ close: l.close, discardTitle: l.discardTitle, discardDescription: l.discardDescription, discardConfirm: l.discardConfirm, discardCancel: l.discardCancel }}
     >
       <Form<T>
@@ -124,7 +133,9 @@ export function FormDialog<T = FormValues>({
         {/* Keyed so a new message replaces the element instead of writing into a translated text node. */}
         <ModalFooter error={failure && <span key={String(failure.message)}>{failure.message}</span>}>
           <DialogClose render={<Button variant="secondary" disabled={pending} />}>{l.cancel}</DialogClose>
-          <FormSubmit loading={pending}>{l.submit}</FormSubmit>
+          <FormSubmit loading={pending} disabled={submitDisabled} variant={submitTone === 'default' ? 'primary' : submitTone}>
+            {l.submit}
+          </FormSubmit>
         </ModalFooter>
       </Form>
     </Dialog>

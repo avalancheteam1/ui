@@ -29,6 +29,8 @@ export interface ModalFooterProps extends ComponentProps<'div'> {
   /** Spinner on confirm, Cancel disabled. */
   loading?: boolean
   confirmDisabled?: boolean
+  /** A secondary action on the inline start side, e.g. a Delete button; Cancel and confirm stay on the end side. Stacks last on mobile. */
+  start?: ReactNode
 }
 
 /**
@@ -46,6 +48,7 @@ export function ModalFooter({
   tone = 'default',
   loading = false,
   confirmDisabled,
+  start,
   className,
   children,
   ...props
@@ -63,6 +66,7 @@ export function ModalFooter({
         {...props}
         className={cn('mt-2 flex flex-col-reverse in-data-modal-body:sticky in-data-modal-body:bottom-0 in-data-modal-body:bg-surface gap-2 sm:flex-row sm:justify-end', bordered && 'border-t border-border pt-4', className)}
       >
+        {start && <div className="flex flex-col gap-2 sm:me-auto sm:flex-row sm:items-center">{start}</div>}
         {children}
         {onCancel && (
           <Button variant="secondary" onClick={requestClose ? () => requestClose(onCancel) : onCancel} disabled={loading}>

@@ -27,6 +27,8 @@ Dialog around exactly one `Form`: Cancel and Save in a `ModalFooter`, closes onl
 | `children` | `ReactNode` | The fields |
 | `labels` | `LabelsOf<'formDialog'>` | Per-instance strings (keys `submit`, `cancel`, `error`; `close`, `discardTitle`, `discardDescription`, `discardConfirm`, `discardCancel` go to the Dialog). |
 
+`submitTone` (`'danger'`, `'success'`, `'warning'`) styles the confirm button, e.g. a red Reject or Decline. `submitDisabled` disables it until a required choice is made. `dirty` marks the dialog dirty from outside, for pickers that fire no `input` event, so closing asks to discard; it only adds to the form's own tracking.
+
 ```tsx
 <FormDialog
   trigger={<Button>New project</Button>}

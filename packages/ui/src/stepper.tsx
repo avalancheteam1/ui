@@ -19,11 +19,13 @@ export interface StepperProps extends ComponentProps<'ol'> {
   /** Index of the current step (0-based); earlier steps are complete. */
   current: number
   orientation?: 'horizontal' | 'vertical'
+  /** Makes completed steps buttons that call this with their index (wizards that let you go back). The current and later steps stay text. */
+  onStepClick?: (index: number) => void
   labels?: LabelsOf<'stepper'>
 }
 
-/** Read-only progress through a multi-step flow. */
-export function Stepper({ steps, current, orientation = 'horizontal', labels: override, className, ...props }: StepperProps) {
+/** Progress through a multi-step flow; read-only, or with `onStepClick` completed steps lead back. */
+export function Stepper({ steps, current, orientation = 'horizontal', onStepClick, labels: override, className, ...props }: StepperProps) {
   const labels = useLabels('stepper', override)
   const vertical = orientation === 'vertical'
   return (
@@ -46,10 +48,21 @@ export function Stepper({ steps, current, orientation = 'horizontal', labels: ov
               {done ? <Check className="size-4" /> : i + 1}
             </span>
             <span className="flex min-w-0 flex-col pt-1 text-sm">
-              <span className={cn('font-medium', active || done ? 'text-fg-strong' : 'text-fg-muted')}>
-                <span className="sr-only">{`${done ? labels.completed : active ? labels.current : labels.upcoming}: `}</span>
-                <span>{step.label}</span>
-              </span>
+              {done && onStepClick ? (
+                <button
+                  type="button"
+                  onClick={() => onStepClick(i)}
+                  className="relative cursor-pointer rounded-chip text-start font-medium text-fg-strong underline-offset-2 after:absolute after:-inset-2 after:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  <span className="sr-only">{`${labels.completed}: `}</span>
+                  <span>{step.label}</span>
+                </button>
+              ) : (
+                <span className={cn('font-medium', active || done ? 'text-fg-strong' : 'text-fg-muted')}>
+                  <span className="sr-only">{`${done ? labels.completed : active ? labels.current : labels.upcoming}: `}</span>
+                  <span>{step.label}</span>
+                </span>
+              )}
               {step.description && <span className="text-fg-muted">{step.description}</span>}
             </span>
           </li>

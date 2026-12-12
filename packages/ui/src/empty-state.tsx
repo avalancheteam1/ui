@@ -13,25 +13,28 @@ export interface EmptyStateProps extends Omit<ComponentProps<'div'>, 'title'> {
   titleAs?: 'p' | 'h2' | 'h3' | 'h4'
   /** Dashed rounded frame around the block (an empty panel). */
   dashed?: boolean
+  /** `compact`: less padding and a smaller icon and title, for a card, a tab or a table. Default `default`. */
+  size?: 'default' | 'compact'
 }
 
 /** Centered "nothing here yet" block with optional icon, description and action. */
-export function EmptyState({ title, description, icon, action, titleAs: Title = 'p', dashed = false, className, ...props }: EmptyStateProps) {
+export function EmptyState({ title, description, icon, action, titleAs: Title = 'p', dashed = false, size = 'default', className, ...props }: EmptyStateProps) {
   return (
     <div
       {...props}
       className={cn(
-        'flex flex-col items-center gap-3 px-6 py-12 text-center',
+        'flex flex-col items-center text-center',
+        size === 'compact' ? 'gap-2 px-4 py-6' : 'gap-3 px-6 py-12',
         dashed && 'rounded-card border border-dashed border-border',
         className,
       )}
     >
       {icon && (
-        <div aria-hidden="true" className="text-fg-muted [&>svg]:size-10">
+        <div aria-hidden="true" className={cn('text-fg-muted', size === 'compact' ? '[&>svg]:size-6' : '[&>svg]:size-10')}>
           {icon}
         </div>
       )}
-      <Heading as={Title} size="lg" stop={false}>
+      <Heading as={Title} size={size === 'compact' ? 'base' : 'lg'} stop={false}>
         {title}
       </Heading>
       {description && <p className="max-w-md text-sm text-fg-muted">{description}</p>}

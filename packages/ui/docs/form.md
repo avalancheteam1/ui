@@ -18,6 +18,8 @@ If the user edits a field during async validation, the form skips that submissio
 
 `FormSubmit` is a `Button type="submit"` that shows `loading` while submitting. `useUnsavedChangesWarning(dirty)` adds the `beforeunload` guard for pages that track dirtiness themselves.
 
+Issue paths: an issue at `org.name` or `links.0.url` lands on the `<Field name="org.name">` / `name="links.0.url"` with that full dotted name; a Field named by the first segment (`org`, `links`) gets the first message of its group. `dirty` marks the form dirty from outside (`warnOnUnsavedChanges`, for controls that fire no `input` event); it only adds, never clears.
+
 ```tsx
 <Form schema={schema} onSubmit={save}>
   <Field label="Email" name="email"><Input name="email" /></Field>

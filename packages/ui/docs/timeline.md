@@ -10,6 +10,8 @@ Vertical feed of dated items: a tinted icon tile per item joined by a line, titl
 | `formatAt` | `(at: Date) => string` | Default: medium date and short time. |
 | `compact` | `boolean` | Smaller tiles and spacing. |
 
+`at` is optional (a stage list has no dates). `state` is `done` (default), `active` (`aria-current="step"`, ringed tile, "Current:" for screen readers) or `upcoming` (dashed tile, dimmed, "Upcoming:"). An item's `children` render under its body (sub-stages, a progress bar). `tone` also takes `cat-1` to `cat-8`. `groupByMonth` puts a month heading above each month's items. `labels` (`active`, `upcoming`) names the states.
+
 ```tsx
 <Timeline items={[{ id: '1', tone: 'success', title: 'Invoice paid', at: '2026-03-02T09:30:00Z', body: 'Acme Ltd paid #1042' }]} />
 ```
