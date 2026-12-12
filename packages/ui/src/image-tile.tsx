@@ -4,6 +4,7 @@ import { Upload } from 'lucide-react'
 import { useRef, useState, type ComponentProps } from 'react'
 import { cn } from './utils'
 import { useLabels, type LabelsOf } from './labels'
+import { Spinner } from './spinner'
 
 const sizes = {
   sm: 'size-8 text-xs rounded-control',
@@ -21,6 +22,8 @@ export interface ImageTileProps extends Omit<ComponentProps<'div'>, 'children'> 
   size?: keyof typeof sizes
   /** Shows an upload button over the tile; receives the picked image file. */
   onUpload?: (file: File) => void
+  /** Dims the tile and shows a spinner (announced as loading) while an upload runs; the upload button is disabled. */
+  busy?: boolean
   /**
    * @deprecated Use `labels.upload`.
    */
@@ -28,7 +31,7 @@ export interface ImageTileProps extends Omit<ComponentProps<'div'>, 'children'> 
 }
 
 /** Square image with an initial-letter fallback and an optional upload overlay. Use `Avatar` for round people images. */
-export function ImageTile({ src, name, size = 'md', onUpload, uploadLabel, labels: labelOverrides, className, ...props }: ImageTileProps) {
+export function ImageTile({ src, name, size = 'md', onUpload, busy = false, uploadLabel, labels: labelOverrides, className, ...props }: ImageTileProps) {
   const upload = useLabels('imageTile', labelOverrides, { upload: uploadLabel }).upload
   const [failed, setFailed] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -36,6 +39,7 @@ export function ImageTile({ src, name, size = 'md', onUpload, uploadLabel, label
   return (
     <div
       {...props}
+      aria-busy={busy || undefined}
       className={cn(
         'group relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-surface-hover align-middle font-medium text-fg-strong select-none',
         sizes[size],
@@ -65,12 +69,18 @@ export function ImageTile({ src, name, size = 'md', onUpload, uploadLabel, label
           <button
             type="button"
             aria-label={upload}
+            disabled={busy}
             onClick={() => input.current?.click()}
             className="absolute inset-0 flex cursor-pointer items-center justify-center bg-fg-strong/60 text-background opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
           >
             <Upload aria-hidden="true" className="size-1/3" />
           </button>
         </>
+      )}
+      {busy && (
+        <span className="absolute inset-0 flex items-center justify-center bg-fg-strong/60">
+          <Spinner size={size === 'sm' ? 'sm' : 'md'} className="text-background" />
+        </span>
       )}
     </div>
   )

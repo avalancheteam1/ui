@@ -20,3 +20,13 @@ export function DefaultExample() {
 export function DisabledExample() {
   return <RemovableChip disabled>Locked</RemovableChip>
 }
+
+export function ToneAndLeadingExample() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <RemovableChip tone="success">Approved</RemovableChip>
+      <RemovableChip tone="danger">Blocked</RemovableChip>
+      <RemovableChip leading={<span className="size-5 rounded-pill bg-accent" />}>Ada Lovelace</RemovableChip>
+    </div>
+  )
+}

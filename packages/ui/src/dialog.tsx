@@ -16,7 +16,9 @@ import { cn } from './utils'
 export type DialogSide = 'center' | 'left' | 'right' | 'start' | 'end' | 'bottom'
 
 const sizeClasses = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-3xl', '2xl': 'max-w-5xl' }
-export type DialogSize = keyof typeof sizeClasses
+// `fullscreen`: edge to edge, no radius, no padding; the content brings its own top bar. Dialog only (a Drawer ignores it).
+const fullscreenClasses = 'inset-0 h-dvh w-full max-w-none rounded-none p-0 data-[ending-style]:scale-100 data-[starting-style]:scale-100'
+export type DialogSize = keyof typeof sizeClasses | 'fullscreen'
 
 const backdropClasses =
   'fixed inset-0 z-(--t1-z-overlay) bg-overlay transition-opacity duration-(--t1-duration) ease-t1 motion-reduce:transition-none data-[ending-style]:opacity-0 data-[starting-style]:opacity-0'
@@ -48,7 +50,7 @@ export interface DialogPanelProps {
   description?: ReactNode
   /** Where the panel sits. Dialog uses `center`, Drawer the others: `start` and `end` follow the reading direction, `left` and `right` are physical. */
   side?: DialogSide
-  /** Max width of a centred dialog: `sm` 28rem, `md` 32rem (default), `lg` 42rem, `xl` 48rem, `2xl` 64rem. For side drawers: `sm` 20rem, `md` 24rem, `lg` 32rem. */
+  /** Max width of a centred dialog: `fullscreen` fills the screen (edge to edge, no padding: give it its own top bar and an `aria-label`), `sm` 28rem, `md` 32rem (default), `lg` 42rem, `xl` 48rem, `2xl` 64rem. For side drawers: `sm` 20rem, `md` 24rem, `lg` 32rem. */
   size?: DialogSize
   /** Accessible name of the close button. @deprecated Use `labels.close`. */
   closeLabel?: string
@@ -86,8 +88,8 @@ export function DialogPanel({
         aria-label={title ? undefined : ariaLabel}
         className={cn(
           popupBase,
-          popupBySide[side],
-          side === 'center' ? sizeClasses[size] : side !== 'bottom' && (drawerWidth[size] ?? drawerWidth.lg),
+          side === 'center' && size === 'fullscreen' ? fullscreenClasses : popupBySide[side],
+          side === 'center' ? size !== 'fullscreen' && sizeClasses[size] : side !== 'bottom' && (drawerWidth[size] ?? drawerWidth.lg),
           className,
         )}
       >
@@ -98,7 +100,7 @@ export function DialogPanel({
         {/* Last in DOM so initial focus lands on the first control in the content; positioned top-right. */}
         {!hideCloseButton && (
           <BaseDialog.Close
-            render={<IconButton variant="ghost" size="sm" aria-label={l.close} className={cn('absolute end-4', side === 'center' || side === 'bottom' ? 'top-4' : 'top-[calc(1rem+env(safe-area-inset-top,0px))]')} />}
+            render={<IconButton variant="ghost" size="sm" aria-label={l.close} className={cn('absolute end-4', (side === 'center' && size !== 'fullscreen') || side === 'bottom' ? 'top-4' : 'top-[calc(1rem+env(safe-area-inset-top,0px))]')} />}
           >
             <X aria-hidden="true" className="size-5" />
           </BaseDialog.Close>

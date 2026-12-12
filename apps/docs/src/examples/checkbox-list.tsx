@@ -53,3 +53,7 @@ export function SearchableExample() {
     </div>
   )
 }
+
+export function EmptyListExample() {
+  return <CheckboxList aria-label="Chapters" options={[]} emptyText="No chapters yet" />
+}

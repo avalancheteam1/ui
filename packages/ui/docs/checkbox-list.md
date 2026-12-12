@@ -18,6 +18,8 @@
 | `maxHeight` | `number \| string` | Caps the list height and scrolls the rest |
 | `labels` | `LabelsOf<'checkboxList'>` | Per-instance strings (keys `search`, `selected`). |
 
+`emptyText` is shown whenever there are no options to list (and no search match), with or without a search box.
+
 ```tsx
 <CheckboxList aria-label="Notifications" options={opts} value={value} onValueChange={setValue} />
 ```

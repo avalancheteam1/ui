@@ -9,6 +9,8 @@
 | `loading` | `boolean` | Spinner, `aria-busy`, disabled |
 | `render` | `ReactElement` | Render another element, e.g. a router link |
 
+`variant="plain"` wraps its content and starts at the inline start (`whitespace-normal text-start justify-start`), so a multi-line card title needs no overrides; add `justify-center` or `whitespace-nowrap` where you want them.
+
 ```tsx
 <Button variant="secondary" loading={saving} onClick={save}>Save</Button>
 <Button render={<Link to="/members" />}>Members</Button>

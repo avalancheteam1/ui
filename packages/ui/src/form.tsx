@@ -30,8 +30,11 @@ export function useUnsavedChangesWarning(dirty: boolean) {
 export interface FormProps<T = FormValues> extends Omit<ComponentProps<'form'>, 'onSubmit'> {
   labels?: LabelsOf<'form'>
   schema?: StandardSchema<T>
-  /** Receives the (validated) values, typed by the schema's output. May return a promise; the form is submitting until it settles. */
-  onSubmit: (values: T, event: FormEvent<HTMLFormElement>) => unknown
+  /**
+   * Receives the (validated) values, typed by the schema's output. May return a promise; the form is submitting until it settles.
+   * `event.currentTarget` is `null` once the handler has awaited anything, so the form element comes as the third argument.
+   */
+  onSubmit: (values: T, event: FormEvent<HTMLFormElement>, form: HTMLFormElement) => unknown
   /** Server-side errors by field name, merged over validation errors. */
   errors?: Record<string, ReactNode>
   warnOnUnsavedChanges?: boolean
@@ -118,7 +121,7 @@ export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverE
       values = result.value
     }
     setIssues({})
-    await onSubmit(values as T, event)
+    await onSubmit(values as T, event, form)
     if (revision.current === submittedRevision) markDirty(false)
   }
 

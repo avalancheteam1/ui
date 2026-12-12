@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react'
+import { cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { Heading } from './heading'
 import { cn } from './utils'
 
@@ -10,20 +10,31 @@ export interface CardProps extends ComponentProps<'div'> {
   variant?: 'solid' | 'hairline'
   /** Lift and accent border on hover, for cards that are (or wrap) a link. */
   interactive?: boolean
+  /** Inner padding: `default` 1.5rem, `compact` 1rem, `none` for content that goes edge to edge (hairline rows, a sticky save bar). */
+  padding?: 'default' | 'compact' | 'none'
+  /** Accent border and ring: "your item" in a list of cards. */
+  highlighted?: boolean
+  /** Render another element instead of the `div`: `render={<a href="/x" />}`, `<button />`, `<section />`. Its own props and className are kept. */
+  render?: ReactElement<{ className?: string }>
 }
 
+const paddings = { default: 'p-6', compact: 'p-4', none: 'p-0' }
+
 /** Surface container: solid (default) or hairline. */
-export function Card({ variant = 'solid', interactive = false, className, ...props }: CardProps) {
+export function Card({ variant = 'solid', interactive = false, padding = 'default', highlighted = false, render, className, children, ...props }: CardProps) {
+  const classes = cn(
+    'min-w-0 rounded-card border',
+    highlighted ? 'border-accent ring-1 ring-accent' : 'border-border',
+    paddings[padding],
+    variant === 'solid' ? 'bg-surface shadow-card' : 'bg-surface-subtle',
+    interactive && interactiveClass,
+    className,
+  )
+  if (render) return cloneElement(render, { ...props, className: cn(classes, render.props.className) } as object, children)
   return (
-    <div
-      {...props}
-      className={cn(
-        'min-w-0 rounded-card border border-border p-6',
-        variant === 'solid' ? 'bg-surface shadow-card' : 'bg-surface-subtle',
-        interactive && interactiveClass,
-        className,
-      )}
-    />
+    <div {...props} className={classes}>
+      {children}
+    </div>
   )
 }
 

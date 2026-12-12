@@ -6,6 +6,8 @@
 
 `CardHeader` is the header row inside a card: `title` (required), `description`, `icon` (decorative), `action` (right-aligned), `as` (`'h2' | 'h3' | 'h4'`, default `h2`); children sit right of the title (e.g. a Badge).
 
+`padding` (`'default'` 1.5rem, `'compact'` 1rem, `'none'` for edge-to-edge content such as hairline rows or a sticky save bar), `highlighted` (accent border and ring, for "your item" in a list of cards) and `render` (another element instead of the `div`: `render={<a href="/x" />}`, `<button />`, `<section />`; its own props and className are kept).
+
 ```tsx
 <Card>
   <CardHeader icon={<Users />} title="Members" action={<Button size="sm">Invite</Button>} />

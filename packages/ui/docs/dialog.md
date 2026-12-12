@@ -20,6 +20,8 @@ Modal on Base UI Dialog: focus trap, Escape closes, focus returns to the trigger
 | `children` | `ReactNode` | Body |
 | `labels` | `LabelsOf<'dialog'>` | Per-instance strings (keys `close`, `discardTitle`, `discardDescription`, `discardConfirm`, `discardCancel`). |
 
+`size="fullscreen"` fills the screen: no radius, width cap or padding, so the content brings its own top bar. Give it an `aria-label` instead of a `title`. The close button moves clear of the iOS status bar.
+
 ```tsx
 <Dialog trigger={<Button>Edit</Button>} title="Edit profile" size="lg" dirty={form.isDirty}>
   <Field label="Name"><Input /></Field>

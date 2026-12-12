@@ -11,3 +11,8 @@ export function VoteButtonExample() {
 export function DisabledExample() {
   return <VoteButton count={7} voted={false} onToggle={() => {}} disabled />
 }
+
+export function SizeAndIconExample() {
+  const [voted, setVoted] = useState(false)
+  return <VoteButton size="md" icon={<span>♥</span>} label="Like" count={voted ? 13 : 12} voted={voted} onToggle={() => setVoted(!voted)} />
+}

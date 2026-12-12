@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 import { cn } from './utils'
 
 const tones = {
+  neutral: 'bg-tone-neutral',
   accent: 'bg-accent',
   info: 'bg-tone-info',
   success: 'bg-tone-success',

@@ -53,7 +53,7 @@ describe('Form', () => {
     await userEvent.type(screen.getByLabelText('Email'), 'a@b.c')
     await userEvent.click(screen.getByRole('button', { name: 'Save' }))
     await waitFor(() => expect(screen.getByRole('button', { name: /Save/ })).toHaveAttribute('aria-busy', 'true'))
-    expect(onSubmit).toHaveBeenCalledWith({ email: 'a@b.c' }, expect.anything())
+    expect(onSubmit).toHaveBeenCalledWith({ email: 'a@b.c' }, expect.anything(), expect.any(HTMLFormElement))
     done()
     await waitFor(() => expect(screen.getByRole('button', { name: /Save/ })).not.toHaveAttribute('aria-busy'))
   })

@@ -66,3 +66,7 @@ export function StoredValueExample() {
     </div>
   )
 }
+
+export function ShowPlatformExample() {
+  return <SocialLink platform="github" value="ada" showPlatform />
+}

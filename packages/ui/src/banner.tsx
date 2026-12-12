@@ -7,6 +7,7 @@ import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 const tones = {
+  accent: { box: 'border-accent bg-accent-soft', icon: 'text-fg-accent', Icon: Info },
   neutral: { box: 'border-tone-neutral bg-tone-neutral-soft', icon: 'text-tone-neutral', Icon: Info },
   info: { box: 'border-tone-info bg-tone-info-soft', icon: 'text-tone-info', Icon: Info },
   success: { box: 'border-tone-success bg-tone-success-soft', icon: 'text-tone-success', Icon: CheckCircle2 },
@@ -31,7 +32,7 @@ export interface BannerProps extends Omit<ComponentProps<'div'>, 'title'> {
   dismissLabel?: string
 }
 
-/** Inline message strip in any tone. `status` for neutral, info and success, `alert` for warning and danger. */
+/** Inline message strip in any tone. `status` for accent, neutral, info and success, `alert` for warning and danger; a `role` prop overrides that (a warning that is not urgent: `role="status"`). */
 export function Banner({ tone = 'info', title, icon, action, onDismiss, dismissLabel, labels: labelOverrides, className, children, ...props }: BannerProps) {
   const labels = useLabels('banner', labelOverrides, { dismiss: dismissLabel })
   const { box, icon: iconClass, Icon } = tones[tone]

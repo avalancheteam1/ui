@@ -30,3 +30,7 @@ export function LinkAndLoadingExample() {
     </div>
   )
 }
+
+export function ValueToneExample() {
+  return <StatCard label="Net change" value={-12} valueTone="danger" tone="cat-3" icon={<Users />} helperText="vs last month" />
+}

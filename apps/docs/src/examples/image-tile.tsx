@@ -15,3 +15,7 @@ export function SizesExample() {
 export function UploadExample() {
   return <ImageTile name="Northwind" size="xl" onUpload={(file) => console.log(file.name)} />
 }
+
+export function BusyExample() {
+  return <ImageTile name="Acme" size="xl" onUpload={() => {}} busy />
+}

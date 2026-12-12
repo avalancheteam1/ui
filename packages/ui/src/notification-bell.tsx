@@ -20,6 +20,8 @@ export interface NotificationItem {
 
 export interface NotificationBellProps {
   items: NotificationItem[]
+  /** Controlled open state; pair with `onOpenChange`. Leave it out to let the bell manage it. */
+  open?: boolean
   onOpenChange?: (open: boolean) => void
   onMarkAllRead?: () => void
   /** Called when an item is activated (also for items with an `href`). */
@@ -34,13 +36,13 @@ export interface NotificationBellProps {
 }
 
 /** Bell button with an unread badge that opens a list of notifications. Polling and data stay in the app. */
-export function NotificationBell({ items, onOpenChange, onMarkAllRead, onSelect, renderLink, count, footer, labels: l }: NotificationBellProps) {
+export function NotificationBell({ items, open, onOpenChange, onMarkAllRead, onSelect, renderLink, count, footer, labels: l }: NotificationBellProps) {
   const labels = useLabels('notificationBell', l)
   const locale = useLocale()
   const listed = items.filter((i) => !i.read).length
   const unread = count !== undefined && Number.isFinite(count) ? Math.max(0, Math.floor(count)) : listed
   return (
-    <Popover onOpenChange={onOpenChange}>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <span className="relative inline-flex">
         <PopoverTrigger
           render={

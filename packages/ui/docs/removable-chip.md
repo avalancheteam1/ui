@@ -4,6 +4,8 @@
 
 `children` (required), `onRemove`, `removeLabel` (default `Remove <children>`, also shown as a Tooltip on hover and keyboard focus; the hit area is extended beyond the 24px button), `disabled`. The remove click does not propagate, so the chip is safe inside clickable rows and triggers.
 
+`tone` tints the chip (`accent`, `info`, `success`, `warning`, `danger`; default the neutral surface). `leading` is a visual before the text, e.g. `<Avatar name="Ada" size="xs" />` for a member chip.
+
 ```tsx
 <RemovableChip onRemove={() => remove('defi')}>Defi</RemovableChip>
 ```

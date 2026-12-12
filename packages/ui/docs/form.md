@@ -2,12 +2,12 @@
 
 `import { Form, FormSubmit, useUnsavedChangesWarning } from '@avalancheteam1/ui/form'`
 
-`Form` renders `<form noValidate>`, reads values with `FormData` (repeated keys become arrays), validates with an optional Standard Schema (zod, valibot, arktype; none is imported), then calls `onSubmit(values, event)`. Issues are mapped by first path segment to `<Field name>` through `FieldErrorsContext`, the first invalid control is focused, and an error clears when that field is edited.
+`Form` renders `<form noValidate>`, reads values with `FormData` (repeated keys become arrays), validates with an optional Standard Schema (zod, valibot, arktype; none is imported), then calls `onSubmit(values, event, form)`. Issues are mapped by first path segment to `<Field name>` through `FieldErrorsContext`, the first invalid control is focused, and an error clears when that field is edited.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `schema` | `StandardSchema` | Optional; validated values are passed to `onSubmit`. Typed with readonly issues, so zod, valibot and arktype schemas are assignable without a cast |
-| `onSubmit` | `(values, event) => void \| Promise` | While the promise is pending the form is submitting |
+| `onSubmit` | `(values, event, form) => void \| Promise` | While the promise is pending the form is submitting. `form` is the `<form>` element: `event.currentTarget` is `null` once the handler has awaited something |
 | `labels` | `LabelsOf<'form'>` | Override the fallback `error` message for a failed submission |
 | `errors` | `Record<string, ReactNode>` | Server-side errors, merged over validation errors |
 | `warnOnUnsavedChanges` | `boolean` | `beforeunload` prompt while dirty (until a successful submit with no intervening edits) |

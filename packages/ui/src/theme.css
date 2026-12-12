@@ -285,6 +285,14 @@
   --ease-t1: var(--t1-ease);
 }
 
+/* Sticky bars and sheets: keep clear of the notch and the home indicator. */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 /* Inter for text, Kanit (font-heading) for headings. */
 @layer base {
   html {

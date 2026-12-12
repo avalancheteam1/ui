@@ -11,3 +11,7 @@ export function HorizontalExample() {
 export function VerticalExample() {
   return <Stepper steps={steps} current={1} orientation="vertical" />
 }
+
+export function StepToneExample() {
+  return <Stepper current={2} steps={[{ label: 'Details', tone: 'success' }, { label: 'Review', tone: 'danger', description: 'Needs a fix' }, { label: 'Publish' }]} />
+}

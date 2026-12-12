@@ -15,6 +15,8 @@ Ranked horizontal bars: label, formatted value and a proportional bar per row. A
 
 Bad data does not crash: a `NaN` or missing value shows `noValue` and no bar, a negative value shows its number and no bar, `max` of 0 draws no bars.
 
+A row can set its own `tone` (same values as the list's `tone`).
+
 ```tsx
 <BarList
   unit="members"

@@ -30,3 +30,7 @@ export function ShowValueExample() {
     </div>
   )
 }
+
+export function NeutralExample() {
+  return <ProgressBar className="w-full max-w-sm" aria-label="Storage" value={60} tone="neutral" />
+}

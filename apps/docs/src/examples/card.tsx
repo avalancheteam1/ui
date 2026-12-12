@@ -64,3 +64,24 @@ export function HairlineExample() {
     </Card>
   )
 }
+
+export function PaddingAndHighlightExample() {
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <Card padding="compact">Compact padding for dense lists.</Card>
+      <Card highlighted>Highlighted: your item.</Card>
+      <Card padding="none" className="divide-y divide-border">
+        <p className="px-4 py-3 text-sm">Edge to edge rows</p>
+        <p className="px-4 py-3 text-sm">Hairlines between them</p>
+      </Card>
+    </div>
+  )
+}
+
+export function AsLinkExample() {
+  return (
+    <Card render={<a href="#/card" />} interactive className="block w-full text-sm">
+      The whole card is a link.
+    </Card>
+  )
+}

@@ -6,6 +6,8 @@
 
 `trackClassName` / `fillClassName` style the track and the fill. `completeTone` (e.g. `"success"`, opt-in) swaps the fill tone once `value >= max`.
 
+`tone` is one of `neutral`, `accent` (default), `info`, `success`, `warning`, `danger`.
+
 ```tsx
 <ProgressBar aria-label="Upload" value={40} tone="success" />
 ```

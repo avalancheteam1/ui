@@ -102,7 +102,7 @@ export function CheckboxList({
       style={maxHeight === undefined ? undefined : { maxHeight }}
       className={cn('flex flex-col gap-3', maxHeight !== undefined && 'overflow-y-auto p-1', !searchable && className)}
     >
-      {searchable && visible.length === 0 && <p className="text-sm text-fg-muted">{emptyNode}</p>}
+      {visible.length === 0 && <p className="text-sm text-fg-muted">{emptyNode}</p>}
       {visible.map((option) => (
         <FieldReset key={option.value}>
         <Checkbox

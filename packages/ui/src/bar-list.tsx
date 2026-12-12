@@ -32,6 +32,8 @@ export interface BarListRow {
   value: number
   /** Secondary line under the bar. */
   hint?: ReactNode
+  /** Colour of this row's bar. Default: the list's `tone`. */
+  tone?: BarListTone
 }
 
 export interface BarListProps extends Omit<ComponentProps<'div'>, 'children'> {
@@ -98,7 +100,7 @@ export function BarList({ rows, max, formatValue, unit, tone = 'accent', labels,
                 </div>
                 <div aria-hidden="true" className="h-2 overflow-hidden rounded-pill bg-surface-2 forced-colors:border forced-colors:border-[CanvasText]">
                   <div
-                    className={cn('h-full rounded-pill transition-[width] duration-(--t1-duration) ease-t1 motion-reduce:transition-none forced-colors:bg-[CanvasText]', tones[tone] ?? tones.accent)}
+                    className={cn('h-full rounded-pill transition-[width] duration-(--t1-duration) ease-t1 motion-reduce:transition-none forced-colors:bg-[CanvasText]', tones[(row?.tone ?? tone) as BarListTone] ?? tones[tone] ?? tones.accent)}
                     style={{ width: `${percent}%` }}
                   />
                 </div>

@@ -53,3 +53,18 @@ export function DirtyGuardExample() {
     </Dialog>
   )
 }
+
+export function FullscreenExample() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open fullscreen</Button>
+      <Dialog open={open} onOpenChange={setOpen} aria-label="Preview" size="fullscreen">
+        <div className="flex h-full flex-col">
+          <div className="pt-safe flex items-center border-b border-border px-6 py-3 font-medium text-fg-strong">Preview</div>
+          <p className="flex-1 p-6 text-fg-muted">Edge to edge. The content brings its own top bar.</p>
+        </div>
+      </Dialog>
+    </>
+  )
+}

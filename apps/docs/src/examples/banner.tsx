@@ -13,3 +13,11 @@ export function TonesExample() {
     </div>
   )
 }
+
+export function AccentExample() {
+  return <Banner tone="accent" title="New">Your chapter page has a fresh look.</Banner>
+}
+
+export function QuietWarningExample() {
+  return <Banner tone="warning" role="status">A warning that is not urgent is announced politely.</Banner>
+}

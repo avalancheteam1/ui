@@ -312,16 +312,17 @@ export function AppShell({ sidebar, header, footer, collapsed: collapsedProp, de
   const toggle = () => setCollapsed(!collapsed)
 
   return (
-    <div className="flex h-dvh bg-surface text-fg">
+    <div className="flex h-dvh bg-background text-fg">
       <aside
         className={cn(
-          'hidden shrink-0 flex-col gap-4 border-e border-border p-3 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] transition-[width] duration-(--t1-duration) ease-t1 motion-reduce:transition-none md:flex',
+          'hidden shrink-0 flex-col gap-4 border-e border-border pt-[calc(0.75rem+env(safe-area-inset-top,0px))] pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] transition-[width] duration-(--t1-duration) ease-t1 motion-reduce:transition-none md:flex',
           collapsed ? 'w-16' : 'w-64',
         )}
       >
         <CollapsedContext.Provider value={collapsed}>
-          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">{sidebar}</div>
-          {footer && <div className="shrink-0 overflow-hidden">{footer}</div>}
+          {/* The padding sits inside the scroll container, so its scrollbar is flush with the aside's border. */}
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-3">{sidebar}</div>
+          {footer && <div className="shrink-0 overflow-hidden px-3">{footer}</div>}
         </CollapsedContext.Provider>
         <IconButton
           variant="ghost"
@@ -329,7 +330,7 @@ export function AppShell({ sidebar, header, footer, collapsed: collapsedProp, de
           aria-label={collapsed ? l.expand : l.collapse}
           aria-expanded={!collapsed}
           onClick={toggle}
-          className="self-end"
+          className="mx-3 self-end"
         >
           {collapsed ? <PanelLeftOpen aria-hidden="true" className="size-4" /> : <PanelLeftClose aria-hidden="true" className="size-4" />}
         </IconButton>
@@ -348,7 +349,7 @@ export function AppShell({ sidebar, header, footer, collapsed: collapsedProp, de
         onOpenChange={setDrawer}
         side="start"
         title={l.menu}
-        className="pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+        className="bg-background pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
       >
         {/* Navigating closes the drawer. */}
         <div role="presentation" className="flex flex-col gap-4" onClick={(e) => (e.target as HTMLElement).closest('a') && setDrawer(false)}>

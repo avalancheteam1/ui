@@ -12,6 +12,8 @@ Upvote pill with a count. A toggle button with `aria-pressed`; optimistic update
 | `label` | `string` | Accessible name, default "Upvote" |
 | `disabled` | `boolean` | Plus all button attributes |
 
+`size` (`'sm'` default, `'md'`) and `icon` (replaces the chevron, e.g. a heart; decorative).
+
 ```tsx
 <VoteButton count={12} voted={voted} onToggle={() => setVoted(!voted)} />
 ```

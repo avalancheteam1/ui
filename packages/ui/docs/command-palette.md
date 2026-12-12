@@ -2,7 +2,7 @@
 
 `import { CommandPalette, CommandPaletteTrigger, useShortcutLabel } from '@avalancheteam1/ui/command-palette'`
 
-Cmd/Ctrl+K dialog to search and run commands, built on Dialog. Items are filtered by label, group and `keywords`, listed under their `group`; arrow keys move, Enter runs, Escape closes, and the palette closes on select. `useShortcutLabel()` returns `⌘K` on Apple platforms and `Ctrl K` elsewhere (always `Ctrl K` on the server, so hydration matches). `CommandItem` is the item type.
+Cmd/Ctrl+K dialog to search and run commands, built on Dialog. Items are filtered by label, group and `keywords` (every word of the query must match somewhere, in any order: "add org" finds "Add a new organisation"), listed under their `group`; arrow keys move, Enter runs, Escape closes, and the palette closes on select. `useShortcutLabel()` returns `⌘K` on Apple platforms and `Ctrl K` elsewhere (always `Ctrl K` on the server, so hydration matches). `CommandItem` is the item type.
 
 | Prop | Type | Notes |
 | --- | --- | --- |

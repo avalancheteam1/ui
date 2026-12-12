@@ -60,3 +60,7 @@ export function EmptyAndBadDataExample() {
     </div>
   )
 }
+
+export function RowToneExample() {
+  return <BarList className="w-full max-w-md" rows={[{ label: 'Approved', value: 42, tone: 'success' }, { label: 'Pending', value: 17, tone: 'warning' }, { label: 'Rejected', value: 5, tone: 'danger' }]} />
+}

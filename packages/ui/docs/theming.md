@@ -70,3 +70,7 @@ Example: a rounder, blue-accented variant in your own stylesheet, after the them
 ## Migration aliases
 
 `brand-50`, `brand-400`, `brand-500`, `brand-600` and `brand-700` exist as Tailwind colours (`bg-brand-500` …) so apps that used a brand scale keep working while they migrate. They map to `accent-soft`, `fg-accent`, `accent`, `accent-hover` and `accent-active`. New code uses the accent names.
+
+## Safe-area utilities
+
+`pt-safe` and `pb-safe` pad by `env(safe-area-inset-top)` and `-bottom` (0 where there is no inset), for sticky bars and sheets in a PWA with `viewportFit: 'cover'`. `AppShell` already applies them to its header, sidebar and drawer.

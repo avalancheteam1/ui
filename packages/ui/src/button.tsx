@@ -28,7 +28,8 @@ export const buttonVariants = cva(
         // Underlined by default: colour alone is not a link cue. Hover thickens the line.
         link: 'text-fg-accent underline underline-offset-4 hover:decoration-2',
         // Custom-shaped clickable area (card, logo, tile): shape comes from className; keeps type, cursor, focus ring, disabled.
-        plain: 'rounded-none font-normal',
+        // Content flows like text (wraps, starts at the inline start), so a multi-line card title needs no overrides; add `justify-center` or `whitespace-nowrap` where wanted.
+        plain: 'justify-start rounded-none font-normal whitespace-normal text-start',
       },
       size: {
         sm: 'h-control-sm px-3 text-sm',

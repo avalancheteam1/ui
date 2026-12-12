@@ -17,6 +17,14 @@ const TONE = {
   success: { bg: 'bg-tone-success-soft', fg: 'text-tone-success' },
   warning: { bg: 'bg-tone-warning-soft', fg: 'text-tone-warning' },
   danger: { bg: 'bg-tone-danger-soft', fg: 'text-tone-danger' },
+  'cat-1': { bg: 'bg-tone-cat-1-soft', fg: 'text-tone-cat-1' },
+  'cat-2': { bg: 'bg-tone-cat-2-soft', fg: 'text-tone-cat-2' },
+  'cat-3': { bg: 'bg-tone-cat-3-soft', fg: 'text-tone-cat-3' },
+  'cat-4': { bg: 'bg-tone-cat-4-soft', fg: 'text-tone-cat-4' },
+  'cat-5': { bg: 'bg-tone-cat-5-soft', fg: 'text-tone-cat-5' },
+  'cat-6': { bg: 'bg-tone-cat-6-soft', fg: 'text-tone-cat-6' },
+  'cat-7': { bg: 'bg-tone-cat-7-soft', fg: 'text-tone-cat-7' },
+  'cat-8': { bg: 'bg-tone-cat-8-soft', fg: 'text-tone-cat-8' },
 } as const
 
 export interface StatCardProps {
@@ -29,6 +37,8 @@ export interface StatCardProps {
   icon?: ReactNode
   /** Colour of the icon tile and sparkline. Default `accent`. */
   tone?: keyof typeof TONE
+  /** Colours the value itself, e.g. `danger` for a negative figure. Default: the strong text colour. */
+  valueTone?: keyof typeof TONE
   /** Change in percent; positive is shown as up (success), negative as down (danger). */
   trend?: number | null
   /** Shown in the footer when there is no trend. */
@@ -51,6 +61,7 @@ export function StatCard({
   valueSuffix,
   icon,
   tone = 'accent',
+  valueTone,
   trend,
   helperText,
   sparklineData,
@@ -83,7 +94,7 @@ export function StatCard({
               {loading ? (
                 <Skeleton className="mt-1.5 h-8 w-16" />
               ) : (
-                <p className="mt-0.5 text-3xl leading-tight font-bold text-fg-strong tabular-nums">
+                <p className={cn('mt-0.5 text-3xl leading-tight font-bold tabular-nums', valueTone ? TONE[valueTone].fg : 'text-fg-strong')}>
                   <span>{value == null ? labels.empty : typeof value === 'number' ? numberFormat(locale).format(value) : value}</span>
                   {value != null && valueSuffix && <span className="ms-1.5 text-xl font-semibold text-fg-muted">{valueSuffix}</span>}
                 </p>

@@ -8,7 +8,7 @@ Bell icon button with an unread count badge (99+) that opens a Popover listing n
 |---|---|---|
 | `items` | `NotificationItem[]` | `{ id, title, body?, at, read, href? }` |
 | `count` | `number` | Unread total for the badge and the button name. Default: the unread items in `items`; set it when `items` is only the first page of a longer list |
-| `onOpenChange` | `(open) => void` | E.g. refresh on open |
+| `open`, `onOpenChange` | `boolean`, `(open) => void` | Controlled open state; `onOpenChange` is also the place to refresh on open |
 | `onMarkAllRead` | `() => void` | Shows the action |
 | `onSelect` | `(item) => void` | Item activated |
 | `renderLink` | `(item) => ReactElement` | Renders items with `href` as links, e.g. `<a href={item.href} />` |

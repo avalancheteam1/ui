@@ -118,7 +118,12 @@ function Palette({ items, placeholder, empty, onClose }: { items: CommandItem[];
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const q = query.trim().toLowerCase()
-  const shown = items.filter((i) => !q || [i.label, i.group, ...(i.keywords ?? [])].join(' ').toLowerCase().includes(q))
+  // Every word must match somewhere in label, group or keywords: "add org" finds "Add a new organisation".
+  const words = q.split(/\s+/).filter(Boolean)
+  const shown = items.filter((i) => {
+    const hay = [i.label, i.group, ...(i.keywords ?? [])].join(' ').toLowerCase()
+    return words.every((w) => hay.includes(w))
+  })
   // Ungrouped first, then groups in first-seen order; arrow keys follow this visual order.
   const groups = [...new Set(shown.map((i) => i.group ?? ''))].sort((a, b) => Number(!!a) - Number(!!b))
   const flat = groups.flatMap((g) => shown.filter((i) => (i.group ?? '') === g))

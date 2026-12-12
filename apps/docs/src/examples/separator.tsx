@@ -23,3 +23,11 @@ export function VerticalExample() {
     </div>
   )
 }
+
+export function LabelExample() {
+  return (
+    <div className="w-full max-w-sm">
+      <Separator label="or" />
+    </div>
+  )
+}

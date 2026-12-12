@@ -5,8 +5,17 @@ import type { ComponentProps, ReactNode } from 'react'
 import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
+const stepTones = {
+  accent: { done: 'border-accent bg-accent text-accent-fg', active: 'border-accent' },
+  info: { done: 'border-tone-info bg-tone-info text-background', active: 'border-tone-info' },
+  success: { done: 'border-tone-success bg-tone-success text-background', active: 'border-tone-success' },
+  warning: { done: 'border-tone-warning bg-tone-warning text-background', active: 'border-tone-warning' },
+  danger: { done: 'border-tone-danger bg-tone-danger text-background', active: 'border-tone-danger' },
+}
+
 export interface StepperProps extends ComponentProps<'ol'> {
-  steps: { label: ReactNode; description?: ReactNode }[]
+  /** `tone` colours the step's circle when it is complete or current (default `accent`): e.g. `danger` for a step that needs attention. The state stays in the text and the check mark. */
+  steps: { label: ReactNode; description?: ReactNode; tone?: keyof typeof stepTones }[]
   /** Index of the current step (0-based); earlier steps are complete. */
   current: number
   orientation?: 'horizontal' | 'vertical'
@@ -22,14 +31,15 @@ export function Stepper({ steps, current, orientation = 'horizontal', labels: ov
       {steps.map((step, i) => {
         const done = i < current
         const active = i === current
+        const tone = stepTones[step.tone ?? 'accent']
         return (
           <li key={i} aria-current={active ? 'step' : undefined} className={cn('flex items-start gap-3', !vertical && 'flex-1')}>
             <span
               aria-hidden="true"
               className={cn(
                 'inline-flex size-8 shrink-0 items-center justify-center rounded-full border text-sm font-medium tabular-nums',
-                done && 'border-accent bg-accent text-accent-fg',
-                active && 'border-2 border-accent text-fg-strong',
+                done && tone.done,
+                active && ['border-2 text-fg-strong', tone.active],
                 !done && !active && 'border-border text-fg-muted',
               )}
             >
