@@ -1,4 +1,5 @@
 import { clsx, type ClassValue } from 'clsx'
+import { Children, createElement, type ReactNode } from 'react'
 import { extendTailwindMerge } from 'tailwind-merge'
 
 // Teach tailwind-merge the theme.css keys, so e.g. `h-control-lg` overrides `h-control-md`
@@ -88,4 +89,28 @@ export function getInitials(name: string, max = 2): string {
 /** True when the element renders right-to-left (reads the computed `direction`, so `dir` on any ancestor counts). */
 export function isRtl(el: Element | null | undefined): boolean {
   return !!el && getComputedStyle(el).direction === 'rtl'
+}
+
+/**
+ * Joins each run of consecutive string/number children into one keyed span (one flex item, like CSS does);
+ * whitespace-only runs are dropped. Page translation detaches bare text nodes, which crashes React when a sibling
+ * is added or removed, so a flex container with mixed children renders `textRuns(children)`.
+ * Lives here, not in button.tsx: a module without 'use client' can be called from a Server Component.
+ */
+export function textRuns(children: ReactNode): ReactNode[] {
+  const out: ReactNode[] = []
+  let run = ''
+  const flush = () => {
+    if (run.trim()) out.push(createElement('span', { key: run }, run))
+    run = ''
+  }
+  Children.toArray(children).forEach((child) => {
+    if (typeof child === 'string' || typeof child === 'number') run += child
+    else {
+      flush()
+      out.push(child)
+    }
+  })
+  flush()
+  return out
 }

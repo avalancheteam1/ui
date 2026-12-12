@@ -294,12 +294,53 @@ describe('physical direction guard rejects a bad fixture', () => {
 
 // ---------------------------------------------------------------- real checks
 
+// ---------------------------------------------------------------- server-safe modules
+
+const isClientModule = (code: string) => /^\s*(?:\/\*[\s\S]*?\*\/\s*)?['"]use client['"]/.test(code)
+
+/**
+ * In a React Server Component every export of a 'use client' module is only a reference: it can be rendered as a
+ * component, but calling it (or reading it as a value) throws. So a module without 'use client' may import only
+ * components (capitalised names) and types from a client module.
+ */
+function clientValueImports(code: string, isClient: (specifier: string) => boolean): string[] {
+  if (isClientModule(code)) return []
+  const hits: string[] = []
+  for (const m of code.matchAll(/import\s+(type\s+)?\{([^}]*)\}\s*from\s*['"](\.[^'"]+)['"]/g)) {
+    if (m[1] || !isClient(m[3]!)) continue
+    for (const part of m[2]!.split(',')) {
+      const name = part.trim().split(/\s+as\s+/)[0]!
+      if (name && !name.startsWith('type ') && !/^[A-Z]/.test(name)) hits.push(`${name} from ${m[3]}`)
+    }
+  }
+  return hits
+}
+
+describe('server-safe guard rejects a bad fixture', () => {
+  const client = (s: string) => s === './button'
+  it('flags a function imported from a client module into a module without use client', () => {
+    expect(clientValueImports("import { textRuns, Button, type ButtonProps } from './button'", client)).toEqual(['textRuns from ./button'])
+  })
+  it('allows components, types, server-safe modules and client importers', () => {
+    expect(clientValueImports("import { Button, type ButtonProps } from './button'\nimport type { x } from './button'\nimport { cn } from './utils'", client)).toEqual([])
+    expect(clientValueImports("'use client'\nimport { textRuns } from './button'", client)).toEqual([])
+  })
+})
+
 describe('packages/ui/src', () => {
   const files = srcFiles()
   const theme = parseTheme(readFileSync(path.join(srcDir, 'theme.css'), 'utf8'))
 
   it('imports no banned package', () => {
     const hits = files.flatMap((f) => bannedImports(f.code).map((s) => `${f.rel}: ${s}`))
+    expect(hits).toEqual([])
+  })
+
+  it('modules without use client import only components and types from client modules (Server Components)', () => {
+    const client = new Set(files.filter((f) => isClientModule(f.code)).map((f) => f.rel.replace(/\.tsx?$/, '')))
+    const hits = files.flatMap((f) =>
+      clientValueImports(f.code, (spec) => client.has(path.posix.join(path.posix.dirname(f.rel), spec))).map((s) => `${f.rel}: ${s}`),
+    )
     expect(hits).toEqual([])
   })
 

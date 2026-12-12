@@ -2,8 +2,7 @@
 
 import { Toggle, type ToggleProps } from '@base-ui/react/toggle'
 import { Check } from 'lucide-react'
-import { textRuns } from './button'
-import { cn } from './utils'
+import { cn, textRuns } from './utils'
 
 export type ToggleChipProps = Omit<ToggleProps<string>, 'render'> & {
   /** Shows a check mark while pressed, so the state does not rely on colour alone. Default true. */

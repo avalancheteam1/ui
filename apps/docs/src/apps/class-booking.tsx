@@ -4,7 +4,6 @@ import { Badge } from '@avalancheteam1/ui/badge'
 import { Button } from '@avalancheteam1/ui/button'
 import { Card } from '@avalancheteam1/ui/card'
 import { CheckboxList } from '@avalancheteam1/ui/checkbox-list'
-import { Combobox } from '@avalancheteam1/ui/combobox'
 import { ConfirmDialog } from '@avalancheteam1/ui/confirm-dialog'
 import { CopyButton } from '@avalancheteam1/ui/copy-button'
 import { CountrySelect } from '@avalancheteam1/ui/country-select'
@@ -24,6 +23,7 @@ import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigg
 import { ProgressBar } from '@avalancheteam1/ui/progress-bar'
 import { QrCodeDialog } from '@avalancheteam1/ui/qr-code-dialog'
 import { SearchInput } from '@avalancheteam1/ui/search-input'
+import { SearchSelect } from '@avalancheteam1/ui/search-select'
 import { SectionLabel } from '@avalancheteam1/ui/section-label'
 import { SegmentedControl } from '@avalancheteam1/ui/segmented-control'
 import { Select } from '@avalancheteam1/ui/select'
@@ -436,12 +436,14 @@ function Explore({
               className="w-full"
             />
           </Field>
-          <Combobox
+          {/* A button that opens a searchable list: a filter is picked, not typed, so the whole control is a click target. */}
+          <SearchSelect
             aria-label="City"
             placeholder="All cities"
             options={CITY_OPTIONS}
             value={filters.city}
             onValueChange={(city) => setFilters({ ...filters, city })}
+            clearable
             className="w-full lg:w-52"
           />
           <Field label="Format" hideLabel>

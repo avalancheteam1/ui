@@ -30,3 +30,13 @@ formatRelativeTime(post.createdAt) // "2 days ago"
 formatNumber(12400, { compact: true, locale: 'en-US' }) // "12K"
 formatBytes(file.size) // "340 KB"
 ```
+
+## textRuns
+
+`import { textRuns } from '@avalancheteam1/ui/utils'`
+
+`textRuns(children)` returns the children with each run of consecutive strings and numbers joined into one keyed `<span>`. Use it in a flex container that takes mixed children (text next to an icon, a spinner or a badge): browser page translation replaces bare text nodes, and React then crashes when a sibling is added or removed. `Button`, `StatusPill`, `ToggleChip` and `CardFooterLink` already use it. It has no `'use client'`, so a Server Component can call it.
+
+```tsx
+<span className="inline-flex items-center gap-2">{textRuns(children)}</span>
+```

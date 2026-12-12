@@ -20,7 +20,7 @@
 
 ## Architecture
 
-- `packages/ui/src/<name>.tsx`: one public entry per file, matched by an `exports` entry in `packages/ui/package.json`. Starts with `'use client'` when it uses hooks or context.
+- `packages/ui/src/<name>.tsx`: one public entry per file, matched by an `exports` entry in `packages/ui/package.json`. Starts with `'use client'` when it uses hooks or context. A file without `'use client'` is usable from a Server Component, so it imports only components and types from a client file, never a function or constant (guarded in `guards.test.ts`).
 - `packages/ui/src/<name>/` and `packages/ui/src/internal/`: helpers. They are **inlined into every entry that imports them**, so never put `createContext` or a module-level singleton there; shared state belongs in a top-level entry.
 - `packages/ui/src/labels.tsx`: `defaultLabels` (every default string), `LabelsProvider`, `useLabels`, `useLocale`.
 - `packages/ui/src/field.tsx`: `Field` and the wiring hooks `useFieldControlProps` / `useFieldGroupProps` that give a control its label, description, error, `name`, `required` and `disabled`.
@@ -79,7 +79,7 @@ Translators (Chrome, Edge, Safari, Firefox) replace text nodes with `<font>` ele
 - **Mark what must not be translated with `translate="no"`**: addresses, hashes, ids, codes, URLs, emails, handles, copied values, `<kbd>` shortcuts, `<code>`, initials, brand names, and lone date abbreviations from `Intl` in a fixed-size box ("Thu", "Sat", "May" are mistranslated without context).
 - **Never read rendered text back from the DOM** (`textContent`, `innerText`) for logic, matching or copying. Use the value from props or state.
 - **Leave room**: translated text is often 30 to 40 percent longer. No fixed widths around text; `truncate` needs a way to read the full value.
-- **`Button` already does this for its children** with `textRuns` from `src/button.tsx` (one keyed span per run of text). Use `textRuns` for any other flex container that takes mixed children; do not wrap each string separately, that splits a sentence into flex items.
+- **`Button` already does this for its children** with `textRuns` from `src/utils.ts` (one keyed span per run of text). Use `textRuns` for any other flex container that takes mixed children; do not wrap each string separately, that splits a sentence into flex items.
 - **Checked by** `packages/ui/test/translate.test.tsx` (add your component when it changes text next to elements) and `apps/docs/e2e/translate.spec.ts`, which simulates translation on every docs page and fails on any page error.
 - **Try it by hand** with the Translate button in the toolbar of the docs demo apps (`TranslateButton`): it rewrites the page the way a browser translator does, with the browser's own Translator API.
 

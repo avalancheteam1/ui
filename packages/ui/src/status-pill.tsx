@@ -1,5 +1,5 @@
-import { textRuns } from './button'
 import { Badge, type BadgeProps } from './badge'
+import { textRuns } from './utils'
 
 export interface StatusPillProps extends BadgeProps {
   /** Leading dot in the tone colour. */

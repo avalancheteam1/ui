@@ -2,8 +2,8 @@
 
 import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Children, type MouseEvent, type ReactNode } from 'react'
-import { cn } from './utils'
+import type { MouseEvent } from 'react'
+import { cn, textRuns } from './utils'
 
 export const buttonVariants = cva(
   'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-button font-semibold whitespace-nowrap transition-colors duration-(--t1-duration) ease-t1 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
@@ -92,25 +92,4 @@ export function Button({
       ),
     },
   })
-}
-
-const isText = (c: ReactNode): c is string | number => typeof c === 'string' || typeof c === 'number'
-
-/** Joins each run of consecutive string/number children into one span (one flex item, like CSS does); whitespace-only runs are dropped. */
-export function textRuns(children: ReactNode): ReactNode[] {
-  const out: ReactNode[] = []
-  let run = ''
-  const flush = () => {
-    if (run.trim()) out.push(<span key={run}>{run}</span>)
-    run = ''
-  }
-  Children.toArray(children).forEach( (c) => {
-    if (isText(c)) run += c
-    else {
-      flush()
-      out.push(c)
-    }
-  })
-  flush()
-  return out
 }
