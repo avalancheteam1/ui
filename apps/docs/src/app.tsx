@@ -482,7 +482,7 @@ function AppsPage({ slug }: { slug: string }) {
           size="sm"
           languages={hasTranslator ? [...TRANSLATE_LANGUAGES, PSEUDO] : [PSEUDO]}
           createTranslator={createTranslator}
-          className={full ? 'fixed right-4 bottom-16 z-45 shadow-overlay' : 'mb-1'}
+          className={full ? 'fixed right-4 bottom-16 z-45 bg-background shadow-overlay' : 'mb-1'}
         />
         <Button size="sm" variant="outline" onClick={() => setFull(true)} className="mb-1">
           <Maximize2 aria-hidden="true" />
@@ -517,7 +517,7 @@ function AppsPage({ slug }: { slug: string }) {
           size="sm"
           variant="outline"
           onClick={() => setFull(false)}
-          className="fixed right-4 bottom-4 z-40 shadow-overlay"
+          className="fixed right-4 bottom-4 z-40 bg-background shadow-overlay"
         >
           <Minimize2 aria-hidden="true" />
           Exit full screen
