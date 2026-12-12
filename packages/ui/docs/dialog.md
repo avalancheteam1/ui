@@ -8,16 +8,17 @@ Modal on Base UI Dialog: focus trap, Escape closes, focus returns to the trigger
 | --- | --- | --- |
 | `title` | `ReactNode` | Names the dialog. Omit only for headless content and pass `aria-label` instead |
 | `aria-label` | `string` | Accessible name when there is no `title` |
-| `side` | `'center' \| 'left' \| 'right' \| 'bottom'` | Where the panel sits (`DialogPanel`). Dialog uses `center`, Drawer the other three |
+| `side` | `'center' \| 'left' \| 'right' \| 'start' \| 'end' \| 'bottom'` | Where the panel sits (`DialogPanel`). Dialog uses `center`, Drawer the others. `start` and `end` follow the reading direction, `left` and `right` are physical |
 | `description` | `ReactNode` | |
 | `trigger` | `ReactElement` | Opens it; omit when controlling `open` |
 | `open`, `defaultOpen`, `onOpenChange` | | Controlled or uncontrolled |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | Max width (28, 32, 42, 48, 64rem); default `md` |
 | `dirty` | `boolean` | Unsaved changes: Escape, backdrop, close button and `DialogClose` ask "Discard changes?" first |
 | `discardLabels` | `Partial<{ title, description, confirm, cancel }>` | Text of that prompt |
-| `closeLabel` | `string` | Name of the close button |
+| `closeLabel` | `string` | Name of the close button. Deprecated: use `labels.close`. |
 | `hideCloseButton` | `boolean` | Drop the top-right close button (Escape still closes); put a `DialogClose` in the content |
 | `children` | `ReactNode` | Body |
+| `labels` | `LabelsOf<'dialog'>` | Per-instance strings (keys `close`, `discardTitle`, `discardDescription`, `discardConfirm`, `discardCancel`). |
 
 ```tsx
 <Dialog trigger={<Button>Edit</Button>} title="Edit profile" size="lg" dirty={form.isDirty}>
@@ -27,3 +28,5 @@ Modal on Base UI Dialog: focus trap, Escape closes, focus returns to the trigger
 ```
 
 **Portal migration (`Modal beforeClose`)**: every portal use of `beforeClose` is the `useDiscardGuard` "discard changes?" pattern, so `beforeClose={guard.beforeClose}` becomes `dirty={dirty}` and the guard's `title`/`message` become `discardLabels={{ title, description }}`. No generic `beforeClose` veto exists; add one only for a case `dirty` cannot express.
+
+`labels` overrides the strings of this component per instance (keys `close`, `discardTitle`, `discardDescription`, `discardConfirm`, `discardCancel`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `closeLabel` (use `labels.close`).

@@ -8,12 +8,12 @@ Dropdown menu on Base UI Menu: arrows move, Enter selects, Escape closes. The co
 | --- | --- |
 | `Menu` | Root: `open`, `onOpenChange`, `modal`, ... of Base UI `Menu.Root` |
 | `MenuTrigger` | Use `render={<Button />}` to style it |
-| `MenuContent` | `side`, `align`, `sideOffset` |
+| `MenuContent` | `side` (`top`, `bottom`, `left`, `right`, or the logical `inline-start`, `inline-end`), `align`, `sideOffset` |
 | `MenuItem` | `tone`: `'default' \| 'danger'`; `onClick` |
 | `MenuLinkItem` | `href` or `render` for a router link |
 | `MenuCheckboxItem` | `checked`, `onCheckedChange` |
 | `MenuRadioGroup`, `MenuRadioItem` | Single choice: `value`, `defaultValue`, `onValueChange` on the group, `value` on each item |
-| `MenuSubmenu`, `MenuSubmenuTrigger` | Nested menu: the trigger item plus a `MenuContent side="right"` inside `MenuSubmenu` |
+| `MenuSubmenu`, `MenuSubmenuTrigger` | Nested menu: the trigger item plus a `MenuContent side="inline-end"` inside `MenuSubmenu` |
 | `MenuGroup`, `MenuLabel`, `MenuSeparator` | Grouping |
 
 ```tsx

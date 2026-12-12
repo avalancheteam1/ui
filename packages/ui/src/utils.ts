@@ -24,6 +24,12 @@ type DateInput = Date | string | number
 type Locale = { /** BCP 47 tag; default is the viewer's locale. */ locale?: string }
 const toDate = (d: DateInput) => new Date(d)
 
+/** ISO string for a `dateTime` attribute; invalid dates give `undefined` instead of throwing. */
+export function toIso(date: DateInput): string | undefined {
+  const d = toDate(date)
+  return Number.isNaN(d.getTime()) ? undefined : d.toISOString()
+}
+
 /** Short date ("Jan 5, 2026") in the viewer's time zone. Invalid dates give ''. */
 export function formatDate(date: DateInput, { locale, ...opts }: Intl.DateTimeFormatOptions & Locale = {}): string {
   const d = toDate(date)
@@ -77,4 +83,9 @@ export function getInitials(name: string, max = 2): string {
     .slice(0, max)
     .map((w) => [...w][0]!.toUpperCase())
     .join('')
+}
+
+/** True when the element renders right-to-left (reads the computed `direction`, so `dir` on any ancestor counts). */
+export function isRtl(el: Element | null | undefined): boolean {
+  return !!el && getComputedStyle(el).direction === 'rtl'
 }

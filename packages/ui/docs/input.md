@@ -16,3 +16,5 @@
 ```tsx
 <Field label="Email"><Input type="email" placeholder="ada@example.com" /></Field>
 ```
+
+`labels` overrides the strings of this component per instance (keys `urlPlaceholder`; precedence: defaults, `LabelsProvider`, `labels`).

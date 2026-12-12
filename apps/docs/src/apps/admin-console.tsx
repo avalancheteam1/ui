@@ -543,7 +543,7 @@ function People({ people, setPeople }: { people: Person[]; setPeople: (update: (
         tone="danger"
         title={`Remove ${removing?.name ?? 'this person'} from the workspace?`}
         description="They lose access to Lumen and every shared project. You can invite them again later."
-        confirmLabel="Remove"
+        labels={{ confirm: "Remove" }}
         onConfirm={() => {
           if (!removing) return
           setPeople((all) => all.filter((p) => p.id !== removing.id))
@@ -578,7 +578,7 @@ function PersonDetail({ person }: { person: Person }) {
         <SocialLink platform="github" url={`https://github.com/${person.handle}`} />
       </div>
       <Field label="Payout wallet">
-        <CopyField copyLabel="Copy payout wallet" value={person.wallet} />
+        <CopyField labels={{ copy: 'Copy payout wallet' }} value={person.wallet} />
       </Field>
       <ModalFooter>
         <Button variant="secondary" onClick={() => toast.success(`Message sent to ${person.name}`)}>

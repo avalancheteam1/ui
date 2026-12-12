@@ -77,7 +77,7 @@ const after = rows.filter(([n]) => n!.toLowerCase() < Pascal.toLowerCase()).at(-
 design.splice(after ? after[1] + 1 : rows[0]![1], 0, row)
 
 // Keep component exports sorted, with the non-component keys (./eslint, ./fonts.css, ./theme.css, ./utils) last.
-const entry = { types: `./dist/${name}.d.ts`, import: `./dist/${name}.js` }
+const entry = { types: `./dist/${name}.d.ts`, default: `./dist/${name}.js` }
 pkg.exports[`./${name}`] = entry
 const isComponent = (k: string) => !/^\.\/(eslint|fonts\.css|theme\.css|utils)$/.test(k)
 const keys = Object.keys(pkg.exports)

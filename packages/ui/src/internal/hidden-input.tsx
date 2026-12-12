@@ -16,5 +16,7 @@ export function HiddenInput({ name, value, disabled }: { name?: string; value: s
     ref.current?.dispatchEvent(new Event('input', { bubbles: true }))
   }, [key])
   if (!name) return null
+  // An empty list renders one disabled input (not submitted) so the `input` event above still has a target.
+  if (!values.length) return <input ref={ref} type="hidden" name={name} value="" disabled />
   return values.map((v, i) => <input key={i} ref={i === 0 ? ref : undefined} type="hidden" name={name} value={v} disabled={disabled} />)
 }

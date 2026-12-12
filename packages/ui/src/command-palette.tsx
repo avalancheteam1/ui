@@ -163,7 +163,7 @@ function Palette({ items, placeholder, empty, onClose }: { items: CommandItem[];
                   >
                     {i.icon && <span aria-hidden="true" className="shrink-0 text-fg-muted [&_svg]:size-4">{i.icon}</span>}
                     <span className="min-w-0 flex-1 truncate">{i.label}</span>
-                    {i.shortcut && <kbd className="shrink-0 rounded-chip border border-border px-1.5 text-xs text-fg-muted">{i.shortcut}</kbd>}
+                    {i.shortcut && <kbd translate="no" className="shrink-0 rounded-chip border border-border px-1.5 text-xs text-fg-muted">{i.shortcut}</kbd>}
                   </Tag>
                 )
               })}

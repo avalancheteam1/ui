@@ -3,14 +3,19 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { Button } from './button'
 import { Heading } from './heading'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export interface LoadErrorProps extends Omit<ComponentProps<'div'>, 'title'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'loadError'>
   title?: ReactNode
   message?: ReactNode
   /** Shows a retry button when set. */
   onRetry?: () => void
+  /**
+   * @deprecated Use `labels.retry`.
+   */
   retryLabel?: string
   /** Decorative icon above the title (block mode only). */
   icon?: ReactNode
@@ -24,19 +29,24 @@ export function LoadError({
   message,
   onRetry,
   retryLabel,
+  labels: labelOverrides,
   icon,
   compact = false,
   className,
   ...props
 }: LoadErrorProps) {
-  const l = useLabels('loadError', { retry: retryLabel })
+  const l = useLabels('loadError', labelOverrides, { retry: retryLabel })
   if (title === undefined) title = l.title
   if (message === undefined) message = l.message
   if (compact) {
     return (
       <div role="alert" {...props} className={cn('text-xs text-tone-danger', className)}>
-        {title}
-        {message && <>: {message}</>}
+        <span>{title}</span>
+        {message && (
+          <span>
+            : <span>{message}</span>
+          </span>
+        )}
         {onRetry && (
           <>
             {' '}

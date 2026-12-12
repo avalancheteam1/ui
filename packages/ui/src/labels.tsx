@@ -2,12 +2,14 @@
 
 /*
  * Every default UI string of the library lives in `defaultLabels`, one camelCase namespace per component file.
- * Components read theirs with `useLabels('<namespace>', { ...legacy flat props })`: precedence is
- * defaultLabels < LabelsProvider < the overrides argument (undefined values ignored). Apps localise once with
+ * One way to override strings per instance: every component that reads a namespace takes `labels?: LabelsOf<'<ns>'>`.
+ * Components call `useLabels('<ns>', labels, { key: flatProp })`: precedence is defaultLabels < LabelsProvider <
+ * `labels` prop < a deprecated flat prop (`closeLabel`, `*Text`; kept as aliases; undefined values ignored). Apps localise once with
  * <LabelsProvider labels={...} locale="de-DE">. Agents may add keys here when a component needs a new string;
  * keep the English wording, end placeholders and in-progress texts with `…`, keep function labels as functions.
  */
-import { createContext, use, useMemo, type ReactNode } from 'react'
+import { DirectionProvider } from '@base-ui/react/direction-provider'
+import { createContext, use, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 
 export const defaultLabels = {
   accessDenied: { title: 'Access denied', description: 'You do not have permission to view this page.', back: 'Go back' },
@@ -21,13 +23,15 @@ export const defaultLabels = {
     noun: 'item',
     summary: (count: number, noun: string): ReactNode => (
       <>
-        Applies to <span className="font-medium text-fg-strong tabular-nums">{count}</span> selected {noun}
-        {count === 1 ? '' : 's'}.
+        <span>Applies to</span> <span className="font-medium text-fg-strong tabular-nums">{count}</span>{' '}
+        <span>{`selected ${noun}${count === 1 ? '' : 's'}.`}</span>
       </>
     ),
     apply: 'Apply',
     cancel: 'Cancel',
     error: 'Could not apply the change. Try again.',
+    // No default: only forwarded to Dialog, so a provider's `dialog.close` still applies when unset.
+    close: undefined as string | undefined,
   },
   checkboxList: { empty: 'No options', search: 'Search', selected: (n: number) => `${n} selected` },
   collapseToggle: { more: (n: number) => `Show ${n} more`, less: 'Show less' },
@@ -51,9 +55,11 @@ export const defaultLabels = {
     deleteTitle: 'Delete this comment?',
     error: 'Could not post your comment. Try again.',
   },
-  confirmDialog: { confirm: 'Confirm', cancel: 'Cancel' },
+  // `close` has no default: only forwarded to the dialog, so a provider's `dialog.close` still applies when unset.
+  confirmDialog: { confirm: 'Confirm', cancel: 'Cancel', close: undefined as string | undefined },
   copyButton: { copy: 'Copy', copied: 'Copied', failed: 'Copy failed' },
-  copyField: { value: 'Value', copy: 'Copy' },
+  // `copied` / `failed` have no default: only forwarded to CopyButton, so a provider's `copyButton` strings still apply.
+  copyField: { value: 'Value', copy: 'Copy', copied: undefined as string | undefined, failed: undefined as string | undefined },
   countrySelect: { empty: 'No countries match', placeholder: 'Select a country…', placeholderMultiple: 'Add countries…' },
   dataTable: {
     search: 'Search',
@@ -155,8 +161,8 @@ export const defaultLabels = {
     tooLong: 'too long',
   },
   modalFooter: { cancel: 'Cancel' },
-  monthCalendar: { previousMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', more: (n: number) => `+${n} more`, less: 'Show less' },
-  multiSelectFilter: { search: 'Search…', empty: 'No options', clear: 'Clear' },
+  monthCalendar: { previousMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', more: (n: number) => `+${n} more`, less: 'Show less', dayWithEvents: (date: string, count: number) => `${date}, ${count === 1 ? '1 event' : `${count} events`}` },
+  multiSelectFilter: { search: 'Search…', empty: 'No options' as ReactNode, clear: 'Clear' },
   notFound: { title: 'Page not found', description: 'The page you are looking for does not exist or has moved.', back: 'Go back' },
   notificationBell: { bell: 'Notifications', title: 'Notifications', markAllRead: 'Mark all as read', empty: 'You are all caught up' },
   numberInput: { decrease: 'Decrease', increase: 'Increase' },
@@ -187,11 +193,23 @@ export const defaultLabels = {
     every: 'Repeat every',
     onDay: 'On day',
     ends: 'Ends',
-    never: 'Never',
-    after: 'After',
-    onDate: 'On date',
+    endsNever: 'Ends: Never',
+    endsAfter: 'Ends: After',
+    endsOnDate: 'Ends: On date',
     occurrences: 'Number of occurrences',
     endDate: 'End date',
+    /** Unit next to the interval input, e.g. "week(s)". */
+    unit: (freq: 'daily' | 'weekly' | 'monthly' | 'yearly', _interval: number) => `${{ daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' }[freq]}(s)`,
+    /** The summary sentence. `days` are localised weekday names, `until` is `YYYY-MM-DD`. */
+    summary: (r: { freq: 'daily' | 'weekly' | 'monthly' | 'yearly'; interval: number; days: string[]; monthDay: number; count?: number; until?: string }): string => {
+      const unit = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' }[r.freq]
+      let text = r.interval === 1 ? `Every ${unit}` : `Every ${r.interval} ${unit}s`
+      if (r.days.length) text += ` on ${r.days.join(', ')}`
+      if (r.freq === 'monthly') text += ` on day ${r.monthDay}`
+      if (r.count) text += `, ${r.count} ${r.count === 1 ? 'time' : 'times'}`
+      else if (r.until) text += `, until ${r.until}`
+      return text
+    },
   },
   removableChip: { remove: 'Remove', removeItem: (name: string) => `Remove ${name}` },
   searchInput: {
@@ -252,32 +270,45 @@ export const defaultLabels = {
 }
 
 export type Team1Labels = typeof defaultLabels
+
+/** Type of a component's `labels` prop: the strings of one namespace, all optional. */
+export type LabelsOf<K extends keyof Team1Labels> = Partial<Team1Labels[K]>
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends (...args: never[]) => unknown ? T[K] : T[K] extends object ? DeepPartial<T[K]> : T[K] }
 export type Team1LabelsOverride = DeepPartial<Team1Labels>
 
 interface LabelsState {
   labels: Team1LabelsOverride
   locale?: string
+  dir?: 'ltr' | 'rtl'
 }
 
 const LabelsContext = createContext<LabelsState>({ labels: {} })
 
-/** Localise every component below once. Nested providers merge over their parent. */
-export function LabelsProvider({ labels, locale, children }: { labels?: Team1LabelsOverride; locale?: string; children: ReactNode }) {
+// The page direction is only known in the browser; the server snapshot is `ltr`, so markup agrees and the client re-renders after hydration.
+const noopSubscribe = () => () => {}
+const pageDir = (): 'ltr' | 'rtl' => (document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr')
+
+/** Localise every component below once. Nested providers merge over their parent. Base UI primitives get the direction from `dir`, else the parent provider, else `<html dir>` (read once on the client). */
+export function LabelsProvider({ labels, locale, dir, children }: { labels?: Team1LabelsOverride; locale?: string; /** Reading direction for Base UI primitives (keyboard handling, slider); defaults to the parent provider, else `<html dir>` read on the client. Still set `dir` on `<html>` for the CSS. */ dir?: 'ltr' | 'rtl'; children: ReactNode }) {
   const parent = use(LabelsContext)
   const value = useMemo<LabelsState>(() => {
     const merged: Record<string, Record<string, unknown>> = { ...(parent.labels as Record<string, Record<string, unknown>>) }
     for (const [ns, strings] of Object.entries(labels ?? {})) merged[ns] = { ...merged[ns], ...strings }
-    return { labels: merged as Team1LabelsOverride, locale: locale ?? parent.locale }
-  }, [parent, labels, locale])
-  return <LabelsContext value={value}>{children}</LabelsContext>
+    return { labels: merged as Team1LabelsOverride, locale: locale ?? parent.locale, dir: dir ?? parent.dir }
+  }, [parent, labels, locale, dir])
+  const documentDir = useSyncExternalStore(noopSubscribe, pageDir, () => 'ltr' as const)
+  return (
+    <DirectionProvider direction={value.dir ?? documentDir}>
+      <LabelsContext value={value}>{children}</LabelsContext>
+    </DirectionProvider>
+  )
 }
 
-/** Strings of one namespace: defaults < provider < `overrides` (undefined values ignored, pass legacy flat props here). */
-export function useLabels<K extends keyof Team1Labels>(namespace: K, overrides?: Partial<Team1Labels[K]>): Team1Labels[K] {
+/** Strings of one namespace: defaults < provider < `overrides` (the `labels` prop) < `legacy` (deprecated flat props). Undefined values are ignored. */
+export function useLabels<K extends keyof Team1Labels>(namespace: K, overrides?: LabelsOf<K>, legacy?: LabelsOf<K>): Team1Labels[K] {
   const { labels } = use(LabelsContext)
   const result = { ...defaultLabels[namespace], ...labels[namespace] } as Record<string, unknown>
-  for (const [key, value] of Object.entries(overrides ?? {})) if (value !== undefined) result[key] = value
+  for (const source of [overrides, legacy]) for (const [key, value] of Object.entries(source ?? {})) if (value !== undefined) result[key] = value
   return result as Team1Labels[K]
 }
 

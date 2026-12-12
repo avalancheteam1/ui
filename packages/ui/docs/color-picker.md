@@ -10,10 +10,13 @@ Swatch grid plus a hex input and the native colour picker. The hex input accepts
 | `onValueChange` | `(value: string) => void` | required |
 | `swatches` | `string[]` | 12 preset colours |
 | `allowCustom` | `boolean` (hex input and native picker) | `true` |
-| `hexLabel`, `pickLabel`, `swatchesLabel` | `string` | English labels |
+| `hexLabel`, `pickLabel`, `swatchesLabel` | `string` | English labels. Deprecated: `hexLabel` (use `labels.hex`); `pickLabel` (use `labels.pick`); `swatchesLabel` (use `labels.swatches`). |
 | `className` | `string` | none |
+| `labels` | `LabelsOf<'colorPicker'>` | Per-instance strings (keys `pick`, `swatches`). |
 
 ```tsx
 const [color, setColor] = useState('#3b82f6')
 <ColorPicker value={color} onValueChange={setColor} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `pick`, `swatches`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `hexLabel` (use `labels.hex`), `pickLabel` (use `labels.pick`), `swatchesLabel` (use `labels.swatches`).

@@ -6,11 +6,11 @@ import { IconButton } from './icon-button'
 import { Input } from './input'
 import { cn } from './utils'
 import { isComposing } from './internal/is-composing'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 
 export interface InlineEditInputProps {
   value: string
-  onChange: (value: string) => void
+  onValueChange: (value: string) => void
   onKeyDown: (event: KeyboardEvent) => void
   disabled: boolean
   'aria-label': string
@@ -20,6 +20,8 @@ export interface InlineEditInputProps {
 }
 
 export interface InlineEditProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'inlineEdit'>
   value: string
   /** Called with the new value. While the promise is pending the controls are disabled; a rejection keeps edit mode open and shows its message. */
   onSave: (value: string) => void | Promise<unknown>
@@ -29,10 +31,22 @@ export interface InlineEditProps {
   label: string
   /** Custom editor (textarea, select, ...). Receives the props it must spread. Default is `Input`. */
   renderInput?: (props: InlineEditInputProps) => ReactNode
+  /**
+   * @deprecated Use `labels.edit`.
+   */
   editLabel?: string
+  /**
+   * @deprecated Use `labels.save`.
+   */
   saveLabel?: string
+  /**
+   * @deprecated Use `labels.cancel`.
+   */
   cancelLabel?: string
-  /** Shown when `onSave` rejects without an Error message. */
+  /**
+   * Shown when `onSave` rejects without an Error message.
+   * @deprecated Use `labels.error`.
+   */
   errorText?: string
   className?: string
 }
@@ -48,9 +62,10 @@ export function InlineEdit({
   saveLabel,
   cancelLabel,
   errorText,
+  labels: labelOverrides,
   className,
 }: InlineEditProps) {
-  const l = useLabels('inlineEdit', { placeholder, edit: editLabel, save: saveLabel, cancel: cancelLabel, error: errorText })
+  const l = useLabels('inlineEdit', labelOverrides, { placeholder, edit: editLabel, save: saveLabel, cancel: cancelLabel, error: errorText })
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(value)
   const [pending, setPending] = useState(false)
@@ -106,7 +121,7 @@ export function InlineEdit({
 
   const inputProps: InlineEditInputProps = {
     value: draft,
-    onChange: setDraft,
+    onValueChange: setDraft,
     onKeyDown,
     disabled: pending,
     'aria-label': label,
@@ -123,7 +138,6 @@ export function InlineEdit({
         ) : (
           <Input
             {...inputProps}
-            onChange={(e) => setDraft(e.target.value)}
             className="min-w-0 flex-1"
           />
         )}

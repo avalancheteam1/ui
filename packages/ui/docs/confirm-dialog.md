@@ -10,10 +10,13 @@
 | `onError` | `(error: unknown) => void` | Called when `onConfirm` rejects |
 | `onCancel` | `() => void` | Cancel, Escape or close |
 | `trigger`, `open`, `defaultOpen`, `onOpenChange` | | As Dialog |
-| `confirmLabel`, `cancelLabel`, `closeLabel` | `string` | |
+| `confirmLabel`, `cancelLabel`, `closeLabel` | `string` | Deprecated: `confirmLabel` (use `labels.confirm`); `cancelLabel` (use `labels.cancel`); `closeLabel` (use `labels.close`). |
 | `tone` | `'default' \| 'danger' \| 'success' \| 'warning'` | Confirm button style (`danger` destructive) |
 | `loading` | `boolean` | Spinner on confirm; cannot be dismissed |
+| `labels` | `LabelsOf<'confirmDialog'>` | Per-instance strings (keys `cancel`). |
 
 ```tsx
 <ConfirmDialog trigger={<Button variant="danger">Delete</Button>} title="Delete this item?" tone="danger" onConfirm={remove} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `confirm`, `cancel`, `close`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `confirmLabel` (use `labels.confirm`), `cancelLabel` (use `labels.cancel`), `closeLabel` (use `labels.close`).

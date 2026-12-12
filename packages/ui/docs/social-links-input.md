@@ -12,7 +12,7 @@ Editable list of social accounts (`SocialLinkValue`: `{ platform, value }`). Eac
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `label` | `string` | Required group label (legend) |
-| `value`, `onChange` | `SocialLinkValue[]` | Controlled |
+| `value`, `onValueChange` | `SocialLinkValue[]` | Controlled |
 | `platforms` | `readonly SocialPlatform[]` | Choices, default `SOCIAL_LINK_PLATFORMS` |
 | `max` | `number` | Default 10; the empty row disappears at the limit |
 | `error` | `string` | Shown under the rows |
@@ -23,5 +23,5 @@ Editable list of social accounts (`SocialLinkValue`: `{ platform, value }`). Eac
 Render the saved list with `<SocialLink platform={l.platform} value={l.value} />`.
 
 ```tsx
-<SocialLinksInput label="Socials" value={links} onChange={setLinks} />
+<SocialLinksInput label="Socials" value={links} onValueChange={setLinks} />
 ```

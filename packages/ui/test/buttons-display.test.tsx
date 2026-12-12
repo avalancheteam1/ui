@@ -14,8 +14,8 @@ describe('buttons and display fixes', () => {
         <Button variant="link">Go</Button>
       </>,
     )
-    expect(screen.getByText('Del').className).toContain('bg-tone-danger')
-    expect(screen.getByText('Go').className).toContain('underline')
+    expect(screen.getByRole('button', { name: 'Del' }).className).toContain('bg-tone-danger')
+    expect(screen.getByRole('button', { name: 'Go' }).className).toContain('underline')
   })
 
   it('IconButton uses no native title and honours tooltip={false}', () => {

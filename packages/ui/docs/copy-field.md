@@ -7,3 +7,5 @@ Read-only input with a copy button. `value`, `label` (accessible name of the inp
 ```tsx
 <CopyField label="Invite link" value={inviteUrl} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `value`, `copy`, `copied`, `failed`; precedence: defaults, `LabelsProvider`, `labels`). `copied` and `failed` have no default of their own: unset, they come from a provider's `copyButton` strings. Deprecated flat aliases: `copyLabel` (use `labels.copy`), `copiedLabel` (use `labels.copied`), `failedLabel` (use `labels.failed`).

@@ -3,13 +3,15 @@
 import { Check, Copy, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { Button, type ButtonProps } from './button'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { IconButton, type IconButtonProps } from './icon-button'
 import { cn } from './utils'
 
 type Status = 'idle' | 'copied' | 'failed'
 
 export interface CopyButtonProps extends Pick<ButtonProps, 'variant' | 'disabled' | 'className'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'copyButton'>
   /** As Button; icon-only buttons also take `xs` (compact 28px, for table rows). */
   size?: IconButtonProps['size']
   /** Text written to the clipboard. */
@@ -20,7 +22,13 @@ export interface CopyButtonProps extends Pick<ButtonProps, 'variant' | 'disabled
   label?: string
   /** Idle icon, replacing the copy glyph (e.g. a link icon for copy-link buttons). */
   icon?: ReactNode
+  /**
+   * @deprecated Use `labels.copied`.
+   */
   copiedLabel?: string
+  /**
+   * @deprecated Use `labels.failed`.
+   */
   failedLabel?: string
   /** How long the success/failure state shows, in ms. */
   resetMs?: number
@@ -38,6 +46,7 @@ export function CopyButton({
   icon: idleIcon,
   copiedLabel,
   failedLabel,
+  labels: labelOverrides,
   resetMs = 2000,
   variant = 'ghost',
   size,
@@ -47,7 +56,7 @@ export function CopyButton({
   onError,
   ...rest
 }: CopyButtonProps) {
-  const l = useLabels('copyButton', { copy: label, copied: copiedLabel, failed: failedLabel })
+  const l = useLabels('copyButton', labelOverrides, { copy: label, copied: copiedLabel, failed: failedLabel })
   const [status, setStatus] = useState<Status>('idle')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])

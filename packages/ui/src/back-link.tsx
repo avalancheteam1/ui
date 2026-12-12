@@ -1,14 +1,14 @@
 'use client'
 
 import { useRender } from '@base-ui/react/use-render'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 /** "Back" link. Renders `<a>` (a `<button>` without `href`); pass `render={<RouterLink to="..." />}` for client-side routing. */
-export function BackLink({ render, className, children, ref, ...rest }: useRender.ComponentProps<'a'>) {
+export function BackLink({ render, className, children, ref, labels: labelOverrides, ...rest }: useRender.ComponentProps<'a'> & { /** Per-instance strings; override the defaults and the `LabelsProvider`. */ labels?: LabelsOf<'backLink'> }) {
   // No href and no render: a button for in-app navigation without a router.
   const asButton = !render && rest.href === undefined
-  const l = useLabels('backLink')
+  const l = useLabels('backLink', labelOverrides)
   return useRender({
     defaultTagName: asButton ? 'button' : 'a',
     render,
@@ -23,7 +23,7 @@ export function BackLink({ render, className, children, ref, ...rest }: useRende
       children: (
         <>
           <span aria-hidden="true">&larr;</span>
-          {children ?? l.back}
+          <span>{children ?? l.back}</span>
         </>
       ),
     },

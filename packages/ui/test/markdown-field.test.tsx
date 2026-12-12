@@ -32,7 +32,7 @@ describe('MarkdownField', () => {
     const box = screen.getByLabelText('Text')
     fireEvent.change(box, { target: { value: 'abcdefg' } })
     expect(spy).toHaveBeenCalledWith('abcdefg')
-    expect(screen.getByText('7/5 - too long')).toBeInTheDocument()
+    expect(screen.getByText('7/5').parentElement).toHaveTextContent('7/5 - too long')
     expect(box).toHaveAttribute('aria-invalid', 'true')
   })
 

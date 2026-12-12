@@ -7,3 +7,5 @@
 ```tsx
 <NotFound backHref="/" />
 ```
+
+`labels` overrides the strings of this component per instance (keys `description`, `back`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `backLabel` (use `labels.back`).

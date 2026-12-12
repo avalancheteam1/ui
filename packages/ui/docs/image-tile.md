@@ -10,8 +10,11 @@ Square image with an initial-letter fallback when there is no `src` or it fails 
 | `name` | `string` | Alt text and source of the initial |
 | `size` | `sm \| md \| lg \| xl` | Default md |
 | `onUpload` | `(file: File) => void` | Shows the upload overlay |
-| `uploadLabel` | `string` | Default "Upload image" |
+| `uploadLabel` | `string` | Default "Upload image" Deprecated: use `labels.upload`. |
+| `labels` | `LabelsOf<'imageTile'>` | Per-instance strings (keys `upload`). |
 
 ```tsx
 <ImageTile name="Acme Labs" src={logoUrl} size="lg" onUpload={(file) => upload(file)} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `upload`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `uploadLabel` (use `labels.upload`).

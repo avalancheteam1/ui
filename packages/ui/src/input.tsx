@@ -2,12 +2,14 @@
 
 import type { ChangeEvent, ComponentProps, ReactNode } from 'react'
 import { controlClasses, useFieldControlProps } from './field'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 const sizes = { sm: 'h-control-sm', md: 'h-control-md', lg: 'h-control-lg' }
 
 export interface InputProps extends Omit<ComponentProps<'input'>, 'size'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'input'>
   size?: keyof typeof sizes
   /** Icon or short text inside the start of the field (decorative unless the node is interactive). */
   leading?: ReactNode
@@ -25,8 +27,8 @@ export interface InputProps extends Omit<ComponentProps<'input'>, 'size'> {
  * Text input. Inside a Field it is labelled and wired automatically; standalone it needs `aria-label`.
  * `type` `email`, `url` and `tel` bring sensible autofill and keyboard attributes; own props win.
  */
-export function Input({ size = 'md', className, inputClassName, leading, trailing, invalid, onChange, onValueChange, ...rest }: InputProps) {
-  const l = useLabels('input')
+export function Input({ size = 'md', className, inputClassName, leading, trailing, invalid, onChange, onValueChange, labels: labelOverrides, ...rest }: InputProps) {
+  const l = useLabels('input', labelOverrides)
   const preset: ComponentProps<'input'> =
     rest.type === 'email'
       ? {

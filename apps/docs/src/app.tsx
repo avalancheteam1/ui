@@ -405,7 +405,7 @@ function ComponentPage({ page }: { page: (typeof pages)[number] }) {
       <p className="mt-2 max-w-2xl text-lg text-fg-muted">{page.meta.description}</p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <div className="flex max-w-full items-center gap-1 rounded-control border border-border bg-surface-2 py-0.5 pr-0.5 pl-3">
-          <code className="min-w-0 overflow-x-auto font-mono text-xs whitespace-nowrap text-fg">{importLine}</code>
+          <code translate="no" className="min-w-0 overflow-x-auto font-mono text-xs whitespace-nowrap text-fg">{importLine}</code>
           <CopyButton value={importLine} label="Copy import" variant="ghost" size="sm" className="size-8 shrink-0" />
         </div>
         {value && (
@@ -547,6 +547,7 @@ function AiPage() {
         <Live status={status} />
       </div>
       <pre
+        translate="no"
         // A scrollable region must be focusable so keyboard users can scroll it (axe scrollable-region-focusable).
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}

@@ -13,8 +13,8 @@ export function TelegramExample() {
   const [value, setValue] = useState('')
   return (
     <div className="flex w-full max-w-sm flex-col gap-2">
-      <SocialHandleInput platform="telegram" value={value} onChange={setValue} />
-      <p className="text-sm text-fg-muted">Stored: {value ? <code>{value}</code> : 'nothing'}</p>
+      <SocialHandleInput platform="telegram" value={value} onValueChange={setValue} />
+      <p className="text-sm text-fg-muted">Stored: <span>{value ? <code>{value}</code> : 'nothing'}</span></p>
     </div>
   )
 }

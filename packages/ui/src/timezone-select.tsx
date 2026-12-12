@@ -2,10 +2,13 @@
 
 import { useSyncExternalStore } from 'react'
 import type { ComboboxOption } from './combobox'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { SearchSelect, type SearchSelectProps } from './search-select'
 
-export type TimezoneSelectProps = Omit<SearchSelectProps, 'options' | 'renderOption'>
+export type TimezoneSelectProps = Omit<SearchSelectProps, 'options' | 'renderOption' | 'labels'> & {
+  /** Per-instance strings (this component's and the inner SearchSelect's); override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'timezoneSelect'> & LabelsOf<'searchSelect'>
+}
 
 // ICU builds (Node, older browsers) still list some legacy names; map them so one zone has one name.
 const LEGACY: Record<string, string> = {
@@ -57,20 +60,21 @@ const subscribe = () => () => {}
  * Hydration-safe: offsets depend on the clock and ICU data, so the list is built in the browser only;
  * the server renders just the value.
  */
-export function TimezoneSelect({ value, defaultValue, ...props }: TimezoneSelectProps) {
-  const l = useLabels('timezoneSelect')
+export function TimezoneSelect({ value, defaultValue, labels, ...props }: TimezoneSelectProps) {
+  const l = useLabels('timezoneSelect', labels)
   const options = useSyncExternalStore(subscribe, getOptions, () => null)
   const canon = (v: string | null | undefined) => (v ? canonicalTimeZone(v) : v)
   const current = canon(value) ?? canon(defaultValue)
   return (
     <SearchSelect
-      placeholder={l.placeholder}
-      searchPlaceholder={l.searchPlaceholder}
       emptyText={l.empty}
       {...props}
+      labels={{ ...labels, placeholder: l.placeholder, searchPlaceholder: l.searchPlaceholder }}
       value={canon(value)}
       defaultValue={canon(defaultValue)}
       options={options ?? (current ? [{ value: current, label: current }] : [])}
+      // IANA ids and offsets must not be translated; the options render in a portal, so mark the text itself.
+      renderOption={(o) => <span translate="no">{o.label}</span>}
     />
   )
 }

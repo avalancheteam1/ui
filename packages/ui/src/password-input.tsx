@@ -3,10 +3,10 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { Input, type InputProps } from './input'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 
-export interface PasswordInputProps extends Omit<InputProps, 'type'> {
-  labels?: Partial<{ show: string; hide: string }>
+export interface PasswordInputProps extends Omit<InputProps, 'type' | 'labels'> {
+  labels?: LabelsOf<'passwordInput'>
 }
 
 /** Input with a show/hide toggle. `autoComplete` defaults to `current-password`; pass `new-password` for sign-up. Paste is never blocked. */
@@ -29,7 +29,7 @@ export function PasswordInput({ disabled, labels: labelOverrides, ...props }: Pa
           aria-label={labels.show}
           disabled={disabled}
           onClick={() => setShown((s) => !s)}
-          className="-mr-3 inline-flex h-control-sm w-10 cursor-pointer items-center justify-center rounded-control hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
+          className="-me-3 inline-flex h-control-sm w-10 cursor-pointer items-center justify-center rounded-control hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
         >
           {shown ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
         </button>

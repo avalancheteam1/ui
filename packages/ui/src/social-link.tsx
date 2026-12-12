@@ -52,12 +52,12 @@ export function SocialLink({ url, value, platform: platformProp, label, copyLabe
           className="inline-flex min-w-0 items-center gap-1.5 rounded-chip hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {icon}
-          <span className="truncate">{text}</span>
+          <span translate={label ? undefined : 'no'} className="truncate">{text}</span>
         </a>
       ) : (
         <span className="inline-flex min-w-0 items-center gap-1.5">
           {icon}
-          <span className="truncate">{text}</span>
+          <span translate={label ? undefined : 'no'} className="truncate">{text}</span>
         </span>
       )}
       <CopyButton value={href ?? text} label={copyLabel ?? (href ? 'Copy link' : 'Copy')} size="sm" className="size-7 shrink-0" />

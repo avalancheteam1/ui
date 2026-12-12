@@ -23,6 +23,8 @@ pnpm test
 pnpm build
 ```
 
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, build and the Playwright e2e specs (`pnpm --filter docs test:e2e`) on every push and pull request.
+
 `pnpm test` includes the coverage test, which builds `packages/ui` with tsup and checks the exports map, `dist/`, `DESIGN.md` and the docs examples against each other.
 
 ## Demo site

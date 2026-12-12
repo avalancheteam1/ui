@@ -12,10 +12,12 @@ Crop, downscale and re-encode a picked image. Needs `react-easy-crop`.
 | `aspect`, `cropShape` (`'round' \| 'rect'`) | | |
 | `maxDimension`, `maxBytes`, `outputType`, `outputFileName` | | Output limits |
 | `minZoom`, `maxZoom` | `number` | |
-| `title`, `hint`, `confirmLabel`, `cancelLabel`, `zoomLabel` | `string` | |
+| `title`, `hint`, `confirmLabel`, `cancelLabel`, `zoomLabel` | `string` | Deprecated: `confirmLabel` (use `labels.confirm`); `cancelLabel` (use `labels.cancel`); `zoomLabel` (use `labels.zoom`). |
 | `labels` | `Partial<{ title, hint, confirm, cancel, zoom, loadError, readError, canvasError, processError, sizeError }>` | texts and error messages; the flat props above override them |
 | `onError` | `(message: string) => void` | Load and processing failures |
 
 ```tsx
 <ImageCropDialog open={!!file} file={file} onClose={() => setFile(null)} onCropped={upload} aspect={1} cropShape="round" />
 ```
+
+Deprecated flat aliases of `labels`: `confirmLabel` (use `labels.confirm`), `cancelLabel` (use `labels.cancel`), `zoomLabel` (use `labels.zoom`).

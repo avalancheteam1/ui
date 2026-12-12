@@ -1,10 +1,11 @@
 'use client'
 
+import { useState, type ComponentProps } from 'react'
 import { Input } from './input'
 import { Select } from './select'
 import { ToggleChip } from './toggle-chip'
 import { cn } from './utils'
-import { useLabels } from './labels'
+import { defaultLabels, useLabels } from './labels'
 
 export type RecurrenceFreq = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
 
@@ -24,7 +25,6 @@ export interface Recurrence {
 
 const days = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
 const freqs: Record<string, RecurrenceFreq> = { DAILY: 'daily', WEEKLY: 'weekly', MONTHLY: 'monthly', YEARLY: 'yearly' }
-const units = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' } as const
 const none: Recurrence = { freq: 'none', interval: 1, byDay: [], monthDay: 1 }
 
 /** Parses e.g. `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE`. `null`, empty or unsupported rules give "does not repeat". */
@@ -64,17 +64,18 @@ const weekdayName = (day: string, locale?: string) =>
   // 2024-01-01 is a Monday.
   new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 1 + days.indexOf(day)))
 
-/** English summary such as "Every 2 weeks on Mon, Wed, 5 times". Weekday names follow `locale`. */
-export function summarizeRRule(rule: string | null | undefined, locale?: string): string {
+/** Summary such as "Every 2 weeks on Mon, Wed, 5 times". Weekday names follow `locale`, the sentence follows `labels` (English by default; usable without React). */
+export function summarizeRRule(rule: string | null | undefined, locale?: string, labels: Pick<RecurrenceFieldLabels, 'none' | 'summary'> = defaultLabels.recurrenceField): string {
   const r = parseRRule(rule)
-  if (r.freq === 'none') return 'Does not repeat'
-  const unit = units[r.freq]
-  let text = r.interval === 1 ? `Every ${unit}` : `Every ${r.interval} ${unit}s`
-  if (r.byDay.length) text += ` on ${days.filter((d) => r.byDay.includes(d)).map((d) => weekdayName(d, locale)).join(', ')}`
-  if (r.freq === 'monthly') text += ` on day ${r.monthDay}`
-  if (r.count) text += `, ${r.count} ${r.count === 1 ? 'time' : 'times'}`
-  else if (r.until) text += `, until ${r.until.slice(0, 4)}-${r.until.slice(4, 6)}-${r.until.slice(6, 8)}`
-  return text
+  if (r.freq === 'none') return labels.none
+  return labels.summary({
+    freq: r.freq,
+    interval: r.interval,
+    days: days.filter((d) => r.byDay.includes(d)).map((d) => weekdayName(d, locale)),
+    monthDay: r.monthDay,
+    count: r.count,
+    until: r.until && `${r.until.slice(0, 4)}-${r.until.slice(4, 6)}-${r.until.slice(6, 8)}`,
+  })
 }
 
 export interface RecurrenceFieldLabels {
@@ -92,27 +93,55 @@ export interface RecurrenceFieldLabels {
   onDate: string
   occurrences: string
   endDate: string
+  /** Unit next to the interval input, e.g. "week(s)". */
+  unit: (freq: Exclude<RecurrenceFreq, 'none'>) => string
+  /** The summary sentence; `days` are localised weekday names, `until` is `YYYY-MM-DD`. */
+  summary: (rule: { freq: Exclude<RecurrenceFreq, 'none'>; interval: number; days: string[]; monthDay: number; count?: number; until?: string }) => string
 }
 
 
 export interface RecurrenceFieldProps {
   /** RFC 5545 RRULE (e.g. `FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE`) or `null` for "does not repeat". */
   value: string | null
-  onChange: (value: string | null) => void
+  onValueChange: (value: string | null) => void
   /** Weekday names and the summary follow this BCP 47 tag. */
   locale?: string
   labels?: Partial<RecurrenceFieldLabels>
   className?: string
 }
 
+/** Number input that lets the field be empty while typing: commits a valid number at once, restores the committed one on blur. */
+function NumberDraft({ value, onCommit, max, ...props }: { value: number; onCommit: (n: number) => void; max?: number } & Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'type'>) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <Input
+      {...props}
+      type="number"
+      min={1}
+      max={max}
+      value={draft ?? value}
+      onChange={(e) => {
+        setDraft(e.target.value)
+        const n = Math.floor(Number(e.target.value))
+        if (e.target.value !== '' && n >= 1) onCommit(Math.min(max ?? Infinity, n))
+      }}
+      onBlur={(e) => {
+        setDraft(null)
+        props.onBlur?.(e)
+      }}
+    />
+  )
+}
+
 /** Builds a recurrence rule. The value is an RRULE string; a summary line below shows it in words. */
-export function RecurrenceField({ value, onChange, locale, labels: labelsProp, className }: RecurrenceFieldProps) {
+export function RecurrenceField({ value, onValueChange, locale, labels: labelsProp, className }: RecurrenceFieldProps) {
   const labels = useLabels('recurrenceField', labelsProp)
   const r = parseRRule(value)
-  const set = (patch: Partial<Recurrence>) => onChange(formatRRule({ ...r, ...patch }))
-  const end = r.count ? 'count' : r.until ? 'until' : 'never'
+  const set = (patch: Partial<Recurrence>) => onValueChange(formatRRule({ ...r, ...patch }))
+  // An emptied end date cannot be read back from the value, so remember the value it produced: any outside change drops it.
+  const [emptiedUntilAt, setEmptiedUntilAt] = useState<string | null>(null)
+  const end = r.count ? 'count' : r.until || (emptiedUntilAt !== null && emptiedUntilAt === value) ? 'until' : 'never'
   const untilInput = r.until ? `${r.until.slice(0, 4)}-${r.until.slice(4, 6)}-${r.until.slice(6, 8)}` : ''
-  const number = (v: string) => Math.max(1, Math.floor(Number(v)) || 1)
 
   return (
     <div role="group" aria-label={labels.frequency} className={cn('flex flex-col gap-3', className)}>
@@ -125,16 +154,9 @@ export function RecurrenceField({ value, onChange, locale, labels: labelsProp, c
       {r.freq !== 'none' && (
         <>
           <div className="flex items-center gap-2 text-sm text-fg-muted">
-            {labels.every}
-            <Input
-              type="number"
-              min={1}
-              aria-label={labels.every}
-              className="w-20"
-              value={r.interval}
-              onChange={(e) => set({ interval: number(e.target.value) })}
-            />
-            {units[r.freq]}(s)
+            <span>{labels.every}</span>
+            <NumberDraft aria-label={labels.every} className="w-20" value={r.interval} onCommit={(interval) => set({ interval })} />
+            <span>{labels.unit(r.freq, r.interval)}</span>
           </div>
           {r.freq === 'weekly' && (
             <div className="flex flex-wrap gap-2">
@@ -151,16 +173,8 @@ export function RecurrenceField({ value, onChange, locale, labels: labelsProp, c
           )}
           {r.freq === 'monthly' && (
             <div className="flex items-center gap-2 text-sm text-fg-muted">
-              {labels.onDay}
-              <Input
-                type="number"
-                min={1}
-                max={31}
-                aria-label={labels.onDay}
-                className="w-20"
-                value={r.monthDay}
-                onChange={(e) => set({ monthDay: Math.min(31, number(e.target.value)) })}
-              />
+              <span>{labels.onDay}</span>
+              <NumberDraft aria-label={labels.onDay} className="w-20" max={31} value={r.monthDay} onCommit={(monthDay) => set({ monthDay })} />
             </div>
           )}
           <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
@@ -170,16 +184,17 @@ export function RecurrenceField({ value, onChange, locale, labels: labelsProp, c
               value={end}
               onChange={(e) => {
                 const v = e.target.value
+                setEmptiedUntilAt(null)
                 set({ count: v === 'count' ? 5 : undefined, until: v === 'until' ? untilDefault() : undefined })
               }}
               options={[
-                { value: 'never', label: `${labels.ends}: ${labels.never}` },
-                { value: 'count', label: `${labels.ends}: ${labels.after}` },
-                { value: 'until', label: `${labels.ends}: ${labels.onDate}` },
+                { value: 'never', label: labels.endsNever },
+                { value: 'count', label: labels.endsAfter },
+                { value: 'until', label: labels.endsOnDate },
               ]}
             />
             {end === 'count' && (
-              <Input type="number" min={1} aria-label={labels.occurrences} className="w-20" value={r.count} onChange={(e) => set({ count: number(e.target.value) })} />
+              <NumberDraft aria-label={labels.occurrences} className="w-20" value={r.count ?? 1} onCommit={(count) => set({ count })} />
             )}
             {end === 'until' && (
               <Input
@@ -187,14 +202,19 @@ export function RecurrenceField({ value, onChange, locale, labels: labelsProp, c
                 aria-label={labels.endDate}
                 className="w-44"
                 value={untilInput}
-                onChange={(e) => e.target.value && set({ until: e.target.value.replaceAll('-', ''), count: undefined })}
+                onChange={(e) => {
+                  const until = e.target.value.replaceAll('-', '') || undefined
+                  const next = formatRRule({ ...r, until, count: undefined })
+                  setEmptiedUntilAt(until ? null : next)
+                  onValueChange(next)
+                }}
               />
             )}
           </div>
         </>
       )}
       <p aria-live="polite" className="text-sm text-fg-muted">
-        {summarizeRRule(value, locale)}
+        {summarizeRRule(value, locale, labels)}
       </p>
     </div>
   )

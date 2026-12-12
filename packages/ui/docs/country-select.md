@@ -7,3 +7,5 @@ Combobox of countries; values are ISO 3166-1 alpha-2 codes (the search matches n
 ```tsx
 <CountrySelect aria-label="Country" value={country} onValueChange={setCountry} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `placeholder`, `placeholderMultiple`; plus the keys of the inner Combobox (`clear`, `open`, `remove`, ...); precedence: defaults, `LabelsProvider`, `labels`).

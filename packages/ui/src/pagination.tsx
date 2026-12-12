@@ -74,9 +74,9 @@ export function Pagination({
   })
   return (
     <nav aria-label={t.navigation} {...props} className={cn('flex flex-wrap items-center gap-1', className)}>
-      {(variant === 'compact' || !known) && <span className="mr-2 text-sm text-fg-muted tabular-nums">{t.summary(current, pageCount)}</span>}
+      {(variant === 'compact' || !known) && <span className="me-2 text-sm text-fg-muted tabular-nums">{t.summary(current, pageCount)}</span>}
       <Button variant="ghost" size="sm" aria-label={t.previous} {...to(current - 1, current > 1)} className="w-control-sm px-0">
-        <ChevronLeft aria-hidden="true" className="size-4" />
+        <ChevronLeft aria-hidden="true" className="size-4 rtl:-scale-x-100" />
       </Button>
       {variant === 'pages' &&
         known &&
@@ -100,7 +100,7 @@ export function Pagination({
           ),
         )}
       <Button variant="ghost" size="sm" aria-label={t.next} {...to(current + 1, hasNext)} className="w-control-sm px-0">
-        <ChevronRight aria-hidden="true" className="size-4" />
+        <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
       </Button>
     </nav>
   )

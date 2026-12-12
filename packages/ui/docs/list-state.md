@@ -16,3 +16,5 @@ Picks loading, error, empty or content for a list. `loading`, `error` (truthy; s
   <Button size="sm" onClick={approve}>Approve</Button>
 </SelectionBar>
 ```
+
+`labels` overrides the strings of this component per instance (keys `emptyTitle`, `loading`, `selected`, `clear`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `loadingLabel` (use `labels.loading`).

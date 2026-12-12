@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-syntax -- sample notification payload colour */
 import { useState } from 'react'
 import { NotificationBell, type NotificationItem } from '@avalancheteam1/ui/notification-bell'
 

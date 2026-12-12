@@ -3,7 +3,7 @@
 import { Upload } from 'lucide-react'
 import { useRef, useState, type ComponentProps } from 'react'
 import { cn } from './utils'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 
 const sizes = {
   sm: 'size-8 text-xs rounded-control',
@@ -13,18 +13,23 @@ const sizes = {
 }
 
 export interface ImageTileProps extends Omit<ComponentProps<'div'>, 'children'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'imageTile'>
   /** Image URL. Missing or failing to load shows the first letter of `name`. */
   src?: string | null
   name: string
   size?: keyof typeof sizes
   /** Shows an upload button over the tile; receives the picked image file. */
   onUpload?: (file: File) => void
+  /**
+   * @deprecated Use `labels.upload`.
+   */
   uploadLabel?: string
 }
 
 /** Square image with an initial-letter fallback and an optional upload overlay. Use `Avatar` for round people images. */
-export function ImageTile({ src, name, size = 'md', onUpload, uploadLabel, className, ...props }: ImageTileProps) {
-  const upload = useLabels('imageTile', { upload: uploadLabel }).upload
+export function ImageTile({ src, name, size = 'md', onUpload, uploadLabel, labels: labelOverrides, className, ...props }: ImageTileProps) {
+  const upload = useLabels('imageTile', labelOverrides, { upload: uploadLabel }).upload
   const [failed, setFailed] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
   const showImage = src && failed !== src

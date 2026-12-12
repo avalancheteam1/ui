@@ -7,3 +7,5 @@ Link with a back arrow; children default to `Back`. Takes `href` or `render` (ro
 ```tsx
 <BackLink render={<Link to="/members" />}>Members</BackLink>
 ```
+
+`labels` overrides the strings of this component per instance (keys `back`; precedence: defaults, `LabelsProvider`, `labels`).

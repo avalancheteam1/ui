@@ -5,7 +5,7 @@ import { forwardRef, useEffect, useMemo, useState, type ReactElement, type React
 import { Button } from './button'
 import { Dialog } from './dialog'
 import { useControlled } from './internal/use-controlled'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { SearchInput } from './search-input'
 import { LINKEDIN_PATH } from './social/linkedin'
 import { cn } from './utils'
@@ -20,6 +20,8 @@ export interface IconPickerOption {
 }
 
 export interface IconPickerProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'iconPicker'>
   /** Selected icon name (a key of `icons`, e.g. `"Camera"`, or an `options` value). */
   value?: string | null
   onValueChange?: (name: string) => void
@@ -35,8 +37,17 @@ export interface IconPickerProps {
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
   title?: ReactNode
+  /**
+   * @deprecated Use `labels.trigger`.
+   */
   triggerLabel?: string
+  /**
+   * @deprecated Use `labels.search`.
+   */
   searchLabel?: string
+  /**
+   * @deprecated Use `labels.placeholder`.
+   */
   searchPlaceholder?: string
   emptyText?: ReactNode
   /** Max icons rendered at once; search narrows the rest. */
@@ -97,12 +108,13 @@ export function IconPicker({
   triggerLabel,
   searchLabel,
   searchPlaceholder,
+  labels: labelOverrides,
   emptyText,
   limit = 96,
   moreText,
   children,
 }: IconPickerProps) {
-  const l = useLabels('iconPicker', { title: undefined, trigger: triggerLabel, search: searchLabel, placeholder: searchPlaceholder })
+  const l = useLabels('iconPicker', labelOverrides, { trigger: triggerLabel, search: searchLabel, placeholder: searchPlaceholder })
   const [isOpen, setOpenRaw] = useControlled(open, defaultOpen, onOpenChange)
   const [query, setQuery] = useState('')
   const setOpen = (next: boolean) => {

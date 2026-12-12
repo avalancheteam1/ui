@@ -25,7 +25,7 @@ import { SearchInput } from './search-input'
 import { Select } from './select'
 import { Skeleton } from './skeleton'
 import { Tooltip } from './tooltip'
-import { cn } from './utils'
+import { cn, isRtl } from './utils'
 
 export interface Column<T> {
   key: string
@@ -399,6 +399,14 @@ export function DataTable<T extends object>({
     setAnchor(key)
   }
 
+  /** A click inside a cell's own button, link, input or menu belongs to that control, not to the row. */
+  function clickStartedInControl(event: MouseEvent<HTMLTableRowElement>) {
+    // Events bubble through portals along the React tree: anything outside this row belongs to a popup opened from a cell.
+    if (!event.currentTarget.contains(event.target as Node)) return true
+    const hit = (event.target as Element).closest?.('a, button, input, select, textarea, label, summary, [contenteditable], [role=button], [role=menuitem], [role=checkbox], [role=switch], [role=link], [role=tab], [role=option], [role=radio]')
+    return !!hit && event.currentTarget.contains(hit) && hit !== event.currentTarget
+  }
+
   function onRowKeyDown(event: KeyboardEvent<HTMLTableRowElement>, item: T) {
     // Only the row itself: Enter on a link or button inside the row keeps its own action.
     if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
@@ -419,7 +427,8 @@ export function DataTable<T extends object>({
   }
 
   function resizeByKey(event: KeyboardEvent<HTMLSpanElement>, key: string) {
-    const step = event.key === 'ArrowRight' ? 16 : event.key === 'ArrowLeft' ? -16 : 0
+    const grow = isRtl(event.currentTarget) ? 'ArrowLeft' : 'ArrowRight'
+    const step = event.key === grow ? 16 : (event.key === 'ArrowLeft' || event.key === 'ArrowRight') ? -16 : 0
     if (!step) return
     event.preventDefault()
     const base = measure()
@@ -432,10 +441,11 @@ export function DataTable<T extends object>({
     el.setPointerCapture(event.pointerId)
     const base = measure()
     const startX = event.clientX
+    const sign = isRtl(el) ? -1 : 1
     const startW = base[key] ?? MIN_WIDTH
     let latest = base
     const onMove = (ev: PointerEvent) => {
-      latest = { ...base, [key]: Math.max(MIN_WIDTH, Math.round(startW + ev.clientX - startX)) }
+      latest = { ...base, [key]: Math.max(MIN_WIDTH, Math.round(startW + sign * (ev.clientX - startX))) }
       setDragWidths(latest)
     }
     // lostpointercapture fires after pointerup and pointercancel (a touch turning into a scroll).
@@ -487,7 +497,7 @@ export function DataTable<T extends object>({
             <SearchInput
               aria-label={t.search}
               placeholder={`${t.search}…`}
-              clearLabel={t.clearSearch}
+              labels={{ clear: t.clearSearch }}
               value={manual ? (draft ?? search) : search}
               onValueChange={manual ? setDraft : changeSearch}
               onSearch={
@@ -503,7 +513,7 @@ export function DataTable<T extends object>({
             />
           )}
           {(rangeShown || countShown) && (
-            <p className="ml-auto text-sm text-fg-muted tabular-nums">
+            <p className="ms-auto text-sm text-fg-muted tabular-nums">
               {rangeShown ? t.range(fmt.format(from), fmt.format(Math.min(current * (pageSize ?? 0), total)), fmt.format(total)) : t.count(total)}
             </p>
           )}
@@ -546,7 +556,7 @@ export function DataTable<T extends object>({
                   style={widths?.[c.key] ? { width: widths[c.key] } : undefined}
                   aria-sort={c.sortable && sort?.key === c.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
                   className={cn(
-                    'group/th relative text-left text-xs font-medium tracking-wider text-fg-muted uppercase',
+                    'group/th relative text-start text-xs font-medium tracking-wider text-fg-muted uppercase',
                     cellPad,
                     c.className,
                     // A dragged width beats any max-w-* cap from the column's own classes.
@@ -588,7 +598,7 @@ export function DataTable<T extends object>({
                       onFocus={() => setFocusWidth({ key: c.key, width: thRefs.current.get(c.key)?.offsetWidth ?? DEFAULT_WIDTH })}
                       onKeyDown={(e) => resizeByKey(e, c.key)}
                       onPointerDown={(e) => startResize(e, c.key)}
-                      className="group/grip absolute top-0 -right-1.5 z-[2] flex h-full w-3 cursor-col-resize touch-none justify-center select-none pointer-coarse:-right-2.5 pointer-coarse:w-5"
+                      className="group/grip absolute top-0 -end-1.5 z-[2] flex h-full w-3 cursor-col-resize touch-none justify-center select-none pointer-coarse:-end-2.5 pointer-coarse:w-5"
                     >
                       <span className="my-auto h-1/2 w-px bg-border transition-[height,width,background-color] group-hover/th:bg-border-strong group-hover/grip:h-full group-hover/grip:w-0.5 group-hover/grip:bg-accent group-active/grip:h-full group-active/grip:w-0.5 group-active/grip:bg-accent" />
                     </span>
@@ -597,7 +607,7 @@ export function DataTable<T extends object>({
               ))}
               {trailing && (
                 // Pinned to the right edge so the menu stays reachable on horizontally scrolled (mobile) tables.
-                <th scope="col" className={cn('sticky right-0 z-[1] w-11 bg-surface px-1 text-right normal-case tracking-normal', compact ? 'py-1' : 'py-2')}>
+                <th scope="col" className={cn('sticky end-0 z-[1] w-11 bg-surface px-1 text-end normal-case tracking-normal', compact ? 'py-1' : 'py-2')}>
                   {hideable.length > 0 && (
                     <Menu>
                       <Tooltip content={t.columns}>
@@ -653,7 +663,7 @@ export function DataTable<T extends object>({
               return (
                 <tr
                   key={key}
-                  onClick={clickable ? () => onRowClick(item) : undefined}
+                  onClick={clickable ? (e) => !clickStartedInControl(e) && onRowClick(item) : undefined}
                   // Clickable rows are keyboard-reachable: Enter and Space activate.
                   tabIndex={clickable ? 0 : undefined}
                   onKeyDown={clickable ? (e) => onRowKeyDown(e, item) : undefined}

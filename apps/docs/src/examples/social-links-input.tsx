@@ -17,7 +17,7 @@ export function DefaultExample() {
   ])
   return (
     <div className="flex w-full max-w-lg flex-col gap-4">
-      <SocialLinksInput label="Socials" value={links} onChange={setLinks} />
+      <SocialLinksInput label="Socials" value={links} onValueChange={setLinks} />
       <div className="flex flex-col gap-1">
         {links.map((l, i) => (
           <SocialLink key={i} platform={l.platform} value={l.value} />
@@ -31,7 +31,7 @@ export function ErrorExample() {
   const [links, setLinks] = useState<SocialLinkValue[]>([{ platform: 'github', value: 'avalancheteam1' }])
   return (
     <div className="w-full max-w-lg">
-      <SocialLinksInput label="Project links" value={links} onChange={setLinks} max={3} error="Add at least one link." />
+      <SocialLinksInput label="Project links" value={links} onValueChange={setLinks} max={3} error="Add at least one link." />
     </div>
   )
 }

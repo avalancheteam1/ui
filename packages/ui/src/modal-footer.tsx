@@ -2,10 +2,12 @@
 
 import type { ComponentProps, ReactNode } from 'react'
 import { Button } from './button'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export interface ModalFooterProps extends ComponentProps<'div'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'modalFooter'>
   /** Error line above the actions (`role="alert"`), e.g. a failed save. */
   error?: ReactNode
   /** Top border between the body and the actions. */
@@ -32,6 +34,7 @@ export function ModalFooter({
   bordered = false,
   onCancel,
   cancelLabel,
+  labels: labelOverrides,
   confirmLabel,
   onConfirm,
   tone = 'default',
@@ -41,7 +44,7 @@ export function ModalFooter({
   children,
   ...props
 }: ModalFooterProps) {
-  const l = useLabels('modalFooter')
+  const l = useLabels('modalFooter', labelOverrides)
   return (
     <>
       {error && (

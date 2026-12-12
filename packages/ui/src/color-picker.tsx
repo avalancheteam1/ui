@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { defaultSwatches } from './color-picker/swatches'
 import { Input } from './input'
 import { cn } from './utils'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 
 /** Normalises `#rgb` / `#rrggbb` (the `#` is optional) to lowercase `#rrggbb`; `null` when invalid. */
 export function normalizeHex(input: string): string | null {
@@ -16,6 +16,8 @@ export function normalizeHex(input: string): string | null {
 }
 
 export interface ColorPickerProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'colorPicker'>
   /** Current colour as `#rrggbb`. */
   value: string
   onValueChange: (value: string) => void
@@ -23,11 +25,20 @@ export interface ColorPickerProps {
   swatches?: string[]
   /** Show the hex input and the native colour button (default `true`). */
   allowCustom?: boolean
-  /** Accessible name of the hex input (inside a Field the label names it). Default `Hex colour`. */
+  /**
+   * Accessible name of the hex input (inside a Field the label names it). Default `Hex colour`.
+   * @deprecated Use `labels.hex`.
+   */
   hexLabel?: string
-  /** Accessible name of the native colour button. Default `Pick a colour`. */
+  /**
+   * Accessible name of the native colour button. Default `Pick a colour`.
+   * @deprecated Use `labels.pick`.
+   */
   pickLabel?: string
-  /** Accessible name of the swatch group. Default `Colours`. */
+  /**
+   * Accessible name of the swatch group. Default `Colours`.
+   * @deprecated Use `labels.swatches`.
+   */
   swatchesLabel?: string
   className?: string
 }
@@ -41,9 +52,10 @@ export function ColorPicker({
   hexLabel,
   pickLabel,
   swatchesLabel,
+  labels: labelOverrides,
   className,
 }: ColorPickerProps) {
-  const l = useLabels('colorPicker', { hex: hexLabel, pick: pickLabel, swatches: swatchesLabel })
+  const l = useLabels('colorPicker', labelOverrides, { hex: hexLabel, pick: pickLabel, swatches: swatchesLabel })
   const [draft, setDraft] = useState<string | null>(null)
   const text = draft ?? value
   const invalid = draft !== null && normalizeHex(draft) === null

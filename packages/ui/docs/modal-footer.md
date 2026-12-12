@@ -19,3 +19,5 @@ Right-aligned action row at the bottom of a Dialog or Drawer. All `<div>` attrib
 <ModalFooter><Button variant="ghost">Cancel</Button><Button>Save</Button></ModalFooter>
 <ModalFooter onCancel={close} confirmLabel="Remove" tone="danger" onConfirm={remove} loading={removing} error={error} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `cancel`; precedence: defaults, `LabelsProvider`, `labels`).

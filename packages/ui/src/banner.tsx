@@ -3,7 +3,7 @@
 import { AlertTriangle, CheckCircle2, Info, OctagonAlert, X } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { IconButton } from './icon-button'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 const tones = {
@@ -15,6 +15,8 @@ const tones = {
 }
 
 export interface BannerProps extends Omit<ComponentProps<'div'>, 'title'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'banner'>
   tone?: keyof typeof tones
   title?: ReactNode
   /** Replaces the tone icon; `false` hides it. */
@@ -23,12 +25,15 @@ export interface BannerProps extends Omit<ComponentProps<'div'>, 'title'> {
   action?: ReactNode
   /** Shows a close button when set. */
   onDismiss?: () => void
+  /**
+   * @deprecated Use `labels.dismiss`.
+   */
   dismissLabel?: string
 }
 
 /** Inline message strip in any tone. `status` for neutral, info and success, `alert` for warning and danger. */
-export function Banner({ tone = 'info', title, icon, action, onDismiss, dismissLabel, className, children, ...props }: BannerProps) {
-  const labels = useLabels('banner', { dismiss: dismissLabel })
+export function Banner({ tone = 'info', title, icon, action, onDismiss, dismissLabel, labels: labelOverrides, className, children, ...props }: BannerProps) {
+  const labels = useLabels('banner', labelOverrides, { dismiss: dismissLabel })
   const { box, icon: iconClass, Icon } = tones[tone]
   return (
     <div
@@ -47,7 +52,7 @@ export function Banner({ tone = 'info', title, icon, action, onDismiss, dismissL
       </div>
       {action && <div className="shrink-0">{action}</div>}
       {onDismiss && (
-        <IconButton size="xs" variant="ghost" aria-label={labels.dismiss} onClick={onDismiss} className="-my-1 -mr-2 shrink-0">
+        <IconButton size="xs" variant="ghost" aria-label={labels.dismiss} onClick={onDismiss} className="-my-1 -me-2 shrink-0">
           <X aria-hidden="true" className="size-4" />
         </IconButton>
       )}

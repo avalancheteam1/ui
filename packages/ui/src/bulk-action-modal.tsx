@@ -13,6 +13,8 @@ export interface BulkActionModalLabels {
   cancel: ReactNode
   /** Shown when `onApply` rejects. */
   error: ReactNode
+  /** Accessible name of the dialog's close button. */
+  close: string
 }
 
 export interface BulkActionModalProps {
@@ -38,6 +40,7 @@ export interface BulkActionModalProps {
   /** `danger` styles Apply as destructive. */
   tone?: 'default' | 'danger'
   labels?: Partial<BulkActionModalLabels>
+  /** @deprecated Use `labels.close`. */
   closeLabel?: string
   /** The bulk-edit field(s). */
   children?: ReactNode
@@ -62,7 +65,7 @@ export function BulkActionModal({
   closeLabel,
   children,
 }: BulkActionModalProps) {
-  const labels = useLabels('bulkActionModal', labelOverrides as never) // ReactNode overrides render fine; defaults are strings
+  const labels = useLabels('bulkActionModal', labelOverrides as never, { close: closeLabel } as never) // ReactNode overrides render fine; defaults are strings
   const [open, setOpenState] = useControlled(openProp, defaultOpen, onOpenChange)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -94,7 +97,7 @@ export function BulkActionModal({
   }
 
   return (
-    <Dialog trigger={trigger} open={open} onOpenChange={change} title={title} size="sm" closeLabel={closeLabel}>
+    <Dialog trigger={trigger} open={open} onOpenChange={change} title={title} size="sm" labels={{ close: labels.close }}>
       <p className="text-sm text-fg-muted">{labels.summary(count, noun ?? labels.noun)}</p>
       {children}
       <ModalFooter

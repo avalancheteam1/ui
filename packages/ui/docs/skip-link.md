@@ -8,3 +8,5 @@
 <SkipLink />
 <main id="main">...</main>
 ```
+
+`labels` overrides the strings of this component per instance (keys `label`; precedence: defaults, `LabelsProvider`, `labels`).

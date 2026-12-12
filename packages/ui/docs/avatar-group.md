@@ -7,3 +7,5 @@ Overlapping [Avatar](avatar.md)s with a `+N` bubble. `people` is `{ name, src? }
 ```tsx
 <AvatarGroup people={[{ name: 'Ada Lovelace' }, { name: 'Grace Hopper' }]} max={3} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `more`; precedence: defaults, `LabelsProvider`, `labels`).

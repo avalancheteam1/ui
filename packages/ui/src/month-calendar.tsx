@@ -1,10 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { localeWeekStart } from './date-range-picker/calendar'
 import { useControlled } from './internal/use-controlled'
 import { Button } from './button'
-import { cn } from './utils'
+import { cn, isRtl } from './utils'
 import { useExplicitLocale, useLabels, useLocale } from './labels'
 
 export type MonthCalendarTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'
@@ -31,6 +31,8 @@ export interface MonthCalendarLabels {
   more: (count: number) => string
   /** Collapses an expanded day again. */
   less: string
+  /** Accessible name of a day button that has events: the full date and the number of events. */
+  dayWithEvents: (date: string, count: number) => string
 }
 
 export interface MonthCalendarProps {
@@ -110,9 +112,10 @@ export function MonthCalendar({
   const locale = localeProp ?? ctxLocale
   const ctxExplicit = useExplicitLocale()
   const weekStartsOn = weekStartsOnProp ?? localeWeekStart(localeProp ?? ctxExplicit)
-  const [monthValue, setMonth] = useControlled(monthProp, startOfMonth(defaultMonth ?? new Date()), onMonthChange)
-  const month = startOfMonth(monthValue)
-  const [focus, setFocus] = useState(() => selectedDate ?? month)
+  const okDate = (d?: Date) => (d && !Number.isNaN(d.getTime()) ? d : undefined)
+  const [monthValue, setMonth] = useControlled(monthProp, startOfMonth(okDate(defaultMonth) ?? new Date()), onMonthChange)
+  const month = startOfMonth(okDate(monthValue) ?? new Date())
+  const [focus, setFocus] = useState(() => okDate(selectedDate) ?? month)
   const moved = useRef(false)
   const [expandedDays, setExpandedDays] = useState<ReadonlySet<string>>(new Set())
   const toggleDay = (day: string) =>
@@ -122,6 +125,7 @@ export function MonthCalendar({
       return next
     })
   const root = useRef<HTMLDivElement>(null)
+  const uid = useId()
 
   const fmt = useMemo(
     () => ({
@@ -143,7 +147,7 @@ export function MonthCalendar({
 
   const byDay = useMemo(() => {
     const map = new Map<string, MonthCalendarEvent[]>()
-    for (const e of events) map.set(key(e.date), [...(map.get(key(e.date)) ?? []), e])
+    for (const e of events) if (!Number.isNaN(e.date.getTime())) map.set(key(e.date), [...(map.get(key(e.date)) ?? []), e])
     // All-day first, then by start time.
     const at = (e: MonthCalendarEvent) => (e.allDay === false ? e.date.getTime() : -Infinity)
     for (const list of map.values()) list.sort((a, b) => at(a) - at(b))
@@ -164,7 +168,9 @@ export function MonthCalendar({
   }
 
   function onDayKeyDown(e: KeyboardEvent, date: Date) {
-    const move = moves[e.key]
+    // In RTL the left arrow means the next day.
+    const key = isRtl(e.currentTarget as Element) ? ({ ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' }[e.key] ?? e.key) : e.key
+    const move = moves[key]
     if (!move) return
     e.preventDefault()
     const next = move(date)
@@ -220,7 +226,8 @@ export function MonthCalendar({
                         type="button"
                         data-day={key(date)}
                         tabIndex={key(date) === tabKey ? 0 : -1}
-                        aria-label={fmt.full.format(date)}
+                        aria-label={dayEvents.length ? labels.dayWithEvents(fmt.full.format(date), dayEvents.length) : fmt.full.format(date)}
+                        aria-describedby={dayEvents.length ? `${uid}-${key(date)}` : undefined}
                         aria-current={sameDay(date, today) ? 'date' : undefined}
                         onFocus={() => setFocus(date)}
                         onKeyDown={(e) => onDayKeyDown(e, date)}
@@ -237,6 +244,12 @@ export function MonthCalendar({
                       >
                         {date.getDate()}
                       </button>
+                      {dayEvents.length > 0 && (
+                        // Below sm the chips are hidden: the titles stay reachable as the day's description, with no extra focus stop.
+                        <span id={`${uid}-${key(date)}`} className="sr-only">
+                          {dayEvents.map((e) => e.label).join(', ')}
+                        </span>
+                      )}
                       <div className="hidden min-w-0 flex-col gap-0.5 sm:flex">
                         {shown.map((e) => (
                           <button
@@ -251,7 +264,7 @@ export function MonthCalendar({
                             )}
                           >
                             {e.allDay === false && <span className="tabular-nums opacity-80">{fmt.time.format(e.date)} </span>}
-                            {e.label}
+                            <span>{e.label}</span>
                           </button>
                         ))}
                         {extra > 0 && (

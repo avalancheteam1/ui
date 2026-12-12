@@ -17,3 +17,5 @@
 ```tsx
 <Slider aria-label="Radius" defaultValue={[20, 60]} thumbLabels={['Minimum', 'Maximum']} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `maximum`; precedence: defaults, `LabelsProvider`, `labels`).

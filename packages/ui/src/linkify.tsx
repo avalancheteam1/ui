@@ -1,6 +1,5 @@
 'use client'
 
-import { Fragment } from 'react'
 import { cn } from './utils'
 
 export type LinkifyPart = { type: 'text'; value: string } | { type: 'url' | 'email'; value: string; href: string }
@@ -49,7 +48,7 @@ export function Linkify({ text, linkClassName }: LinkifyProps) {
     <>
       {linkifyParts(text).map((part, i) =>
         part.type === 'text' ? (
-          <Fragment key={i}>{part.value}</Fragment>
+          <span key={i}>{part.value}</span>
         ) : (
           <a
             key={i}

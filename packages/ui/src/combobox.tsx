@@ -4,7 +4,7 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Check, ChevronDown, Plus, X } from 'lucide-react'
 import { useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useControlled } from './internal/use-controlled'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { controlClasses, FieldReset, useFieldControlProps } from './field'
 import { RemovableChip } from './removable-chip'
 import { useDebounce } from './search-input/debounce'
@@ -68,24 +68,31 @@ export interface ComboboxBaseProps {
 }
 
 export interface ComboboxSingleProps extends ComboboxBaseProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'combobox'>
   multiple?: false
   value?: string | null
   defaultValue?: string | null
   onValueChange?: (value: string | null) => void
   /** Show the clear button (default `true`). */
   clearable?: boolean
-  /** Accessible name of the clear button. */
+  /** Accessible name of the clear button. @deprecated Use `labels.clear`. */
   clearLabel?: string
-  /** Accessible name of the open-list button. */
+  /** Accessible name of the open-list button. @deprecated Use `labels.open`. */
   openLabel?: string
 }
 
 export interface ComboboxMultiProps extends ComboboxBaseProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'combobox'>
   multiple: true
   value?: string[]
   defaultValue?: string[]
   onValueChange?: (value: string[]) => void
-  /** Prefix of each chip's remove button name: `<removeLabel> <label>`. */
+  /**
+   * Prefix of each chip's remove button name: `<removeLabel> <label>`.
+   * @deprecated Use `labels.remove`.
+   */
   removeLabel?: string
 }
 
@@ -164,6 +171,7 @@ export function useComboboxItems({
 }
 
 export interface ComboboxPopupProps {
+  labels?: LabelsOf<'combobox'>
   options: ComboboxOption[]
   emptyText?: ReactNode
   renderOption?: (option: ComboboxOption) => ReactNode
@@ -194,8 +202,9 @@ export function ComboboxPopup({
   loadingText,
   query = '',
   createLabel,
+  labels,
 }: ComboboxPopupProps) {
-  const l = useLabels('combobox')
+  const l = useLabels('combobox', labels)
   const byValue = useOptionLookup(options)
   const item = (value: string) => {
     if (value === CREATE)
@@ -263,7 +272,7 @@ export function Combobox(props: ComboboxProps) {
     required,
     disabled,
   })
-  const l = useLabels('combobox', props.multiple ? { remove: props.removeLabel } : { clear: props.clearLabel, open: props.openLabel })
+  const l = useLabels('combobox', props.labels, props.multiple ? { remove: props.removeLabel } : { clear: props.clearLabel, open: props.openLabel })
   const model = useComboboxItems(props)
   const rootProps: RootProps = {
     ...model.rootProps,
@@ -280,12 +289,13 @@ export function Combobox(props: ComboboxProps) {
       loadingText={props.loadingText}
       query={model.query}
       createLabel={props.createLabel}
+      labels={props.labels}
       anchor={anchor}
     />
   )
 
   if (props.multiple)
-    return <MultiCombobox {...props} removeLabel={l.remove} rootProps={rootProps} inputProps={inputProps} created={model.created} popup={popup} />
+    return <MultiCombobox {...props} removePrefix={l.remove} rootProps={rootProps} inputProps={inputProps} created={model.created} popup={popup} />
 
   return (
     <SingleCombobox {...props} rootProps={rootProps} created={model.created}>
@@ -293,9 +303,9 @@ export function Combobox(props: ComboboxProps) {
         <BaseCombobox.Input
           {...inputProps}
           placeholder={placeholder}
-          className={cn(controlClasses, props.clearable === false ? 'pr-10' : 'pr-18', 'pl-3 text-sm', sizes[size])}
+          className={cn(controlClasses, props.clearable === false ? 'pe-10' : 'pe-18', 'ps-3 text-sm', sizes[size])}
         />
-        <div className="absolute inset-y-0 right-1 flex items-center text-fg-muted">
+        <div className="absolute inset-y-0 end-1 flex items-center text-fg-muted">
           {props.clearable !== false && (
             <BaseCombobox.Clear aria-label={l.clear} className={iconButtonClasses}>
               <X aria-hidden="true" className="size-4" />
@@ -344,7 +354,7 @@ function MultiCombobox({
   options,
   placeholder,
   renderOption,
-  removeLabel,
+  removePrefix,
   size = 'md',
   className,
   rootProps,
@@ -353,6 +363,7 @@ function MultiCombobox({
   popup,
 }: ComboboxMultiProps & {
   rootProps: RootProps
+  removePrefix: string
   inputProps: object
   created: Created
   popup: (anchor: RefObject<HTMLElement | null>) => ReactNode
@@ -381,7 +392,7 @@ function MultiCombobox({
               {/* Keys on the remove button stay with the button (Base UI's chip handler would swallow Enter). */}
               <span className="contents" onKeyDown={(e) => e.stopPropagation()}>
                 <RemovableChip
-                  removeLabel={`${removeLabel} ${option.label}`}
+                  labels={{ remove: `${removePrefix} ${option.label}`, removeItem: () => `${removePrefix} ${option.label}` }}
                   disabled={rootProps.disabled}
                   onRemove={() => set(current.filter((x) => x !== v))}
                 >

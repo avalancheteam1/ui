@@ -1,4 +1,3 @@
-/* eslint-disable no-restricted-syntax -- sample event colour data */
 import { Check, MessageSquare, Package } from 'lucide-react'
 import { Timeline } from '@avalancheteam1/ui/timeline'
 

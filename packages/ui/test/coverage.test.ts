@@ -14,7 +14,7 @@ const examplesDir = path.resolve(pkgDir, '../../apps/docs/src/examples')
 
 const pkg = JSON.parse(readFileSync(path.join(pkgDir, 'package.json'), 'utf8')) as {
   files: string[]
-  exports: Record<string, string | { types?: string; import?: string }>
+  exports: Record<string, string | { types?: string; default?: string }>
 }
 const read = (...p: string[]) => readFileSync(path.join(...p), 'utf8')
 
@@ -54,7 +54,8 @@ describe('coverage', () => {
   it('every export target exists in dist', () => {
     const missing: string[] = []
     for (const [key, target] of Object.entries(pkg.exports)) {
-      const files = typeof target === 'string' ? [target] : [target.types, target.import]
+      const files = typeof target === 'string' ? [target] : [target.types, target.default]
+      if (typeof target !== 'string') expect(target.default, key).toBeTruthy()
       for (const f of files) if (f && !existsSync(path.join(pkgDir, f))) missing.push(`${key}: ${f}`)
     }
     expect(missing).toEqual([])

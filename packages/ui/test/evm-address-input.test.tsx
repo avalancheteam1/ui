@@ -45,7 +45,7 @@ describe('EvmAddressInput', () => {
 
   it('trims whitespace on blur and onChange receives the trimmed value', async () => {
     const onChange = vi.fn()
-    const input = await blurAfterTyping(`  ${VALID}  `, { onChange })
+    const input = await blurAfterTyping(`  ${VALID}  `, { onValueChange: onChange })
     expect(input).toHaveValue(VALID)
     expect(onChange).toHaveBeenLastCalledWith(VALID)
     expect(screen.queryByRole('alert')).toBeNull()
@@ -53,7 +53,7 @@ describe('EvmAddressInput', () => {
 
   it('works controlled', async () => {
     const onChange = vi.fn()
-    render(<EvmAddressInput value={`  ${VALID}`} onChange={onChange} />)
+    render(<EvmAddressInput value={`  ${VALID}`} onValueChange={onChange} />)
     await userEvent.click(screen.getByLabelText(/EVM address/))
     await userEvent.tab()
     expect(onChange).toHaveBeenLastCalledWith(VALID)

@@ -89,7 +89,7 @@ export function SegmentedControl({
                 {option.icon}
               </span>
             )}
-            {option.label}
+            {option.label !== undefined && <span>{option.label}</span>}
           </Toggle>
         )
         return option.label === undefined ? (

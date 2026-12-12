@@ -2,7 +2,13 @@
  * ESLint flat-config preset for apps using @avalancheteam1/ui (DESIGN.md rules 1 and 2).
  * Usage: `import t1 from '@avalancheteam1/ui/eslint'` then spread `...t1` into your config.
  */
-const HEX = '#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\\b'
+// A colour is #RRGGBB(AA) or #RGB(A). Prose has the same shape ('Order #123456', 'see #decade', 'issue #12a'), so:
+// mixed digit+letter 6/8 forms count anywhere except glued to a word or URL fragment; every other form (all digits,
+// all letters, 3 and 4 digits) only at the start of the string or after [ ( : , = _ or a CSS word ('1px solid #000').
+// Not caught on purpose: a letters-only or all-digit colour in prose position ('see #fff'), and 'Order: #123' is reported.
+const HEX =
+  '(?<!\\w)#(?=[0-9a-fA-F]*[0-9])(?=[0-9a-fA-F]*[a-fA-F])(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\\b' +
+  '|(?:^|[\\[(:,=_]\\s*|\\b(?:solid|dashed|dotted|double|px)\\s+)#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\\b'
 const COLOUR_FN = '\\b(?:rgba?|hsla?)\\('
 const PALETTE =
   '\\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|divide|placeholder|shadow|decoration|accent|caret)-(?:zinc|gray|slate|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black)\\b'
@@ -12,11 +18,14 @@ const DARK = '(?:^|[\\s"\'`{])dark:[\\w[-]'
 const str = (re, message) =>
   ['Literal[value=/' + re + '/]', 'TemplateElement[value.raw=/' + re + '/]'].map((selector) => ({ selector, message }))
 
-const wrapped = [
-  'accordion', 'alert-dialog', 'avatar', 'button', 'checkbox', 'combobox', 'dialog', 'drawer', 'field',
-  'input', 'menu', 'popover', 'progress', 'radio', 'radio-group', 'select', 'separator', 'slider',
-  'switch', 'tabs', 'toast', 'toggle', 'toggle-group', 'tooltip',
-]
+// Base UI primitive -> the library entry that wraps it.
+const wrapped = {
+  accordion: 'accordion', 'alert-dialog': 'confirm-dialog', avatar: 'avatar', button: 'button', checkbox: 'checkbox', 'checkbox-group': 'checkbox-list',
+  combobox: 'combobox', dialog: 'dialog', drawer: 'drawer', field: 'field', input: 'input', menu: 'menu',
+  'number-field': 'number-input', popover: 'popover', progress: 'progress-bar', radio: 'radio-group',
+  'radio-group': 'radio-group', select: 'select', separator: 'separator', slider: 'slider', switch: 'switch',
+  tabs: 'tabs', toast: 'toast', toggle: 'toggle-chip', 'toggle-group': 'toggle-chip-group', tooltip: 'tooltip',
+}
 
 export default [
   {
@@ -48,9 +57,9 @@ export default [
       'no-restricted-imports': [
         'error',
         {
-          patterns: wrapped.map((name) => ({
-            group: [`@base-ui/react/${name}`],
-            message: `Use @avalancheteam1/ui/${name === 'radio-group' ? 'radio' : name === 'toggle-group' ? 'toggle-chip-group' : name} instead of the raw Base UI primitive.`,
+          patterns: Object.entries(wrapped).map(([primitive, entry]) => ({
+            group: [`@base-ui/react/${primitive}`],
+            message: `Use @avalancheteam1/ui/${entry} instead of the raw Base UI primitive.`,
           })),
         },
       ],

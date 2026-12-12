@@ -2,7 +2,8 @@
 
 import { useRef, useState } from 'react'
 import { Button } from './button'
-import { CalendarGrid, toInputValue, DateInput, PickerShell, localeWeekStart, monthGrid, sameDay, startOfDay, useCalendarFocus } from './date-range-picker/calendar'
+import { CalendarGrid, toInputValue, DateInput, PickerShell, localeWeekStart, monthGrid, sameDay, startOfDay, useCalendarFocus, validDate } from './date-range-picker/calendar'
+import { formatDate } from './utils'
 import { useControlled } from './internal/use-controlled'
 import { useExplicitLocale, useLabels, useLocale } from './labels'
 
@@ -35,8 +36,6 @@ export interface DateRangePickerProps {
   value?: DateRange
   defaultValue?: DateRange
   onValueChange?: (value: DateRange) => void
-  /** @deprecated Use `onValueChange`. */
-  onChange?: (value: DateRange) => void
   presets?: DateRangePreset[]
   /** Month shown first when there is no `from` date. Defaults to the current month. */
   defaultMonth?: Date
@@ -65,7 +64,6 @@ export function DateRangePicker({
   value: valueProp,
   defaultValue,
   onValueChange,
-  onChange,
   presets,
   defaultMonth,
   locale: localeProp,
@@ -83,14 +81,14 @@ export function DateRangePicker({
   const locale = localeProp ?? ctxLocale
   const ctxExplicit = useExplicitLocale()
   const explicitLocale = localeProp ?? ctxExplicit
-  const [value, commit] = useControlled<DateRange>(valueProp, defaultValue ?? {}, (next) => {
+  const [rawValue, commit] = useControlled<DateRange>(valueProp, defaultValue ?? {}, (next) => {
     onValueChange?.(next)
-    onChange?.(next)
   })
+  const value: DateRange = { from: validDate(rawValue.from), to: validDate(rawValue.to) }
   const [open, setOpen] = useState(false)
   const min = minProp && startOfDay(minProp)
   const max = maxProp && startOfDay(maxProp)
-  const [focus, setFocus] = useCalendarFocus(startOfDay(value.from ?? defaultMonth ?? new Date()), min, max)
+  const [focus, setFocus] = useCalendarFocus(startOfDay(value.from ?? validDate(defaultMonth) ?? new Date()), min, max)
   // Day under the pointer (or keyboard focus) while picking the second date, to preview the span.
   const [hover, setHover] = useState<Date>()
   const gridRef = useRef<HTMLTableElement>(null)
@@ -105,8 +103,8 @@ export function DateRangePicker({
     } else commit({ from: date, to: undefined })
   }
 
-  const medium = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
-  const text = value.from ? `${medium.format(value.from)} – ${value.to ? medium.format(value.to) : '…'}` : labels.placeholder
+  const fmtDate = (d: Date) => formatDate(d, { locale })
+  const text = value.from && fmtDate(value.from) ? `${fmtDate(value.from)} – ${value.to ? fmtDate(value.to) || '…' : '…'}` : labels.placeholder
   // Painted range: the committed one, or from → hovered day while `to` is pending.
   const [start, end] =
     value.from && !value.to && hover ? (hover < value.from ? [hover, value.from] : [value.from, hover]) : [value.from, value.to]

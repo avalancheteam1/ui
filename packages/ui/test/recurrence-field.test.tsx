@@ -29,13 +29,13 @@ describe('RRULE helpers', () => {
 describe('RecurrenceField', () => {
   it('emits an RRULE when toggling a weekday and changing the end', async () => {
     const user = userEvent.setup()
-    const onChange = vi.fn()
-    render(<RecurrenceField value="FREQ=WEEKLY;INTERVAL=1;BYDAY=MO" locale="en-US" onChange={onChange} />)
+    const onValueChange = vi.fn()
+    render(<RecurrenceField value="FREQ=WEEKLY;INTERVAL=1;BYDAY=MO" locale="en-US" onValueChange={onValueChange} />)
     await user.click(screen.getByRole('button', { name: 'Wed' }))
-    expect(onChange).toHaveBeenLastCalledWith('FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE')
+    expect(onValueChange).toHaveBeenLastCalledWith('FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE')
     await user.selectOptions(screen.getByLabelText('Ends'), 'count')
-    expect(onChange).toHaveBeenLastCalledWith('FREQ=WEEKLY;INTERVAL=1;BYDAY=MO;COUNT=5')
+    expect(onValueChange).toHaveBeenLastCalledWith('FREQ=WEEKLY;INTERVAL=1;BYDAY=MO;COUNT=5')
     await user.selectOptions(screen.getByRole('combobox', { name: 'Repeat' }), 'none')
-    expect(onChange).toHaveBeenLastCalledWith(null)
+    expect(onValueChange).toHaveBeenLastCalledWith(null)
   })
 })

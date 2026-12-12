@@ -34,7 +34,7 @@ export interface SocialLinksInputProps {
   /** Group label (a legend). */
   label: string
   value: SocialLinkValue[]
-  onChange: (value: SocialLinkValue[]) => void
+  onValueChange: (value: SocialLinkValue[]) => void
   /** Selectable platforms. Default `SOCIAL_LINK_PLATFORMS`. */
   platforms?: readonly SocialPlatform[]
   /** The empty row disappears once reached. Default 10. */
@@ -75,7 +75,7 @@ function toRow(raw: string, platform: SocialPlatform | null, platforms: readonly
 export function SocialLinksInput({
   label,
   value,
-  onChange,
+  onValueChange,
   platforms = SOCIAL_LINK_PLATFORMS,
   max = 10,
   error,
@@ -95,7 +95,7 @@ export function SocialLinksInput({
   const [draftPlatform, setDraftPlatform] = useState<SocialPlatform | null>(null)
   const fallback = platforms.includes('website') ? 'website' : platforms[0]!
   const canAdd = value.length < max
-  const update = (i: number, row: SocialLinkValue) => onChange(value.map((r, j) => (j === i ? row : r)))
+  const update = (i: number, row: SocialLinkValue) => onValueChange(value.map((r, j) => (j === i ? row : r)))
 
   // Several links pasted at once (one per line or space-separated) become several rows.
   const pasteMany = (i: number, e: ClipboardEvent<HTMLInputElement>) => {
@@ -107,7 +107,7 @@ export function SocialLinksInput({
       .map((t) => toRow(t, null, platforms, fallback))
       .filter((r) => r.value && !seen.has(`${r.platform}:${r.value.toLowerCase()}`) && seen.add(`${r.platform}:${r.value.toLowerCase()}`))
     const kept = i < value.length && !value[i]!.value ? value.filter((_, j) => j !== i) : value
-    onChange([...kept, ...rows].slice(0, max))
+    onValueChange([...kept, ...rows].slice(0, max))
   }
 
   // The empty row is rendered as the next index, so when typing turns it into a real row React keeps the same input (and focus).
@@ -125,12 +125,12 @@ export function SocialLinksInput({
         return (
           <div
             key={i}
-            className={cn(socialGroupClasses, 'pr-1', draft && 'border-dashed bg-transparent')}
+            className={cn(socialGroupClasses, 'pe-1', draft && 'border-dashed bg-transparent')}
           >
             <Menu>
               <MenuTrigger
                 aria-label={draft ? `${choose}: ${platform ? SOCIAL_PLATFORM_LABELS[platform] : 'auto'}` : platformLabel(n, SOCIAL_PLATFORM_LABELS[row.platform])}
-                className={cn(socialGroupIconClasses, 'gap-0.5 pr-1.5 hover:bg-surface-hover hover:text-fg-strong data-[popup-open]:bg-surface-hover')}
+                className={cn(socialGroupIconClasses, 'gap-0.5 pe-1.5 hover:bg-surface-hover hover:text-fg-strong data-[popup-open]:bg-surface-hover')}
               >
                 {platform ? <SocialIcon platform={platform} size={16} /> : <Link2 aria-hidden="true" className="size-4 text-fg-muted" />}
                 <ChevronDown aria-hidden="true" className="size-3 text-fg-muted" />
@@ -166,12 +166,12 @@ export function SocialLinksInput({
                 const p = detected && platforms.includes(detected) ? detected : (platform ?? fallback)
                 if (draft) {
                   setDraftPlatform(null)
-                  onChange([...value, { platform: p, value: text }])
+                  onValueChange([...value, { platform: p, value: text }])
                 } else update(i, { platform: p, value: text })
               }}
               onBlur={() => {
                 if (!row) return
-                if (!row.value.trim()) return onChange(value.filter((_, j) => j !== i)) // emptied rows go away
+                if (!row.value.trim()) return onValueChange(value.filter((_, j) => j !== i)) // emptied rows go away
                 const next = toRow(row.value, row.platform, platforms, fallback)
                 if (next.platform !== row.platform || next.value !== row.value) update(i, next)
               }}
@@ -194,7 +194,7 @@ export function SocialLinksInput({
                 tone="danger"
                 aria-label={removeLabel(n)}
                 className="shrink-0 text-fg-muted"
-                onClick={() => onChange(value.filter((_, j) => j !== i))}
+                onClick={() => onValueChange(value.filter((_, j) => j !== i))}
               >
                 <X aria-hidden="true" />
               </IconButton>

@@ -9,3 +9,5 @@ Horizontal row that scrolls and snaps, scrollbar hidden; previous/next buttons a
   {events.map((e) => <EventCard key={e.id} event={e} className="w-[78%] sm:w-72" />)}
 </ScrollRow>
 ```
+
+`labels` overrides the strings of this component per instance (keys `next`; precedence: defaults, `LabelsProvider`, `labels`).

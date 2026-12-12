@@ -15,3 +15,5 @@ Upvote pill with a count. A toggle button with `aria-pressed`; optimistic update
 ```tsx
 <VoteButton count={12} voted={voted} onToggle={() => setVoted(!voted)} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `upvote`; precedence: defaults, `LabelsProvider`, `labels`).

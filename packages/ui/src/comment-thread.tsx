@@ -7,6 +7,7 @@ import { Button } from './button'
 import { ConfirmDialog } from './confirm-dialog'
 import { IconButton } from './icon-button'
 import { useLabels, useLocale, type Team1Labels } from './labels'
+import { toIso } from './utils'
 import { Textarea } from './textarea'
 
 export interface Comment {
@@ -114,15 +115,15 @@ export function CommentThread({ comments, onReply, onDelete, canPost = true, max
     const items = comments.filter((c) => c.parentId === parentId)
     if (!items.length) return null
     return (
-      <ul className={depth ? 'ml-4 flex flex-col gap-4 border-l border-border pl-4 sm:ml-10' : 'flex flex-col gap-6'}>
+      <ul className={depth ? 'ms-4 flex flex-col gap-4 border-s border-border ps-4 sm:ms-10' : 'flex flex-col gap-6'}>
         {items.map((c) => (
           <li key={c.id} className="flex gap-3">
             <Avatar name={c.author.name} src={c.author.avatarSrc} size="sm" />
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex items-center gap-2 text-sm">
                 <span className="font-semibold text-fg-strong">{c.author.name}</span>
-                <time dateTime={c.createdAt.toISOString()} title={c.createdAt.toLocaleString(locale)} suppressHydrationWarning className="text-fg-muted">
-                  {relative(c.createdAt, locale)}
+                <time dateTime={toIso(c.createdAt)} title={toIso(c.createdAt) && c.createdAt.toLocaleString(locale)} suppressHydrationWarning className="text-fg-muted">
+                  {toIso(c.createdAt) ? relative(c.createdAt, locale) : ''}
                 </time>
               </div>
               <div className="text-sm break-words text-fg">{c.body}</div>

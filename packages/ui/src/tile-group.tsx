@@ -72,7 +72,7 @@ export function TileGroup({
               'flex cursor-pointer border border-border bg-surface transition-colors duration-(--t1-duration) ease-t1 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-checked:border-accent data-checked:bg-accent-soft forced-colors:data-checked:border-[Highlight] forced-colors:data-checked:outline-2 forced-colors:data-checked:-outline-offset-2 forced-colors:data-checked:outline-[Highlight] data-disabled:cursor-not-allowed data-disabled:opacity-50',
               compact
                 ? 'min-w-0 flex-col items-center gap-1 rounded-control px-1 py-2 text-center'
-                : 'items-start gap-3 rounded-card p-4 text-left',
+                : 'items-start gap-3 rounded-card p-4 text-start',
             )}
           >
             {option.icon && (

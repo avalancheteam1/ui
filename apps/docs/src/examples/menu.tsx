@@ -104,7 +104,7 @@ export function RadioAndSubmenuExample() {
         <MenuSeparator />
         <MenuSubmenu>
           <MenuSubmenuTrigger>Export</MenuSubmenuTrigger>
-          <MenuContent side="right" align="start" sideOffset={4}>
+          <MenuContent side="inline-end" align="start" sideOffset={4}>
             <MenuItem>CSV</MenuItem>
             <MenuItem>JSON</MenuItem>
           </MenuContent>

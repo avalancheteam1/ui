@@ -14,6 +14,7 @@ import {
   socialUrl,
   type SocialPlatform,
 } from './social/socials'
+import { cn } from './utils'
 import { socialGroupClasses, socialGroupIconClasses, socialGroupInputClasses } from './social/group'
 
 export interface SocialHandleInputProps
@@ -25,7 +26,7 @@ export interface SocialHandleInputProps
   value?: string
   defaultValue?: string
   /** Raw text while typing; the canonical value (`normalizeSocialValue`) on blur. */
-  onChange?: (value: string) => void
+  onValueChange?: (value: string) => void
   /** Overrides the built-in validation (e.g. a server error). */
   error?: ReactNode
   /** Shown when the value is a link to another site. Default: "This is a Telegram link, not X." / "Enter an X handle or profile link." */
@@ -43,7 +44,7 @@ export function SocialHandleInput({
   description,
   value,
   defaultValue = '',
-  onChange,
+  onValueChange,
   onBlur,
   error,
   invalidMessage,
@@ -59,7 +60,7 @@ export function SocialHandleInput({
   const current = value ?? inner
   const set = (next: string) => {
     setInner(next)
-    onChange?.(next)
+    onValueChange?.(next)
   }
 
   const name = SOCIAL_PLATFORM_LABELS[platform]
@@ -80,14 +81,14 @@ export function SocialHandleInput({
       description={
         description || href ? (
           <>
-            {description}
-            {description && href ? ' ' : null}
+            {description && <span>{description}</span>}
             {href ? (
               <a
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex max-w-full items-center gap-1 rounded-chip align-bottom hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                translate="no"
+                className={cn(description && 'ms-1', 'inline-flex max-w-full items-center gap-1 rounded-chip align-bottom hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus')}
               >
                 <span className="truncate">{href.replace(/^https?:\/\//, '')}</span>
                 <ExternalLink aria-hidden="true" className="size-3 shrink-0" />

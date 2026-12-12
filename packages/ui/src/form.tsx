@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, use, useEffect, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
+import { createContext, use, useEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
 import { Button, type ButtonProps } from './button'
 import { FieldErrorsContext } from './field'
 
@@ -61,8 +61,21 @@ export function Form<T = FormValues>({ schema, onSubmit, errors: serverErrors, w
   }
   useUnsavedChangesWarning(!!warnOnUnsavedChanges && dirty)
 
+  const busy = useRef(false)
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // A second submit (Enter, double click) while validation or onSubmit is pending is ignored.
+    if (busy.current) return
+    busy.current = true
+    try {
+      await submit(event)
+    } finally {
+      busy.current = false
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
     const form = event.currentTarget
     let values: unknown = readValues(form)
     if (schema) {
@@ -101,8 +114,13 @@ export function Form<T = FormValues>({ schema, onSubmit, errors: serverErrors, w
       <SubmittingContext value={submitting}>
         <form
           {...props}
-          
           noValidate
+          onReset={(e) => {
+            props.onReset?.(e)
+            if (e.defaultPrevented) return
+            setIssues({})
+            markDirty(false)
+          }}
           onSubmit={handleSubmit}
           onInput={(e) => {
             props.onInput?.(e)

@@ -12,7 +12,7 @@ import {
   type SymbolVariant,
   type WordmarkVariant,
 } from './team1-logo/logos'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export { SYMBOL_VARIANTS, WORDMARK_VARIANTS, type SymbolVariant, type WordmarkVariant }
@@ -20,6 +20,8 @@ export { SYMBOL_VARIANTS, WORDMARK_VARIANTS, type SymbolVariant, type WordmarkVa
 interface LogoProps extends Omit<ComponentProps<'span'>, 'children' | 'title'> {
   /** Accessible name (default `team1`). `''` makes the logo decorative, e.g. next to visible text. */
   title?: string
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'team1Logo'>
 }
 
 // Fallbacks keep the dark variant if theme.css isn't loaded.
@@ -47,8 +49,8 @@ function Svg({ logo, style }: { logo: LogoData; style?: CSSProperties }) {
  * The official logo (one variant, or the dark/light pair) in a sized box. With no variant both
  * defaults render and the nearest `data-theme` decides which shows, so it is right without JS.
  */
-function Logo({ title, className, pair, ...props }: LogoProps & { pair: [LogoData] | [LogoData, LogoData] }) {
-  title = useLabels('team1Logo', { title }).title
+function Logo({ title, labels, className, pair, ...props }: LogoProps & { pair: [LogoData] | [LogoData, LogoData] }) {
+  title = useLabels('team1Logo', labels, { title }).title
   return (
     <span
       {...props}
@@ -88,7 +90,7 @@ export function Team1Wordmark({ variant, label, className, ...props }: Team1Word
   return (
     <span className={cn('inline-flex h-6 items-center gap-2', className)}>
       {logo}
-      <span className="border-l border-border pl-2 text-sm whitespace-nowrap text-fg-muted">{label}</span>
+      <span className="border-s border-border ps-2 text-sm whitespace-nowrap text-fg-muted">{label}</span>
     </span>
   )
 }

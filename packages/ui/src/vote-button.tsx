@@ -3,9 +3,11 @@
 import { ChevronUp } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { cn } from './utils'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 
 export interface VoteButtonProps extends Omit<ComponentProps<'button'>, 'onClick' | 'children'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'voteButton'>
   count: number
   voted: boolean
   onToggle: () => void
@@ -14,8 +16,8 @@ export interface VoteButtonProps extends Omit<ComponentProps<'button'>, 'onClick
 }
 
 /** Upvote pill with a count. A toggle button (`aria-pressed`); optimistic updates are up to the app. */
-export function VoteButton({ count, voted, onToggle, label: labelProp, className, ...props }: VoteButtonProps) {
-  const label = useLabels('voteButton', { upvote: labelProp }).upvote
+export function VoteButton({ count, voted, onToggle, label: labelProp, labels: labelOverrides, className, ...props }: VoteButtonProps) {
+  const label = useLabels('voteButton', labelOverrides, { upvote: labelProp }).upvote
   return (
     <button
       type="button"

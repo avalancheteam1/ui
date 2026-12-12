@@ -8,11 +8,13 @@ import { HiddenInput } from '../internal/hidden-input'
 import { IconButton } from '../icon-button'
 import { useLocale } from '../labels'
 import { Popover, PopoverContent, PopoverTrigger } from '../popover'
-import { cn } from '../utils'
+import { cn, isRtl } from '../utils'
 
 export const addDays = (date: Date, n: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n)
 export const sameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && a.getTime() === b.getTime()
 export const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
+/** The date itself, or undefined for an invalid `Date` (an invalid one must act as no value, never reach `Intl`). */
+export const validDate = (date?: Date | null) => (date && !Number.isNaN(date.getTime()) ? date : undefined)
 export const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
 
 /** Same day-of-month `n` months away, clamped to the target month's length. */
@@ -24,7 +26,7 @@ export function addMonths(date: Date, n: number) {
 
 /** `YYYY-MM-DD` from the local calendar fields (never `toISOString()`, which shifts the day). */
 export const toInputValue = (date?: Date | null) =>
-  date ? `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` : ''
+  date && !Number.isNaN(date.getTime()) ? `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` : ''
 
 /** Local-midnight date from `YYYY-MM-DD`, or undefined when empty or not a real date. */
 export function fromInputValue(text: string): Date | undefined {
@@ -125,7 +127,9 @@ export function CalendarGrid({ focus, setFocus, min, max, locale: localeProp, we
     End: (d) => addDays(weekStart(d), 6),
   }
   const onKeyDown = (event: KeyboardEvent) => {
-    const move = moves[event.key]
+    // In RTL the left arrow means the next day.
+    const key = isRtl(event.currentTarget as Element) ? ({ ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' }[event.key] ?? event.key) : event.key
+    const move = moves[key]
     if (!move) return
     event.preventDefault()
     moveFocus.current = true
@@ -147,7 +151,7 @@ export function CalendarGrid({ focus, setFocus, min, max, locale: localeProp, we
           disabled={!!min && new Date(focus.getFullYear(), focus.getMonth(), 1) <= min}
           onClick={() => setFocus(addMonths(focus, -1))}
         >
-          <ChevronLeft aria-hidden="true" className="size-4" />
+          <ChevronLeft aria-hidden="true" className="size-4 rtl:-scale-x-100" />
         </IconButton>
         <div aria-live="polite" className="font-heading text-sm font-medium text-fg-strong">
           {fmt.month.format(focus)}
@@ -159,7 +163,7 @@ export function CalendarGrid({ focus, setFocus, min, max, locale: localeProp, we
           disabled={!!max && new Date(focus.getFullYear(), focus.getMonth() + 1, 0) >= max}
           onClick={() => setFocus(addMonths(focus, 1))}
         >
-          <ChevronRight aria-hidden="true" className="size-4" />
+          <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
         </IconButton>
       </div>
       <table
@@ -310,7 +314,7 @@ export function PickerShell({ open, onOpenChange, text, hasValue, disabled, 'ari
           inField ? (
             <button
               type="button"
-              className={cn(controlClasses, 'flex h-control-md cursor-pointer items-center justify-between gap-2 px-3 text-left text-sm', !hasValue && 'text-fg-muted', className)}
+              className={cn(controlClasses, 'flex h-control-md cursor-pointer items-center justify-between gap-2 px-3 text-start text-sm', !hasValue && 'text-fg-muted', className)}
             />
           ) : (
             <Button variant="outline" className={cn('justify-start font-normal', !hasValue && 'text-fg-muted', className)} />

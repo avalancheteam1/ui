@@ -50,8 +50,8 @@ export function ProgressBar({ value, max = 100, tone = 'accent', showValue = fal
   return (
     <div className={cn('flex items-center gap-2', className)}>
       {bar}
-      <span aria-hidden="true" className="w-10 shrink-0 text-right text-xs text-fg-muted tabular-nums">
-        {Math.round(percent)}%
+      <span aria-hidden="true" className="w-10 shrink-0 text-end text-xs text-fg-muted tabular-nums">
+        {`${Math.round(percent)}%`}
       </span>
     </div>
   )

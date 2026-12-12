@@ -229,6 +229,69 @@ describe('guard checks reject bad fixtures', () => {
   })
 })
 
+// ---------------------------------------------------------------- onChange carries events only
+
+/** `onChange` declarations whose first parameter is not an event (value callbacks are `onValueChange`). */
+function valueOnChange(code: string): string[] {
+  return [...code.matchAll(/^\s*onChange\??:\s*\(\s*\w+\??:\s*([^,)]*)/gm)]
+    .filter((m) => !/Event/.test(m[1]!))
+    .map((m) => m[0].trim())
+}
+
+describe('onChange guard rejects a bad fixture', () => {
+  it('flags a value callback and accepts an event handler', () => {
+    expect(valueOnChange('  onChange?: (value: string) => void\n  onChange: (e: ChangeEvent<HTMLInputElement>) => void')).toHaveLength(1)
+  })
+})
+
+/** True when the file reads a label namespace but declares no `labels` prop (DESIGN.md rule 6). */
+function lacksLabelsProp(code: string): boolean {
+  return /\buseLabels\(/.test(code) && !/\blabels\??:/.test(code)
+}
+
+/** `useLabels('ns')` calls without a second argument: the component would ignore its `labels` prop. */
+function labelsCallsWithoutOverrides(code: string): string[] {
+  return [...code.matchAll(/\buseLabels\(\s*'(\w+)'\s*\)/g)].map((m) => m[1]!)
+}
+
+/** `file: namespaces` whose `useLabels` call legitimately has no overrides (no `labels` prop on that component or hook). */
+const noOverridesExceptions: Record<string, string[]> = {}
+
+/** Files that call `useLabels` without a component props object: the provider and hooks module itself. */
+const labelsPropExceptions = new Set(['labels.tsx'])
+
+describe('labels prop guard rejects a bad fixture', () => {
+  it('flags a component without a labels prop and accepts one with it', () => {
+    expect(lacksLabelsProp("const l = useLabels('banner', { dismiss })")).toBe(true)
+    expect(lacksLabelsProp("labels?: LabelsOf<'banner'>\nconst l = useLabels('banner', labels)")).toBe(false)
+    expect(labelsCallsWithoutOverrides("useLabels('shareDialog')")).toEqual(['shareDialog'])
+    expect(labelsCallsWithoutOverrides("useLabels('shareDialog', labels)")).toEqual([])
+  })
+})
+
+/** Physical direction utilities (`ml-`, `pr-`, `left-`, `text-right`, `border-l`, `rounded-tr-`...); use the logical ones. Centering `left-1/2` is fine. */
+const PHYSICAL_DIRECTION = /(?<![\w-])-?(?:(?:ml|mr|pl|pr|scroll-ml|scroll-mr|scroll-pl|scroll-pr)-(?=[\d[(a-z])|(?:left|right)-(?=[\d[(]|full|px)(?!1\/2)|float-(?:left|right)\b|origin-(?:top-)?(?:left|right)\b|border-[lr](?=[\s"'`-])|(?<!rtl:)text-(?:left|right)\b|rounded-(?:l|r|tl|tr|bl|br)(?=[\s"'`-]))/g
+
+function physicalDirection(code: string, exempt?: RegExp): string[] {
+  return code
+    .split('\n')
+    .filter((line) => !/^\s*(?:\/\/|\*|\/\*)/.test(line) && !exempt?.test(line))
+    .flatMap((line) => [...line.matchAll(PHYSICAL_DIRECTION)].map((m) => m[0]))
+}
+
+/** Lines that are physical on purpose, per file (a regex over the line), each with the reason. */
+const physicalDirectionExceptions: Record<string, RegExp> = {
+  // Drawer side="left" | "right" is a physical API
+  'dialog.tsx': /^\s*(?:left|right):|^\s+'inset-y-0 (?:left|right)-0 /,
+}
+
+describe('physical direction guard rejects a bad fixture', () => {
+  it('flags physical utilities and accepts logical ones and centering', () => {
+    expect(physicalDirection('className="ml-2 pr-3 text-right -left-1 border-l rounded-tr-card left-full right-px float-left origin-right"')).toHaveLength(10)
+    expect(physicalDirection('className="ms-2 pe-3 text-end -start-1 border-s rounded-ee-card left-1/2 -translate-x-1/2"')).toEqual([])
+  })
+})
+
 // ---------------------------------------------------------------- real checks
 
 describe('packages/ui/src', () => {
@@ -237,6 +300,24 @@ describe('packages/ui/src', () => {
 
   it('imports no banned package', () => {
     const hits = files.flatMap((f) => bannedImports(f.code).map((s) => `${f.rel}: ${s}`))
+    expect(hits).toEqual([])
+  })
+
+  it('declares onChange only for events, never values', () => {
+    expect(files.flatMap((f) => valueOnChange(f.code).map((s) => `${f.rel}: ${s}`))).toEqual([])
+  })
+
+  it('passes `labels` to every useLabels call', () => {
+    expect(files.flatMap((f) => labelsCallsWithoutOverrides(f.code).filter((ns) => !noOverridesExceptions[f.rel]?.includes(ns)).map((ns) => `${f.rel}: ${ns}`))).toEqual([])
+  })
+
+  it('gives every component that calls useLabels a `labels` prop', () => {
+    expect(files.filter((f) => !labelsPropExceptions.has(f.rel) && lacksLabelsProp(f.code)).map((f) => f.rel)).toEqual([])
+  })
+
+  it('uses logical direction utilities (RTL), except the allow-listed physical lines', () => {
+    const hits = files
+      .flatMap((f) => physicalDirection(f.code, physicalDirectionExceptions[f.rel]).map((s) => `${f.rel}: ${s}`))
     expect(hits).toEqual([])
   })
 

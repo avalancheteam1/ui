@@ -2,18 +2,23 @@
 
 import type { ComponentProps } from 'react'
 import { Button } from './button'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export interface ErrorBannerProps extends ComponentProps<'div'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'errorBanner'>
   /** Shows a retry button when set. */
   onRetry?: () => void
+  /**
+   * @deprecated Use `labels.retry`.
+   */
   retryLabel?: string
 }
 
 /** Inline error strip. Put the message in children; renders nothing while children are empty, so `<ErrorBanner>{error}</ErrorBanner>` can stay mounted. */
-export function ErrorBanner({ onRetry, retryLabel, className, children, ...props }: ErrorBannerProps) {
-  const l = useLabels('errorBanner', { retry: retryLabel })
+export function ErrorBanner({ onRetry, retryLabel, labels: labelOverrides, className, children, ...props }: ErrorBannerProps) {
+  const l = useLabels('errorBanner', labelOverrides, { retry: retryLabel })
   if (children == null || children === false || children === '') return null
   return (
     <div

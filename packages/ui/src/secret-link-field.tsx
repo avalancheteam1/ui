@@ -58,7 +58,7 @@ export function SecretLinkField({ url, onCreate, onRegenerate, onDisable, labels
           </Button>
         ) : (
           <>
-            <CopyField value={url} label={l.link} copyLabel={l.copy} />
+            <CopyField value={url} labels={{ value: l.link, copy: l.copy }} />
             <div className="flex flex-wrap gap-2">
               <ConfirmDialog
                 title={l.regenerateTitle}

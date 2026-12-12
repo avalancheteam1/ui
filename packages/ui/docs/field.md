@@ -9,7 +9,7 @@ Wires label, description and error to the one control inside it (`id`, `aria-des
 | `label` | `ReactNode` | Required |
 | `description` | `ReactNode` | Help text |
 | `hint` | `ReactNode` | Longer explanation behind an info button next to the label (`aria-expanded`) |
-| `hintLabel` | `string` | Accessible name of the info button, default `More information` |
+| `hintLabel` | `string` | Accessible name of the info button, default `More information` Deprecated: use `labels.hint`. |
 | `error` | `ReactNode` | Error message; marks the control invalid |
 | `hideLabel` | `boolean` | Label stays for assistive tech, visually hidden |
 | `optional` | `boolean` | Muted "optional" marker after the label (text from `useLabels('field')`) |
@@ -17,6 +17,7 @@ Wires label, description and error to the one control inside it (`id`, `aria-des
 | `name` | `string` | Passed to the control as `name`; also looks up `FieldErrorsContext` |
 | `required`, `disabled` | `boolean` | |
 | `children` | `ReactNode` | One Input, Textarea or Select |
+| `labels` | `LabelsOf<'field'>` | Per-instance strings (keys `optional`). |
 
 ```tsx
 <Field label="Username" description="Letters and numbers only." error={error}><Input /></Field>
@@ -40,3 +41,5 @@ Library pickers (Select, Combobox, SearchSelect, CountrySelect, ...) read the Fi
 - `FieldErrorsContext`: `Record<string, ReactNode> | null`. A Field with a `name` and no own `error` shows `errors[name]`.
 
 Two controls in one Field share one id and log a dev warning.
+
+`labels` overrides the strings of this component per instance (keys `optional`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `hintLabel` (use `labels.hint`).

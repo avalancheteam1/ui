@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ComponentProps, type DragEvent
 import { ArrowRightLeft } from 'lucide-react'
 import { IconButton } from './icon-button'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from './menu'
-import { cn } from './utils'
+import { cn, isRtl } from './utils'
 import { useLabels } from './labels'
 
 const dots = { neutral: 'bg-tone-neutral', info: 'bg-tone-info', success: 'bg-tone-success', warning: 'bg-tone-warning', danger: 'bg-tone-danger' }
@@ -102,8 +102,8 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
     }
     if (e.key === ' ') {
       e.preventDefault()
-      drop(item.id, columns[kb.col]!.id, kb.index)
-      setAnnounce(l.dropped(where(kb.col, kb.index, item.id)))
+      drop(kb.id, columns[kb.col]!.id, kb.index)
+      setAnnounce(l.dropped(where(kb.col, kb.index, kb.id)))
       setKb(null)
     } else if (e.key === 'Escape') {
       e.preventDefault()
@@ -112,13 +112,14 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
     } else if (e.key.startsWith('Arrow')) {
       e.preventDefault()
       let { col: c, index: i } = kb
-      if (e.key === 'ArrowLeft') c = Math.max(0, c - 1)
-      if (e.key === 'ArrowRight') c = Math.min(columns.length - 1, c + 1)
+      const back = isRtl(e.currentTarget) ? 'ArrowRight' : 'ArrowLeft'
+      if (e.key === back) c = Math.max(0, c - 1)
+      if (e.key === (back === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft')) c = Math.min(columns.length - 1, c + 1)
       if (e.key === 'ArrowUp') i -= 1
       if (e.key === 'ArrowDown') i += 1
-      i = Math.min(Math.max(0, i), others(columns[c]!.id, item.id).length)
-      setKb({ id: item.id, col: c, index: i })
-      setAnnounce(l.moved(where(c, i, item.id)))
+      i = Math.min(Math.max(0, i), others(columns[c]!.id, kb.id).length)
+      setKb({ id: kb.id, col: c, index: i })
+      setAnnounce(l.moved(where(c, i, kb.id)))
     }
   }
 
@@ -137,7 +138,12 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
       if (drag) e.preventDefault()
     },
     onDrop: (e: DragEvent) => {
-      if (!drag || drag === item.id) return
+      // Dropped on itself: nothing moves, and the column's onDrop must not send it to the end.
+      if (drag === item.id) {
+        e.preventDefault()
+        return e.stopPropagation()
+      }
+      if (!drag) return
       e.preventDefault()
       e.stopPropagation()
       drop(drag, item.columnId, others(item.columnId, drag).findIndex((i) => i.id === item.id))
@@ -181,8 +187,8 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
               <div className="min-w-0 flex-1">
                 <h3 className="flex items-center gap-2 text-sm font-medium text-fg-strong">
                   <span aria-hidden="true" className={cn('size-2 rounded-pill', dots[col.tone ?? 'neutral'])} />
-                  {col.title}
-                  <span className="ml-auto rounded-chip bg-surface-2 px-2 text-xs text-fg-muted">{colItems.length}</span>
+                  <span>{col.title}</span>
+                  <span className="ms-auto rounded-chip bg-surface-2 px-2 text-xs text-fg-muted">{colItems.length}</span>
                 </h3>
                 {col.meta != null && <div className="mt-1 text-xs text-fg-muted">{col.meta}</div>}
               </div>
@@ -209,7 +215,7 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
                   {moveMenu && columns.length > 1 && (
                     // Keep pointer and keys on the menu from starting a drag or the keyboard pick-up.
                     <span role="presentation"
-                      className="absolute top-1 right-1 opacity-0 group-focus-within/card:opacity-100 group-hover/card:opacity-100 pointer-coarse:opacity-100 max-sm:opacity-100"
+                      className="absolute top-1 end-1 opacity-0 group-focus-within/card:opacity-100 group-hover/card:opacity-100 pointer-coarse:opacity-100 max-sm:opacity-100"
                       onKeyDown={(e) => e.stopPropagation()}
                       onPointerDown={(e) => e.stopPropagation()}
                     >

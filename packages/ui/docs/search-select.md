@@ -9,3 +9,5 @@ Select button that opens a popup with its own search box (use for long lists). S
 ```tsx
 <SearchSelect aria-label="Timezone" options={zones} value={zone} onValueChange={setZone} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `search`, `searchPlaceholder`, `clear`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `searchPlaceholder` (use `labels.searchPlaceholder`), `searchLabel` (use `labels.search`), `clearLabel` (use `labels.clear`).

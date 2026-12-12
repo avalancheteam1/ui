@@ -11,7 +11,7 @@ import { SectionLabel } from './section-label'
 import { controlClasses, useFieldGroupProps } from './field'
 import { HiddenInput } from './internal/hidden-input'
 import { useControlled } from './internal/use-controlled'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 
@@ -44,7 +44,7 @@ export interface MultiSelectFilterProps {
   disabled?: boolean
   /** Form field name (or from the surrounding `<Field name>`); one entry per selected value is submitted. */
   name?: string
-  labels?: { search?: string; empty?: ReactNode; clear?: string }
+  labels?: LabelsOf<'multiSelectFilter'>
   className?: string
 }
 
@@ -79,10 +79,7 @@ export function MultiSelectFilter({
   labels,
   className,
 }: MultiSelectFilterProps) {
-  const l = useLabels('multiSelectFilter', {
-    search: labels?.search,
-    clear: labels?.clear,
-  })
+  const l = useLabels('multiSelectFilter', labels)
   const [current, setCurrent] = useControlled(value, defaultValue, onValueChange)
   const [wired, inField] = useFieldGroupProps({ disabled, name })
   const [open, setOpen] = useState(false)
@@ -118,7 +115,7 @@ export function MultiSelectFilter({
           inField
             ? cn(
                 controlClasses,
-                'flex cursor-pointer items-center justify-between gap-2 px-3 text-left text-sm',
+                'flex cursor-pointer items-center justify-between gap-2 px-3 text-start text-sm',
                 size === 'sm' ? 'h-control-sm' : 'h-control-md',
                 className,
               )
@@ -143,7 +140,7 @@ export function MultiSelectFilter({
                   type="button"
                   aria-pressed={p === preset}
                   onClick={() => set(p.value, true)}
-                  className="-mx-2 flex cursor-pointer items-center justify-between gap-2 rounded-chip px-2 py-1.5 text-left hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
+                  className="-mx-2 flex cursor-pointer items-center justify-between gap-2 rounded-chip px-2 py-1.5 text-start hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   {p.label}
                   {p === preset && <Check aria-hidden="true" className="size-4 text-fg-accent" />}
@@ -151,7 +148,7 @@ export function MultiSelectFilter({
               ))}
             </div>
           )}
-          {groups.length === 0 && <p className="text-fg-muted">{labels?.empty ?? l.empty}</p>}
+          {groups.length === 0 && <p className="text-fg-muted">{l.empty}</p>}
           {groups.map(([group, items]) => (
             <div key={group ?? ''} className="mb-3 last:mb-0">
               {group && (

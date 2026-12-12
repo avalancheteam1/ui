@@ -21,12 +21,16 @@ export interface DetailListProps extends ComponentProps<'dl'> {
   layout?: Layout
 }
 
-/** Label/value pairs as a description list. Layout follows the list's own width (container query), so it works in drawers and cards. */
+/** Label/value pairs as a description list. Layout follows the list's own width (container query for `rows`, grid tracks for `grid`), so it works in drawers and cards. */
 export function DetailList({ items, layout = 'rows', className, children, ...props }: DetailListProps) {
   return (
     <dl
       {...props}
-      className={cn('@container', layout === 'rows' ? 'divide-y divide-border' : 'grid gap-x-6 gap-y-3 @md:grid-cols-2', className)}
+      className={cn(
+        // `rows` items query the list as a container. `grid`: tracks of at least half the width (minus half the gap) never fit more than two, and one below about 28rem.
+        layout === 'rows' ? '@container divide-y divide-border' : 'grid grid-cols-[repeat(auto-fill,minmax(max(13.25rem,calc(50%-0.75rem)),1fr))] gap-x-6 gap-y-3',
+        className,
+      )}
     >
       <LayoutContext value={layout}>
         {items?.map((item, i) => (

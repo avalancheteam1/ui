@@ -7,3 +7,5 @@
 ```tsx
 <RemovableChip onRemove={() => remove('defi')}>Defi</RemovableChip>
 ```
+
+`labels` overrides the strings of this component per instance (keys `removeItem`, `remove`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat alias: `removeLabel` (use `labels.removeItem` for text chips and `labels.remove` otherwise).

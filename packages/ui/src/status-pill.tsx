@@ -1,3 +1,4 @@
+import { textRuns } from './button'
 import { Badge, type BadgeProps } from './badge'
 
 export interface StatusPillProps extends BadgeProps {
@@ -19,7 +20,7 @@ export function StatusPill({ dot, pulse, children, ...props }: StatusPillProps) 
           <span className="relative size-1.5 rounded-full bg-current" />
         </span>
       )}
-      {children}
+      {textRuns(children)}
     </Badge>
   )
 }

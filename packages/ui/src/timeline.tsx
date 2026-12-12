@@ -2,7 +2,7 @@
 
 import type { ComponentProps, ReactNode } from 'react'
 import { useLocale } from './labels'
-import { cn } from './utils'
+import { cn, formatDateTime, toIso } from './utils'
 
 const tones = {
   neutral: 'bg-tone-neutral-soft text-tone-neutral',
@@ -31,7 +31,7 @@ export interface TimelineProps extends Omit<ComponentProps<'ol'>, 'children'> {
   compact?: boolean
 }
 
-const defaultFormat = (d: Date, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(d)
+const defaultFormat = (d: Date, locale: string) => formatDateTime(d, { locale })
 
 /** Vertical feed of dated items with tinted icon tiles joined by a line. */
 export function Timeline({ items, formatAt, compact = false, className, ...props }: TimelineProps) {
@@ -43,7 +43,7 @@ export function Timeline({ items, formatAt, compact = false, className, ...props
         return (
           <li key={item.id} className={cn('relative flex gap-3', i < items.length - 1 && (compact ? 'pb-4' : 'pb-6'))}>
             {i < items.length - 1 && (
-              <span aria-hidden="true" className={cn('absolute top-0 bottom-0 w-px bg-border', compact ? 'left-3' : 'left-4')} />
+              <span aria-hidden="true" className={cn('absolute top-0 bottom-0 w-px bg-border', compact ? 'start-3' : 'start-4')} />
             )}
             <span
               aria-hidden="true"
@@ -58,8 +58,8 @@ export function Timeline({ items, formatAt, compact = false, className, ...props
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <div className="font-medium text-fg-strong">{item.title}</div>
-                <time dateTime={at.toISOString()} suppressHydrationWarning className="text-xs text-fg-muted">
-                  {formatAt ? formatAt(at) : defaultFormat(at, locale)}
+                <time dateTime={toIso(at)} suppressHydrationWarning className="text-xs text-fg-muted">
+                  {toIso(at) ? (formatAt ? formatAt(at) : defaultFormat(at, locale)) : ''}
                 </time>
               </div>
               {item.body && <div className="mt-0.5 text-sm text-fg">{item.body}</div>}

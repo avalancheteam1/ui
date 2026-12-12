@@ -2,10 +2,12 @@
 
 import type { ComponentProps } from 'react'
 import { Avatar, type AvatarProps } from './avatar'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export interface AvatarGroupProps extends ComponentProps<'div'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'avatarGroup'>
   people: { name: string; src?: string | null }[]
   /** Avatars shown before the rest collapse into "+N". Defaults to 4. */
   max?: number
@@ -15,8 +17,8 @@ export interface AvatarGroupProps extends ComponentProps<'div'> {
 }
 
 /** Overlapping row of avatars with a "+N" bubble. One accessible name for the whole group. */
-export function AvatarGroup({ people, max = 4, size = 'md', label, className, ...props }: AvatarGroupProps) {
-  const labels = useLabels('avatarGroup', label && { label })
+export function AvatarGroup({ people, max = 4, size = 'md', label, labels: labelOverrides, className, ...props }: AvatarGroupProps) {
+  const labels = useLabels('avatarGroup', labelOverrides, label ? { label } : undefined)
   const shown = people.slice(0, max)
   const more = people.length - shown.length
   const ring = 'ring-2 ring-surface'
@@ -34,7 +36,7 @@ export function AvatarGroup({ people, max = 4, size = 'md', label, className, ..
             ring,
           )}
         >
-          +{more}
+          <span key={more}>+{more}</span>
         </span>
       )}
     </div>

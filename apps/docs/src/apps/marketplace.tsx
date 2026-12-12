@@ -863,7 +863,7 @@ function PluginDetails({ plugin: p, onInstall }: { plugin: Plugin; onInstall: ()
         ]}
       />
 
-      <CopyField label="Install command" copyLabel="Copy install command" value={`kiln plugin add ${slug(p.name)}`} />
+      <CopyField label="Install command" labels={{ copy: 'Copy install command' }} value={`kiln plugin add ${slug(p.name)}`} />
 
       <ModalFooter>
         <QrCodeDialog

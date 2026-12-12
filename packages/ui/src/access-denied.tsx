@@ -3,10 +3,12 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { Button } from './button'
 import { Heading } from './heading'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export interface AccessDeniedProps extends Omit<ComponentProps<'div'>, 'title'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'accessDenied'>
   title?: ReactNode
   description?: ReactNode
   /** Back button as a plain button. */
@@ -15,6 +17,9 @@ export interface AccessDeniedProps extends Omit<ComponentProps<'div'>, 'title'> 
   backHref?: string
   /** Custom link element for client-side routing, e.g. `<RouterLink to="/" />`. Replaces the default `<a href={backHref}>`; `backHref` still decides whether a link shows. */
   backRender?: ReactElement
+  /**
+   * @deprecated Use `labels.back`.
+   */
   backLabel?: string
   /** Decorative icon above the title, e.g. a lock. */
   icon?: ReactNode
@@ -30,12 +35,13 @@ export function AccessDenied({
   backHref,
   backRender,
   backLabel,
+  labels: labelOverrides,
   icon,
   titleAs = 'h1',
   className,
   ...props
 }: AccessDeniedProps) {
-  const l = useLabels('accessDenied', { back: backLabel })
+  const l = useLabels('accessDenied', labelOverrides, { back: backLabel })
   if (title === undefined) title = l.title
   if (description === undefined) description = l.description
   return (

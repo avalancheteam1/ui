@@ -51,7 +51,7 @@ export function ControlledExample() {
   return (
     <div className="flex w-full flex-col gap-2">
       <p className="text-sm text-fg-muted">
-        sort: {sort ? `${sort.key} ${sort.dir}` : 'none'}, search: "{search}", page: {page}
+        sort: <span>{sort ? `${sort.key} ${sort.dir}` : 'none'}</span>, search: &quot;<span>{search}</span>&quot;, page: <span>{page}</span>
       </p>
       <DataTable
         columns={columns}

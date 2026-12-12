@@ -7,3 +7,5 @@ Inline message strip. `tone` is `neutral`, `info` (default), `success`, `warning
 ```tsx
 <Banner tone="warning" title="Maintenance" onDismiss={close}>Saturday 02:00 UTC.</Banner>
 ```
+
+`labels` overrides the strings of this component per instance (keys `dismiss`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `dismissLabel` (use `labels.dismiss`).

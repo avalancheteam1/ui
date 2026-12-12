@@ -23,7 +23,7 @@ export function MenuTrigger({ className, ...props }: ComponentProps<typeof BaseM
 }
 
 export interface MenuContentProps extends ComponentProps<typeof BaseMenu.Popup> {
-  side?: 'top' | 'right' | 'bottom' | 'left'
+  side?: 'top' | 'right' | 'bottom' | 'left' | 'inline-start' | 'inline-end'
   align?: 'start' | 'center' | 'end'
   sideOffset?: number
 }
@@ -47,7 +47,7 @@ export function MenuContent({ side = 'bottom', align = 'start', sideOffset = 6, 
 }
 
 const itemClasses =
-  'flex min-h-control-sm w-full cursor-pointer items-center gap-2 rounded-chip px-3 py-1.5 text-left outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[highlighted]:bg-surface-hover data-[highlighted]:text-fg-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus'
+  'flex min-h-control-sm w-full cursor-pointer items-center gap-2 rounded-chip px-3 py-1.5 text-start outline-none select-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[highlighted]:bg-surface-hover data-[highlighted]:text-fg-strong focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus'
 
 const toneClasses = { default: '', danger: 'text-tone-danger data-[highlighted]:bg-tone-danger-soft data-[highlighted]:text-tone-danger' }
 
@@ -96,7 +96,7 @@ export function MenuRadioItem({ className, children, ...props }: ComponentProps<
   )
 }
 
-/** Nested menu root: `<MenuSubmenu><MenuSubmenuTrigger>More</MenuSubmenuTrigger><MenuContent side="right">...</MenuContent></MenuSubmenu>`. */
+/** Nested menu root: `<MenuSubmenu><MenuSubmenuTrigger>More</MenuSubmenuTrigger><MenuContent side="inline-end">...</MenuContent></MenuSubmenu>`. */
 export const MenuSubmenu = BaseMenu.SubmenuRoot
 
 /** Item that opens a submenu (hover, click, ArrowRight). */
@@ -104,7 +104,7 @@ export function MenuSubmenuTrigger({ className, children, ...props }: ComponentP
   return (
     <BaseMenu.SubmenuTrigger {...props} className={cn(itemClasses, 'data-[popup-open]:bg-surface-hover', className)}>
       {children}
-      <ChevronRight aria-hidden="true" className="ml-auto size-4 text-fg-muted" />
+      <ChevronRight aria-hidden="true" className="ms-auto size-4 text-fg-muted rtl:-scale-x-100" />
     </BaseMenu.SubmenuTrigger>
   )
 }

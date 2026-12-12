@@ -7,12 +7,14 @@ import { IconButton } from './icon-button'
 import { Input, type InputProps } from './input'
 import { isComposing } from './internal/is-composing'
 import { useControlled } from './internal/use-controlled'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { useDebounce } from './search-input/debounce'
 import { Spinner } from './spinner'
 import { cn } from './utils'
 
-export interface SearchInputProps extends Omit<InputProps, 'type' | 'value' | 'defaultValue'> {
+export interface SearchInputProps extends Omit<InputProps, 'type' | 'value' | 'defaultValue' | 'labels'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'searchInput'>
   value?: string
   defaultValue?: string
   /** Called with the new text on typing and with `''` when cleared. */
@@ -28,9 +30,15 @@ export interface SearchInputProps extends Omit<InputProps, 'type' | 'value' | 'd
   noun?: string
   /** Shows a spinner in place of the clear button. */
   loading?: boolean
-  /** Accessible name of the clear button. */
+  /**
+   * Accessible name of the clear button.
+   * @deprecated Use `labels.clear`.
+   */
   clearLabel?: string
-  /** Accessible name of the spinner. */
+  /**
+   * Accessible name of the spinner.
+   * @deprecated Use `labels.loading`.
+   */
   loadingLabel?: string
 }
 
@@ -49,13 +57,14 @@ export function SearchInput({
   loading = false,
   clearLabel,
   loadingLabel,
+  labels: labelOverrides,
   noun,
   className,
   ref,
   ...props
 }: SearchInputProps) {
   const inField = useInField()
-  const l = useLabels('searchInput', {
+  const l = useLabels('searchInput', labelOverrides, {
     clear: clearLabel,
     loading: loadingLabel,
   })
@@ -70,7 +79,7 @@ export function SearchInput({
 
   return (
     <div className={cn('relative w-full', className)}>
-      <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-muted" />
+      <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-fg-muted" />
       <Input
         aria-label={inField ? undefined : (props.placeholder ?? (noun ? l.nounName(noun) : l.name))}
         placeholder={noun ? l.noun(noun) : l.search}
@@ -90,11 +99,11 @@ export function SearchInput({
           if (onSearch && e.key === 'Enter' && !isComposing(e)) debounce(() => onSearch(e.currentTarget.value), true)
           onKeyDown?.(e)
         }}
-        className="pr-11 pl-9 [&::-webkit-search-cancel-button]:appearance-none"
+        className="pe-11 ps-9 [&::-webkit-search-cancel-button]:appearance-none"
       />
-      <span className="absolute inset-y-0 right-1.5 flex items-center">
+      <span className="absolute inset-y-0 end-1.5 flex items-center">
         {loading ? (
-          <Spinner size="sm" label={l.loading} className="mr-1.5 text-fg-muted" />
+          <Spinner size="sm" label={l.loading} className="me-1.5 text-fg-muted" />
         ) : (
           current && (
             <IconButton

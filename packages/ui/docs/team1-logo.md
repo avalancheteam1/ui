@@ -20,3 +20,5 @@ Pick a variant by background as the brand guide says: `*_ALTERNATIVE` (one colou
 <a href="/" aria-label="team1 Ecosystem Hub, home"><Team1Wordmark title="" label="Hub" className="h-7" /></a>
 <Team1AppIcon className="h-12" />
 ```
+
+`labels` overrides the strings of this component per instance (keys `title`; precedence: defaults, `LabelsProvider`, `labels`).

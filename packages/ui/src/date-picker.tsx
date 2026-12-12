@@ -2,7 +2,8 @@
 
 import { useRef, useState } from 'react'
 import { Button } from './button'
-import { CalendarGrid, DateInput, PickerShell, localeWeekStart, sameDay, startOfDay, toInputValue, useCalendarFocus } from './date-range-picker/calendar'
+import { CalendarGrid, DateInput, PickerShell, localeWeekStart, sameDay, startOfDay, toInputValue, validDate, useCalendarFocus } from './date-range-picker/calendar'
+import { formatDate } from './utils'
 import { useControlled } from './internal/use-controlled'
 import { useExplicitLocale, useLabels, useLocale } from './labels'
 
@@ -63,11 +64,12 @@ export function DatePicker({
   const locale = localeProp ?? ctxLocale
   const ctxExplicit = useExplicitLocale()
   const explicitLocale = localeProp ?? ctxExplicit
-  const [value, set] = useControlled<Date | null>(valueProp, defaultValue, onValueChange)
+  const [rawValue, set] = useControlled<Date | null>(valueProp, defaultValue, onValueChange)
+  const value = validDate(rawValue) ?? null
   const [open, setOpen] = useState(false)
   const min = minProp && startOfDay(minProp)
   const max = maxProp && startOfDay(maxProp)
-  const [focus, setFocus] = useCalendarFocus(startOfDay(value ?? defaultMonth ?? new Date()), min, max)
+  const [focus, setFocus] = useCalendarFocus(startOfDay(value ?? validDate(defaultMonth) ?? new Date()), min, max)
   const gridRef = useRef<HTMLTableElement>(null)
 
   return (
@@ -77,7 +79,7 @@ export function DatePicker({
         if (next && value) setFocus(startOfDay(value))
         setOpen(next)
       }}
-      text={value ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(value) : labels.placeholder}
+      text={value ? formatDate(value, { locale }) || labels.placeholder : labels.placeholder}
       hasValue={!!value}
       disabled={disabled}
       aria-label={ariaLabel}

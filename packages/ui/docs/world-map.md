@@ -20,7 +20,8 @@ Dotted (or outlined) world map with value colouring, markers for areas (chapters
 | `wheelZoom` | `boolean` | Default true: Ctrl/⌘ + wheel and trackpad pinch zoom. `false` turns that off too |
 | `decorative` | `boolean` | Static picture: no interaction, hidden from screen readers |
 | `countryNames` | `Record<string, string>` | Name overrides |
-| `aria-label`, `zoomInLabel`, `zoomOutLabel`, `resetViewLabel`, `closeLabel`, `wheelHintLabel`, `selectCountryLabel` | `string` | `selectCountryLabel` names the keyboard country picker (shown on focus; needs `values` and `onSelect`) |
+| `aria-label`, `zoomInLabel`, `zoomOutLabel`, `resetViewLabel`, `closeLabel`, `wheelHintLabel`, `selectCountryLabel` | `string` | `selectCountryLabel` names the keyboard country picker (shown on focus; needs `values` and `onSelect`, or `pinOnClick`; with `pinOnClick` it lists every country that can be pinned, and the next Tab stop is the pinned card). Deprecated: `wheelHintLabel` (use `labels.wheelHintMac` and `labels.wheelHintOther`); `zoomInLabel` (use `labels.zoomIn`); `zoomOutLabel` (use `labels.zoomOut`); `resetViewLabel` (use `labels.reset`); `closeLabel` (use `labels.close`); `selectCountryLabel` (use `labels.selectCountry`). |
+| `labels` | `LabelsOf<'worldMap'>` | Per-instance strings (keys `label`, `zoomIn`, `zoomOut`, `reset`, `close`, `selectCountry`, `wheelHintMac`, `wheelHintOther`). |
 
 Scrolling: a plain mouse wheel or trackpad scroll always scrolls the page, also when zoomed in, and briefly shows "Hold Ctrl (⌘) and scroll to zoom". On touch, vertical swipes scroll the page; horizontal drags pan, two fingers pinch and pan. So the map never traps scrolling.
 
@@ -43,3 +44,5 @@ Keyboard: focus the map, `+`/`-` zoom, arrows pan, `0` resets, Escape deselects.
 ```
 
 Ceiling: `focus` zooms the precomputed world grid (max 8x), so a region map is coarser than a fresh projection and regions across the date line stay split.
+
+`labels` overrides the strings of this component per instance (keys `label`, `zoomIn`, `zoomOut`, `reset`, `close`, `selectCountry`, `wheelHintMac`, `wheelHintOther`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `wheelHintLabel` (use `labels.wheelHintMac` and `labels.wheelHintOther`), `zoomInLabel` (use `labels.zoomIn`), `zoomOutLabel` (use `labels.zoomOut`), `resetViewLabel` (use `labels.reset`), `closeLabel` (use `labels.close`), `selectCountryLabel` (use `labels.selectCountry`).

@@ -56,9 +56,10 @@ export function ShareDialog({
   open,
   defaultOpen,
   onOpenChange,
+  labels,
   ...body
 }: ShareDialogProps) {
-  const l = useLabels('shareDialog')
+  const l = useLabels('shareDialog', labels)
   return (
     <Dialog
       trigger={trigger}
@@ -69,7 +70,7 @@ export function ShareDialog({
       description={description}
       size="lg"
     >
-      <ShareBody url={url} {...body} />
+      <ShareBody url={url} labels={labels} {...body} />
     </Dialog>
   )
 }
@@ -90,7 +91,7 @@ function ShareBody({
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
   return (
     <>
-      <CopyField value={url} label={labels.link} copyLabel={labels.copy} copiedLabel={labels.copied} failedLabel={labels.copyFailed} />
+      <CopyField value={url} labels={{ value: labels.link, copy: labels.copy }} copiedLabel={labels.copied} failedLabel={labels.copyFailed} />
       {(canShare || qr) && (
         <div className="flex flex-wrap gap-2">
           {canShare && (

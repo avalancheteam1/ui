@@ -21,11 +21,13 @@ export interface DateTileProps extends Omit<ComponentProps<'div'>, 'children'> {
 /** Calendar-leaf tile with month abbreviation and day number. Presentational; the full date is the accessible name. */
 export function DateTile({ date, size = 'md', weekday, accent, locale, className, ...props }: DateTileProps) {
   const s = sizes[size]
-  const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, o).format(date)
+  const valid = !Number.isNaN(date.getTime())
+  const fmt = (o: Intl.DateTimeFormatOptions) => (valid ? new Intl.DateTimeFormat(locale, o).format(date) : '')
   return (
     <div
-      role="img"
-      aria-label={fmt({ dateStyle: 'full' })}
+      role={valid ? 'img' : undefined}
+      aria-hidden={valid ? undefined : true}
+      aria-label={fmt({ dateStyle: 'full' }) || undefined}
       {...props}
       className={cn('inline-flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-card border border-border bg-surface-2 text-center leading-none', s.box, className)}
     >
@@ -33,7 +35,7 @@ export function DateTile({ date, size = 'md', weekday, accent, locale, className
         {fmt({ month: 'short' })}
       </span>
       <span aria-hidden="true" className={cn('mt-0.5 font-heading font-medium text-fg-strong', s.day)}>
-        {date.getDate()}
+        {valid ? date.getDate() : ''}
       </span>
       {weekday && size === 'md' && (
         <span aria-hidden="true" className="mt-0.5 text-[0.625rem] text-fg-muted">

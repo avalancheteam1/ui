@@ -28,8 +28,8 @@ export function AccordionItem({ title, headingLevel = 'h3', children, className,
   return (
     <BaseAccordion.Item {...props} className={className}>
       <BaseAccordion.Header render={headingLevel === 'h2' ? <h2 /> : headingLevel === 'h4' ? <h4 /> : undefined} className="m-0">
-        <BaseAccordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-fg-strong transition-colors duration-(--t1-duration) ease-t1 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:-outline-offset-2">
-          {title}
+        <BaseAccordion.Trigger className="group flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-start text-sm font-medium text-fg-strong transition-colors duration-(--t1-duration) ease-t1 hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:-outline-offset-2">
+          <span>{title}</span>
           <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-fg-muted transition-transform duration-(--t1-duration) group-data-[panel-open]:rotate-180 motion-reduce:transition-none" />
         </BaseAccordion.Trigger>
       </BaseAccordion.Header>

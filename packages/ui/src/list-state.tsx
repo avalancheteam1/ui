@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 import { EmptyState } from './empty-state'
 import { LoadError } from './load-error'
@@ -18,7 +18,10 @@ export interface ListStateProps {
   emptyState?: ReactNode
   /** Title of the default EmptyState. */
   emptyTitle?: ReactNode
+  /** @deprecated Use `labels.loading`. */
   loadingLabel?: string
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'listState'>
   /** Bordered card frame around the list, dashed around the empty state. */
   frame?: boolean
   children?: ReactNode
@@ -33,10 +36,11 @@ export function ListState({
   emptyState,
   emptyTitle,
   loadingLabel,
+  labels: labelOverrides,
   frame = false,
   children,
 }: ListStateProps) {
-  const l = useLabels('listState', { loading: loadingLabel })
+  const l = useLabels('listState', labelOverrides, { loading: loadingLabel })
   if (loading) {
     return (
       <div className="flex justify-center py-12">
@@ -63,7 +67,7 @@ export interface SelectionBarProps {
    * the list runs past it, so it stays reachable and never covers rows. `false` renders it plainly inline.
    */
   floating?: boolean
-  labels?: Partial<{ selected: (count: number) => ReactNode; clear: string }>
+  labels?: LabelsOf<'listState'>
   /** Position or offset overrides, e.g. `bottom-20 sm:bottom-6` above a mobile bottom nav. */
   className?: string
   /** Bulk actions for the selection. */

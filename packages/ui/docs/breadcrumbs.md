@@ -10,3 +10,5 @@
   renderLink={(item, props) => <RouterLink to={props.href} className={props.className}>{props.children}</RouterLink>}
 />
 ```
+
+`labels` overrides the strings of this component per instance (keys `label`; precedence: defaults, `LabelsProvider`, `labels`).

@@ -6,6 +6,7 @@ import { Button } from './button'
 import { EmptyState } from './empty-state'
 import { IconButton } from './icon-button'
 import { useLabels, useLocale, type Team1Labels } from './labels'
+import { toIso } from './utils'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 
 export interface NotificationItem {
@@ -48,7 +49,7 @@ export function NotificationBell({ items, onOpenChange, onMarkAllRead, onSelect,
         {unread > 0 && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-1 -right-1 min-w-4 rounded-pill bg-accent px-1 text-center text-[10px] leading-4 font-semibold text-accent-fg"
+            className="pointer-events-none absolute -top-1 -end-1 min-w-4 rounded-pill bg-accent px-1 text-center text-[10px] leading-4 font-semibold text-accent-fg"
           >
             {unread > 99 ? '99+' : unread}
           </span>
@@ -67,7 +68,7 @@ export function NotificationBell({ items, onOpenChange, onMarkAllRead, onSelect,
           <ul className="flex max-h-96 flex-col overflow-y-auto">
             {items.map((item) => {
               const cls =
-                'flex w-full cursor-pointer flex-col gap-0.5 rounded-control px-2 py-2 text-left hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+                'flex w-full cursor-pointer flex-col gap-0.5 rounded-control px-2 py-2 text-start hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
               const content = (
                 <>
                   <span className="flex items-center gap-2">
@@ -75,8 +76,8 @@ export function NotificationBell({ items, onOpenChange, onMarkAllRead, onSelect,
                     <span className={item.read ? 'text-fg' : 'font-semibold text-fg-strong'}>{item.title}</span>
                   </span>
                   {item.body && <span className="text-fg-muted">{item.body}</span>}
-                  <time dateTime={item.at.toISOString()} suppressHydrationWarning className="text-xs text-fg-muted">
-                    {item.at.toLocaleString(locale)}
+                  <time dateTime={toIso(item.at)} suppressHydrationWarning className="text-xs text-fg-muted">
+                    {toIso(item.at) ? item.at.toLocaleString(locale) : ''}
                   </time>
                 </>
               )

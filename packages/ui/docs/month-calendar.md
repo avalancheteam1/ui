@@ -13,7 +13,7 @@ Month grid for events with a header (month name, previous, today, next). Each da
 | `selectedDate` | `Date` | |
 | `weekStartsOn` | `number` | 0 = Sunday ... 6; default the first weekday of an explicit locale (`locale` prop or LabelsProvider), else Monday |
 | `locale` | `string` | BCP 47 tag; default the LabelsProvider locale, then `en-US` |
-| `labels` | `{ previousMonth; nextMonth; today; more: (count) => string; less }` | English defaults |
+| `labels` | `{ previousMonth; nextMonth; today; more: (count) => string; less; dayWithEvents: (date, count) => string }` | English defaults |
 
 ```tsx
 <MonthCalendar

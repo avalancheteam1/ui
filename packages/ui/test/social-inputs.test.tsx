@@ -9,7 +9,7 @@ import { SocialLinksInput, type SocialLinkValue } from '../src/social-links-inpu
 describe('SocialHandleInput', () => {
   it('stores the canonical handle on blur and links to the profile', async () => {
     const changes: string[] = []
-    render(<SocialHandleInput platform="telegram" onChange={(v) => changes.push(v)} />)
+    render(<SocialHandleInput platform="telegram" onValueChange={(v) => changes.push(v)} />)
     const input = screen.getByLabelText('Telegram')
     await userEvent.type(input, 'https://t.me/foo')
     await userEvent.tab()
@@ -31,7 +31,7 @@ function Links({ initial }: { initial: SocialLinkValue[] }) {
   const [v, setV] = useState(initial)
   return (
     <>
-      <SocialLinksInput label="Socials" value={v} onChange={setV} />
+      <SocialLinksInput label="Socials" value={v} onValueChange={setV} />
       <output>{JSON.stringify(v)}</output>
     </>
   )

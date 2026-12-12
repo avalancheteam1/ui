@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 
 type TurnstileRenderOptions = {
   sitekey: string
@@ -70,6 +70,8 @@ function loadTurnstile(nonce?: string): Promise<void> {
 }
 
 export interface TurnstileProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'turnstile'>
   /** Your Cloudflare Turnstile site key. */
   siteKey: string
   /** Called with the token once the challenge is solved. Send it to your server for verification. */
@@ -80,7 +82,10 @@ export interface TurnstileProps {
   /** Default: the nearest `[data-theme]` ancestor (`light` / `dark`), else `dark`. `auto` follows the visitor's system setting. */
   theme?: 'light' | 'dark' | 'auto'
   size?: 'normal' | 'compact' | 'flexible'
-  /** Shown when the script cannot be loaded (ad or script blocker, network). */
+  /**
+   * Shown when the script cannot be loaded (ad or script blocker, network).
+   * @deprecated Use `labels.loadError`.
+   */
   loadErrorMessage?: string
   /** Change it (e.g. bump a counter) to throw the widget away and render a fresh one. Tokens are single-use, so do this after each submit. */
   resetKey?: string | number
@@ -98,11 +103,12 @@ export function Turnstile({
   theme,
   size = 'normal',
   loadErrorMessage,
+  labels: labelOverrides,
   resetKey,
   nonce,
   className,
 }: TurnstileProps) {
-  const l = useLabels('turnstile', { loadError: loadErrorMessage })
+  const l = useLabels('turnstile', labelOverrides, { loadError: loadErrorMessage })
   const container = useRef<HTMLDivElement>(null)
   const [loadError, setLoadError] = useState(false)
   // Latest callbacks, so inline handlers do not tear the widget down on every render.

@@ -16,8 +16,8 @@ Small Dialog around a bulk-edit field: "Applies to N selected X", then Cancel an
 | `error` | `ReactNode` | Your own error line, replaces the built-in one |
 | `applyDisabled` | `boolean` | |
 | `tone` | `'default' \| 'danger'` | Apply style |
-| `labels` | `Partial<{ summary: (count, noun) => ReactNode, apply, cancel, error }>` | `summary` replaces the whole "Applies to ..." line (localise plurals there) |
-| `closeLabel` | `string` | |
+| `labels` | `Partial<{ summary: (count, noun) => ReactNode, apply, cancel, error, close }>` | `summary` replaces the whole "Applies to ..." line (localise plurals there) |
+| `closeLabel` | `string` | Deprecated: use `labels.close` |
 | `children` | `ReactNode` | The bulk-edit field(s) |
 
 ```tsx

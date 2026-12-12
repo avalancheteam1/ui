@@ -5,10 +5,12 @@ import { useState, type ReactElement, type ReactNode } from 'react'
 import { Button } from './button'
 import { DialogPanel } from './dialog'
 import { useControlled } from './internal/use-controlled'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { ModalFooter } from './modal-footer'
 
 export interface ConfirmDialogProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'confirmDialog'>
   /** Required: the question, e.g. "Delete this item?". */
   title: ReactNode
   description?: ReactNode
@@ -23,12 +25,19 @@ export interface ConfirmDialogProps {
   onError?: (error: unknown) => void
   /** Runs when dismissed with the cancel button, Escape or the close button. */
   onCancel?: () => void
+  /**
+   * @deprecated Use `labels.confirm`.
+   */
   confirmLabel?: string
+  /**
+   * @deprecated Use `labels.cancel`.
+   */
   cancelLabel?: string
   /** Confirm button style: `danger` destructive, `success`, `warning`. */
   tone?: 'default' | 'danger' | 'success' | 'warning'
   /** Confirm button shows a spinner; the dialog cannot be dismissed meanwhile. Also on automatically while an async `onConfirm` runs. */
   loading?: boolean
+  /** @deprecated Use `labels.close`. */
   closeLabel?: string
 }
 
@@ -45,11 +54,12 @@ export function ConfirmDialog({
   onCancel,
   confirmLabel,
   cancelLabel,
+  labels: labelOverrides,
   tone = 'default',
   loading = false,
   closeLabel,
 }: ConfirmDialogProps) {
-  const l = useLabels('confirmDialog', { confirm: confirmLabel, cancel: cancelLabel })
+  const l = useLabels('confirmDialog', labelOverrides, { confirm: confirmLabel, cancel: cancelLabel, close: closeLabel })
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
   const [pending, setPending] = useState(false)
   const busy = loading || pending
@@ -79,7 +89,7 @@ export function ConfirmDialog({
   return (
     <AlertDialog.Root open={open} onOpenChange={change}>
       {trigger && <AlertDialog.Trigger render={trigger} />}
-      <DialogPanel title={title} description={description} closeLabel={closeLabel}>
+      <DialogPanel title={title} description={description} labels={{ close: l.close }}>
         <ModalFooter>
           <AlertDialog.Close render={<Button variant="secondary" disabled={busy} />}>{l.cancel}</AlertDialog.Close>
           <Button variant={tone === 'default' ? 'primary' : tone} loading={busy} onClick={confirm}>

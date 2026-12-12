@@ -7,3 +7,5 @@ Underlined accent link for running text. Renders `<a>`; pass `render={<RouterLin
 ```tsx
 <p>Read the <TextLink href="/docs">docs</TextLink> or <TextLink href="https://example.com" external>the site</TextLink>.</p>
 ```
+
+`labels` overrides the strings of this component per instance (keys `newTab`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `newTabLabel` (use `labels.newTab`).

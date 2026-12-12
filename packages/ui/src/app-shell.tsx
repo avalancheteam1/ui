@@ -51,7 +51,7 @@ export function SidebarNav({ sections, renderLink = (item, props) => <a href={it
                 title: collapsed ? item.label : undefined,
                 className: cn(
                   'relative flex h-control-md cursor-pointer items-center gap-3 rounded-control px-3 text-sm text-fg-muted transition-colors duration-(--t1-duration) ease-t1 hover:bg-surface-2 hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-                  item.active && 'bg-surface-2 text-fg-strong before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-pill before:bg-accent',
+                  item.active && 'bg-surface-2 text-fg-strong before:absolute before:inset-y-1.5 before:start-0 before:w-0.5 before:rounded-pill before:bg-accent',
                   collapsed && 'justify-center px-0',
                 ),
                 children: (
@@ -104,7 +104,7 @@ export function AppShell({ sidebar, header, footer, collapsed: collapsedProp, de
     <div className="flex h-dvh bg-surface text-fg">
       <aside
         className={cn(
-          'hidden shrink-0 flex-col gap-4 border-r border-border p-3 transition-[width] duration-(--t1-duration) ease-t1 md:flex',
+          'hidden shrink-0 flex-col gap-4 border-e border-border p-3 transition-[width] duration-(--t1-duration) ease-t1 md:flex',
           collapsed ? 'w-16' : 'w-64',
         )}
       >
@@ -132,7 +132,7 @@ export function AppShell({ sidebar, header, footer, collapsed: collapsedProp, de
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto">{children}</main>
       </div>
-      <Drawer open={drawer} onOpenChange={setDrawer} side="left" title={l.menu}>
+      <Drawer open={drawer} onOpenChange={setDrawer} side="start" title={l.menu}>
         {/* Navigating closes the drawer. */}
         <div role="presentation" className="flex flex-col gap-4" onClick={(e) => (e.target as HTMLElement).closest('a') && setDrawer(false)}>
           {sidebar}

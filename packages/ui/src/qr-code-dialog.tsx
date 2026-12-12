@@ -67,7 +67,7 @@ export function QrCodeDialog({
   labels,
   children,
 }: QrCodeDialogProps) {
-  const l = useLabels('qrCodeDialog')
+  const l = useLabels('qrCodeDialog', labels)
   return (
     <Dialog trigger={trigger} open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange} title={title ?? l.title}>
       <QrCodePanel
@@ -163,7 +163,7 @@ export function QrCodePanel({
           </TabsPanel>
         ))}
       </Tabs>
-      <p className="text-center text-xs break-all text-fg-muted">{value}</p>
+      <p translate="no" dir="ltr" className="text-center text-xs break-all text-fg-muted">{value}</p>
       <div className="flex justify-center">
         <Checkbox label={labels.transparent} checked={transparent} onCheckedChange={setTransparent} />
       </div>

@@ -861,8 +861,7 @@ function MyBookings({
                       title={p.status === 'confirmed' ? 'Cancel your booking?' : 'Leave the waitlist?'}
                       description={`Your spot in ${c.title} goes to the next person on the waitlist. You can book again while spots are left.`}
                       tone="danger"
-                      confirmLabel={p.status === 'confirmed' ? 'Cancel booking' : 'Leave waitlist'}
-                      cancelLabel="Keep it"
+                      labels={{ confirm: p.status === 'confirmed' ? 'Cancel booking' : 'Leave waitlist', cancel: 'Keep it' }}
                       onConfirm={() => onCancel(p)}
                     />
                   </div>

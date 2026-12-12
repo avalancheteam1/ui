@@ -7,3 +7,5 @@ SearchSelect over every IANA timezone (`Intl.supportedValuesOf('timeZone')`), UT
 ```tsx
 <Field label="Timezone"><TimezoneSelect value={tz} onValueChange={(v) => v && setTz(v)} /></Field>
 ```
+
+`labels` overrides the strings of this component per instance (keys `empty`, `searchPlaceholder`; plus the keys of the inner SearchSelect (`clear`, `search`, ...); precedence: defaults, `LabelsProvider`, `labels`).

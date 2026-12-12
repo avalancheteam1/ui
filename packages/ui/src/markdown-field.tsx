@@ -81,8 +81,8 @@ export function MarkdownField({
           <p>{l.help}</p>
           {maxLength !== undefined && (
             <span id={counterId} aria-live="polite" className={cn('shrink-0 tabular-nums', over && 'text-tone-danger')}>
-              {text.length.toLocaleString(locale)}/{maxLength.toLocaleString(locale)}
-              {over && ` - ${l.tooLong}`}
+              <span>{`${text.length.toLocaleString(locale)}/${maxLength.toLocaleString(locale)}`}</span>
+              {over && <span>{` - ${l.tooLong}`}</span>}
             </span>
           )}
         </div>

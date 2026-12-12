@@ -17,8 +17,8 @@ export function StatGrid({ columns: cols = 3, className, ...props }: StatGridPro
         'grid divide-y divide-border border-y border-border sm:divide-y-0',
         columns[cols],
         // Vertical hairline between neighbours in a row; lg 4-up and sm 2-up wrap, so draw it per cell.
-        '[&>*]:sm:border-l [&>*]:sm:border-border',
-        cols === 4 ? '[&>*:nth-child(2n+1)]:sm:border-l-0 [&>*:nth-child(2n+1)]:lg:border-l [&>*:nth-child(4n+1)]:lg:border-l-0' : cols === 2 ? '[&>*:nth-child(2n+1)]:sm:border-l-0' : '[&>*:nth-child(3n+1)]:sm:border-l-0',
+        '[&>*]:sm:border-s [&>*]:sm:border-border',
+        cols === 4 ? '[&>*:nth-child(2n+1)]:sm:border-s-0 [&>*:nth-child(2n+1)]:lg:border-s [&>*:nth-child(4n+1)]:lg:border-s-0' : cols === 2 ? '[&>*:nth-child(2n+1)]:sm:border-s-0' : '[&>*:nth-child(3n+1)]:sm:border-s-0',
         className,
       )}
     />
@@ -40,7 +40,7 @@ export function Stat({ value, label, className, ...props }: StatProps) {
       <dd className="font-heading text-4xl leading-none font-medium tracking-[-0.03em] text-fg-strong sm:text-5xl">
         {plus ? (
           <>
-            {value.slice(0, -1)}
+            <span>{value.slice(0, -1)}</span>
             <span className="text-accent">+</span>
           </>
         ) : (

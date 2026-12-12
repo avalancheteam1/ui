@@ -3,10 +3,12 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, useState, type ComponentProps } from 'react'
 import { IconButton } from './icon-button'
-import { useLabels } from './labels'
-import { cn } from './utils'
+import { useLabels, type LabelsOf } from './labels'
+import { cn, isRtl } from './utils'
 
 export interface ScrollRowProps extends ComponentProps<'div'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'scrollRow'>
   /** Required: names the scrollable region (it is keyboard-focusable so arrow keys scroll it). */
   'aria-label': string
 }
@@ -16,8 +18,8 @@ export interface ScrollRowProps extends ComponentProps<'div'> {
  * width (`w-[78%] sm:w-72`); they snap to the start and never shrink. The scrollbar is hidden;
  * previous/next buttons appear while the row overflows (not on touch screens, where swiping works).
  */
-export function ScrollRow({ className, ref, ...props }: ScrollRowProps) {
-  const l = useLabels('scrollRow')
+export function ScrollRow({ className, ref, labels: labelOverrides, ...props }: ScrollRowProps) {
+  const l = useLabels('scrollRow', labelOverrides)
   const el = useRef<HTMLDivElement | null>(null)
   const [edges, setEdges] = useState<{ prev: boolean; next: boolean } | null>(null)
 
@@ -26,7 +28,9 @@ export function ScrollRow({ className, ref, ...props }: ScrollRowProps) {
     if (!node) return
     const update = () => {
       const overflow = node.scrollWidth - node.clientWidth > 1
-      setEdges(overflow ? { prev: node.scrollLeft > 1, next: node.scrollLeft + node.clientWidth < node.scrollWidth - 1 } : null)
+      // In RTL scrollLeft is 0 at the start and negative after, so use its magnitude.
+      const pos = Math.abs(node.scrollLeft)
+      setEdges(overflow ? { prev: pos > 1, next: pos + node.clientWidth < node.scrollWidth - 1 } : null)
     }
     update()
     node.addEventListener('scroll', update, { passive: true })
@@ -40,7 +44,7 @@ export function ScrollRow({ className, ref, ...props }: ScrollRowProps) {
 
   const scroll = (dir: 1 | -1) =>
     el.current?.scrollBy({
-      left: dir * el.current.clientWidth * 0.8,
+      left: dir * (isRtl(el.current) ? -1 : 1) * el.current.clientWidth * 0.8,
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
     })
 
@@ -49,10 +53,10 @@ export function ScrollRow({ className, ref, ...props }: ScrollRowProps) {
       {edges && (
         <div className="flex justify-end gap-1 pointer-coarse:hidden">
           <IconButton variant="ghost" size="sm" aria-label={l.previous} disabled={!edges.prev} onClick={() => scroll(-1)}>
-            <ChevronLeft aria-hidden="true" className="size-4" />
+            <ChevronLeft aria-hidden="true" className="size-4 rtl:-scale-x-100" />
           </IconButton>
           <IconButton variant="ghost" size="sm" aria-label={l.next} disabled={!edges.next} onClick={() => scroll(1)}>
-            <ChevronRight aria-hidden="true" className="size-4" />
+            <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
           </IconButton>
         </div>
       )}

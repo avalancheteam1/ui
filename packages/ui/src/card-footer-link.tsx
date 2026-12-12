@@ -18,8 +18,8 @@ export function CardFooterLink({ render, className, children = 'See all', ref, .
       ),
       children: (
         <>
-          {children}
-          <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover/footer-link:translate-x-0.5 motion-reduce:transition-none" />
+          <span>{children}</span>
+          <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover/footer-link:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/footer-link:-translate-x-0.5 motion-reduce:transition-none" />
         </>
       ),
     },

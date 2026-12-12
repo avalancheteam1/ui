@@ -5,10 +5,10 @@ import { externalLinkAttrs } from './social/links'
 import { cn } from './utils'
 
 // react-markdown passes the hast `node` to every renderer; it must not reach the DOM.
-function styled<T extends ElementType>(Tag: T, base: string) {
+function styled<T extends ElementType>(Tag: T, base: string, extra?: object) {
   return function Styled({ node: _node, className, ...props }: ComponentProps<T> & { node?: unknown }) {
     const Component = Tag as ElementType
-    return <Component className={cn(base, className)} {...props} />
+    return <Component {...extra} className={cn(base, className)} {...props} />
   }
 }
 
@@ -30,27 +30,28 @@ const components: Components = {
       {...props}
     />
   ),
-  ul: styled('ul', 'my-2 list-disc space-y-1 pl-5 text-sm text-fg'),
-  ol: styled('ol', 'my-2 list-decimal space-y-1 pl-5 text-sm text-fg'),
+  ul: styled('ul', 'my-2 list-disc space-y-1 ps-5 text-sm text-fg'),
+  ol: styled('ol', 'my-2 list-decimal space-y-1 ps-5 text-sm text-fg'),
   li: styled('li', 'leading-relaxed'),
   // GFM task-list checkboxes are read-only and have no label of their own; name them by state.
   // Override via `components.input` to localise.
   input: ({ node: _node, ...props }) =>
     props.type === 'checkbox' ? (
-      <input {...props} aria-label={props.checked ? 'Done' : 'Not done'} className={cn('mr-1.5 accent-accent', props.className)} />
+      <input {...props} aria-label={props.checked ? 'Done' : 'Not done'} className={cn('me-1.5 accent-accent', props.className)} />
     ) : (
       <input {...props} />
     ),
-  blockquote: styled('blockquote', 'my-2 border-l-2 border-border-strong pl-3 text-sm text-fg-muted italic'),
-  code: styled('code', 'rounded-chip bg-surface-2 px-1 py-0.5 font-mono text-[0.85em] text-fg'),
+  blockquote: styled('blockquote', 'my-2 border-s-2 border-border-strong ps-3 text-sm text-fg-muted italic'),
+  code: styled('code', 'rounded-chip bg-surface-2 px-1 py-0.5 font-mono text-[0.85em] text-fg', { translate: 'no' }),
   pre: styled(
     'pre',
     'my-2 overflow-x-auto rounded-control bg-surface-2 p-3 font-mono text-xs text-fg [&_code]:bg-transparent [&_code]:p-0',
+    { translate: 'no' },
   ),
   strong: styled('strong', 'font-semibold text-fg-strong'),
   hr: styled('hr', 'my-3 border-border'),
   table: styled('table', 'my-2 w-full border-collapse text-sm'),
-  th: styled('th', 'border border-border px-2 py-1 text-left font-medium text-fg-strong'),
+  th: styled('th', 'border border-border px-2 py-1 text-start font-medium text-fg-strong'),
   td: styled('td', 'border border-border px-2 py-1'),
 }
 

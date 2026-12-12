@@ -5,7 +5,7 @@ import { useId, useState, type ReactNode } from 'react'
 import { Checkbox } from './checkbox'
 import { FieldReset, useFieldGroupProps, useNameCheck } from './field'
 import { useControlled } from './internal/use-controlled'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { SearchInput } from './search-input'
 import { cn } from './utils'
 
@@ -17,6 +17,8 @@ export interface CheckboxListOption {
 }
 
 export interface CheckboxListProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'checkboxList'>
   options: CheckboxListOption[]
   /** Selected option values (controlled). */
   value?: string[]
@@ -34,7 +36,10 @@ export interface CheckboxListProps {
   searchable?: boolean | 'auto'
   /** Shows a polite "N selected" line below the list. */
   showCount?: boolean
-  /** Placeholder and accessible name of the search box. Default `Search`. */
+  /**
+   * Placeholder and accessible name of the search box. Default `Search`.
+   * @deprecated Use `labels.search`.
+   */
   searchPlaceholder?: string
   /** Shown when the search matches nothing. Default `No options`. */
   emptyText?: ReactNode
@@ -64,12 +69,13 @@ export function CheckboxList({
   showCount = false,
   searchPlaceholder,
   emptyText,
+  labels: labelOverrides,
   maxHeight,
   className,
   'aria-label': ariaLabel,
 }: CheckboxListProps) {
   const errorId = useId()
-  const l = useLabels('checkboxList', { search: searchPlaceholder })
+  const l = useLabels('checkboxList', labelOverrides, { search: searchPlaceholder })
   const emptyNode = emptyText ?? l.empty
   const [current, setCurrent] = useControlled(value, defaultValue, onValueChange)
   const [wired] = useFieldGroupProps({

@@ -1,21 +1,9 @@
-import { Button } from '@avalancheteam1/ui/button'
+import { CopyButton } from '@avalancheteam1/ui/copy-button'
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@avalancheteam1/ui/tabs'
-import { useState, type ComponentType } from 'react'
+import type { ComponentType } from 'react'
 
 /** One example: live preview and its source, switchable with tabs, plus a copy button. */
 export function Example({ title, Component, code }: { title: string; Component: ComponentType; code: string }) {
-  const [status, setStatus] = useState('')
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code)
-      setStatus('Copied')
-    } catch {
-      setStatus('Copy failed')
-    }
-    setTimeout(() => setStatus(''), 2000)
-  }
-
   return (
     <section>
       <Tabs defaultValue="preview">
@@ -33,13 +21,11 @@ export function Example({ title, Component, code }: { title: string; Component: 
         </TabsPanel>
         <TabsPanel value="code" className="mt-3">
           <div className="relative rounded-card border border-border bg-surface-2">
-            <Button variant="secondary" size="sm" onClick={copy} className="absolute top-2 right-2">
-              {status || 'Copy'}
-            </Button>
-            <span className="sr-only" aria-live="polite">
-              {status}
-            </span>
+            <CopyButton value={code} variant="secondary" size="sm" className="absolute top-2 right-2">
+              Copy
+            </CopyButton>
             <pre
+              translate="no"
               // Scrollable region must be focusable so keyboard users can scroll it.
               // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
               tabIndex={0}

@@ -37,8 +37,17 @@ export interface ImageCropDialogProps {
   maxZoom?: number
   title?: string
   hint?: string
+  /**
+   * @deprecated Use `labels.confirm`.
+   */
   confirmLabel?: string
+  /**
+   * @deprecated Use `labels.cancel`.
+   */
   cancelLabel?: string
+  /**
+   * @deprecated Use `labels.zoom`.
+   */
   zoomLabel?: string
   /** Image-load and processing failures (wire to a toast or an error banner). */
   onError?: (message: string) => void
@@ -109,14 +118,7 @@ export function ImageCropDialog({
   onError,
   labels: labelOverrides,
 }: ImageCropDialogProps) {
-  const l = useLabels('imageCropDialog', {
-    ...labelOverrides,
-    title: title ?? labelOverrides?.title,
-    hint: hint ?? labelOverrides?.hint,
-    confirm: confirmLabel ?? labelOverrides?.confirm,
-    cancel: cancelLabel ?? labelOverrides?.cancel,
-    zoom: zoomLabel ?? labelOverrides?.zoom,
-  })
+  const l = useLabels('imageCropDialog', labelOverrides, { title, hint, confirm: confirmLabel, cancel: cancelLabel, zoom: zoomLabel })
   // `loaded` carries the file it was produced for, so a stale image is never shown while a new one decodes.
   const [loaded, setLoaded] = useState<{ file: File; src: string; w: number; h: number } | null>(null)
   const [crop, setCrop] = useState({ x: 0, y: 0 })

@@ -14,9 +14,12 @@
 | `showCount` | `boolean` | "N selected" line below the list (`aria-live="polite"`, text from `labels.checkboxList.selected`) |
 | `searchable` | `boolean \| 'auto'` | Default `'auto'`: search box with 8+ options; `true`/`false` force it. Filters by label (or value for non-string labels). |
 | `searchable` (old) | `boolean` | Search box above the list that filters by label (or value for non-string labels) |
-| `searchPlaceholder`, `emptyText` | `string`, `ReactNode` | Search box name (default `Search`) and no-match text (default `No options`) |
+| `searchPlaceholder`, `emptyText` | `string`, `ReactNode` | Search box name (default `Search`) and no-match text (default `No options`). Deprecated: `searchPlaceholder` (use `labels.search`). |
 | `maxHeight` | `number \| string` | Caps the list height and scrolls the rest |
+| `labels` | `LabelsOf<'checkboxList'>` | Per-instance strings (keys `search`, `selected`). |
 
 ```tsx
 <CheckboxList aria-label="Notifications" options={opts} value={value} onValueChange={setValue} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `search`, `selected`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `searchPlaceholder` (use `labels.search`).

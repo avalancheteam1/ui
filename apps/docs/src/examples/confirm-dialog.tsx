@@ -14,7 +14,7 @@ export function DefaultExample() {
       trigger={<Button variant="secondary">Publish</Button>}
       title="Publish this page?"
       description="It becomes visible to everyone."
-      confirmLabel="Publish"
+      labels={{ confirm: "Publish" }}
       onConfirm={() => {}}
     />
   )
@@ -27,7 +27,7 @@ export function DangerExample() {
       title="Delete this item?"
       description="This cannot be undone."
       tone="danger"
-      confirmLabel="Delete"
+      labels={{ confirm: "Delete" }}
       onConfirm={() => {}}
     />
   )
@@ -41,7 +41,7 @@ export function LoadingExample() {
       title="Save changes?"
       description="Confirm to simulate a 2 second request."
       loading={loading}
-      confirmLabel="Save"
+      labels={{ confirm: "Save" }}
       onConfirm={async () => {
         setLoading(true)
         await new Promise((resolve) => setTimeout(resolve, 2000))

@@ -64,28 +64,6 @@
   /* Which official logo variant shows (Team1Wordmark, Team1Symbol): the one for dark backgrounds */
   --t1-logo-on-dark: inline;
   --t1-logo-on-light: none;
-
-  /* Theme-independent */
-  --t1-font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
-  --t1-font-heading: Kanit, ui-sans-serif, system-ui, sans-serif;
-  --t1-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --t1-radius-chip: 6px;
-  --t1-radius-control: 12px;
-  --t1-radius-button: 9999px;
-  --t1-radius-pill: 9999px;
-  --t1-radius-card: 16px;
-  --t1-h-sm: 36px;
-  --t1-h-md: 44px;
-  --t1-h-lg: 52px;
-  --t1-text-display: clamp(2.25rem, 4.4vw, 3.75rem);
-  --t1-focus-width: 2px;
-  --t1-focus-offset: 2px;
-  --t1-z-sticky: 10;
-  --t1-z-bar: 40;
-  --t1-z-overlay: 50;
-  --t1-duration: 200ms;
-  --t1-duration-fast: 120ms;
-  --t1-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 [data-theme="light"] {
@@ -128,6 +106,33 @@
 
   --t1-logo-on-dark: none;
   --t1-logo-on-light: inline;
+}
+
+:root {
+  /*
+   * Theme-independent. Its own block, so a nested data-theme element does not reset the shape preset
+   * or a consumer override of these tokens.
+   */
+  --t1-font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --t1-font-heading: Kanit, ui-sans-serif, system-ui, sans-serif;
+  --t1-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --t1-radius-chip: 6px;
+  --t1-radius-control: 12px;
+  --t1-radius-button: 9999px;
+  --t1-radius-pill: 9999px;
+  --t1-radius-card: 16px;
+  --t1-h-sm: 36px;
+  --t1-h-md: 44px;
+  --t1-h-lg: 52px;
+  --t1-text-display: clamp(2.25rem, 4.4vw, 3.75rem);
+  --t1-focus-width: 2px;
+  --t1-focus-offset: 2px;
+  --t1-z-sticky: 10;
+  --t1-z-bar: 40;
+  --t1-z-overlay: 50;
+  --t1-duration: 200ms;
+  --t1-duration-fast: 120ms;
+  --t1-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /*

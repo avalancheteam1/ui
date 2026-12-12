@@ -19,8 +19,8 @@ export function ToggleChip({ className, indicator = true, children, ...props }: 
         className as string | undefined,
       )}
     >
-      {indicator && <Check aria-hidden="true" className="-ml-0.5 hidden size-3.5 shrink-0 group-data-pressed:block" />}
-      {children}
+      {indicator && <Check aria-hidden="true" className="-ms-0.5 hidden size-3.5 shrink-0 group-data-pressed:block" />}
+      <span>{children}</span>
     </Toggle>
   )
 }

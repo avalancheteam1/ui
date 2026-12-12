@@ -2,7 +2,7 @@
 
 import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'
-import type { MouseEvent } from 'react'
+import { Children, type MouseEvent, type ReactNode } from 'react'
 import { cn } from './utils'
 
 export const buttonVariants = cva(
@@ -86,9 +86,31 @@ export function Button({
               className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none"
             />
           )}
-          {children}
+          {/* Own keyed element per text run: page translation detaches bare text nodes, which crashes React when the spinner toggles. */}
+          {textRuns(children)}
         </>
       ),
     },
   })
+}
+
+const isText = (c: ReactNode): c is string | number => typeof c === 'string' || typeof c === 'number'
+
+/** Joins each run of consecutive string/number children into one span (one flex item, like CSS does); whitespace-only runs are dropped. */
+export function textRuns(children: ReactNode): ReactNode[] {
+  const out: ReactNode[] = []
+  let run = ''
+  const flush = () => {
+    if (run.trim()) out.push(<span key={run}>{run}</span>)
+    run = ''
+  }
+  Children.toArray(children).forEach( (c) => {
+    if (isText(c)) run += c
+    else {
+      flush()
+      out.push(c)
+    }
+  })
+  flush()
+  return out
 }

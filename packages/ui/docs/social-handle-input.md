@@ -9,7 +9,7 @@ Labelled input for one social account. Accepts a handle, `@handle` or any profil
 | `platform` | `SocialPlatform` | Required. Sets icon, placeholder, normalization and the default label |
 | `label`, `description` | `ReactNode` | `label` defaults to the platform name |
 | `value`, `defaultValue` | `string` | |
-| `onChange` | `(value: string) => void` | Raw text while typing, the canonical value on blur |
+| `onValueChange` | `(value: string) => void` | Raw text while typing, the canonical value on blur |
 | `error` | `ReactNode` | Overrides built-in validation (e.g. server error) |
 | `invalidMessage`, `requiredMessage` | `ReactNode` | |
 | (other `<input>` attributes) | | |
@@ -22,5 +22,5 @@ const schema = z.object({ telegram: z.string().max(100).transform((v) => normali
 ```
 
 ```tsx
-<SocialHandleInput platform="telegram" value={telegram} onChange={setTelegram} />
+<SocialHandleInput platform="telegram" value={telegram} onValueChange={setTelegram} />
 ```

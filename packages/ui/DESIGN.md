@@ -56,7 +56,7 @@ Every colour, radius, font, control height and shadow is a `--t1-*` custom prope
 3. **Links go through `render`.** Components that navigate (Button, NavTab, BackLink, MenuLinkItem, AccessDenied) take a `render` prop (or `backRender`) so you pass your router's link: `<Button render={<Link to="/members" />}>Members</Button>`. The library never imports a router.
 4. **Dates are local calendar dates.** DateRangePicker works with `Date` objects at local midnight and returns `{ from, to }` in the viewer's calendar. Do not convert them with `toISOString()` (that shifts the day for users east or west of UTC); format them with `Intl.DateTimeFormat` or send `YYYY-MM-DD` built from `getFullYear/getMonth/getDate`.
 5. **Every control is labelled.** Inside a `Field`, every library control (Input, Textarea, Select, Checkbox, Switch, Slider, TileGroup, CheckboxList, ToggleChipGroup, SegmentedControl, RadioGroup, DateRangePicker, DatePicker, MultiSelectFilter, ...) takes its name, description, error and required state from the Field; `aria-label` is only needed outside a Field (icon buttons, standalone groups and sliders). Components that require a name enforce it in their props; an unnamed control warns in development.
-6. **Strings are English defaults, overridable by props or once for the app.** Wrap the app in `LabelsProvider` ([Labels](docs/labels.md)) to localise every component, or pass `labels`, `*Label` and `*Text` props per instance; The same provider carries the locale (`useLocale`) for dates, weekdays and numbers. Never rely on the defaults in a non-English UI. Date components resolve the locale as: `locale` prop, then the `LabelsProvider` locale, then a fixed `en-US`; the week starts on `weekStartsOn`, else the first weekday of an explicit locale (prop or provider), else Monday.
+6. **Strings are English defaults, overridable by props or once for the app.** Wrap the app in `LabelsProvider` ([Labels](docs/labels.md)) to localise every component, or pass the `labels` prop per instance (the only documented way; every component that has strings takes one, typed `LabelsOf<'namespace'>`; legacy `*Label` and `*Text` props are deprecated aliases); The same provider carries the locale (`useLocale`) for dates, weekdays and numbers. Never rely on the defaults in a non-English UI. Date components resolve the locale as: `locale` prop, then the `LabelsProvider` locale, then a fixed `en-US`; the week starts on `weekStartsOn`, else the first weekday of an explicit locale (prop or provider), else Monday.
 7. **Style with `className`, not by editing the library.** `className` is merged with `tailwind-merge`, so a utility you pass wins over the component's own. On `Input`, `className` styles the outermost element (the `<input>`, or the wrapper with `leading`/`trailing`, which `PasswordInput` uses); `inputClassName` always reaches the `<input>` (alignment, font, padding).
 8. **Keyboard and motion.** Focus rings, Escape to close and focus trapping are built in. Do not remove outlines. Animated parts respect `prefers-reduced-motion`. Overlays share one enter/exit animation; new popups must use `popupMotion` from `src/internal/motion.ts` instead of hand-written transition classes. The library ships no page transitions, scroll reveals or motion dependency.
 9. **Conventions.**
@@ -69,6 +69,19 @@ Every colour, radius, font, control height and shadow is a `--t1-*` custom prope
    - Custom clickable areas use `Button variant="plain"`, not a raw `<button>`.
    - Validation errors: wrap the form in `Form` and give each `Field` a `name`; issues land on the right field.
    - Put `SkipLink` first in every app shell.
+
+## Right-to-left
+
+Set `dir="rtl"` on `<html>` (CSS and the library's own scrolling and column resizing read it from the DOM). Base UI primitives (slider, tabs, menus, keyboard handling) get the direction from `LabelsProvider`: pass `dir="rtl"` there, or leave it out and the provider reads `<html dir>` in the browser after mount (the server render assumes `ltr`). Components used outside a `LabelsProvider` assume `ltr`, so mount one at the root of any right-to-left app. The library uses logical properties (`ms-`, `pe-`, `start-`, `text-start`, `border-s`, `rounded-e-`), mirrors directional icons and switch thumbs with `rtl:` variants, and reads the direction from the DOM for scrolling, arrow keys and column resizing. Drawers take logical sides (`start`, `end`) next to the physical `left` and `right`; the world map has no reading direction. Never write physical `ml-`/`pr-`/`left-`/`text-right` classes in `src` (a guard enforces it).
+
+## Browser translation
+
+Page translators (Chrome, Edge, Safari, Firefox) replace each text node with `<font>` elements, which breaks React when it later changes that text or the siblings around it. The library keeps its own dynamic text in its own elements, so it survives translation. Pick one policy for your app:
+
+- You localise through `LabelsProvider`: set `translate="no"` on `<html>` and add `<meta name="google" content="notranslate">`, so the translator never touches the page.
+- You rely on page translation: give your own dynamic text its own element, `<p>Value: <span>{value}</span></p>`, not a bare text node next to other nodes.
+
+Values that must never be translated (copied values, addresses, handles, URLs, shortcuts, timezone ids, code) carry `translate="no"` inside the library; the read-only value of `CopyField`, the `EvmAddressInput` field and the QR value also carry `dir="ltr"`, so punctuation does not reorder in right-to-left.
 
 ## ESLint preset
 

@@ -7,3 +7,5 @@ Inline error strip (`role="alert"`); children are the message. Renders nothing w
 ```tsx
 <ErrorBanner onRetry={retry}>Saving failed.</ErrorBanner>
 ```
+
+`labels` overrides the strings of this component per instance (keys `retry`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `retryLabel` (use `labels.retry`).

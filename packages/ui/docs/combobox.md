@@ -17,14 +17,17 @@ Searchable select on Base UI Combobox, single or multi (`multiple`, chips). `Com
 | `aria-label`, `aria-describedby`, `aria-invalid` | | |
 | `invalid` | `boolean` | Alias for `aria-invalid` |
 | `clearable` (single) | `boolean` | Default `true` |
-| `clearLabel`, `openLabel` (single), `removeLabel` (multi) | `string` | |
+| `clearLabel`, `openLabel` (single), `removeLabel` (multi) | `string` | Deprecated: `clearLabel` (use `labels.clear`); `openLabel` (use `labels.open`); `removeLabel` (use `labels.remove`). |
 | `defaultOptions` | `ComboboxOption[]` | Shortlist shown while the search is empty |
 | `onSearchChange`, `searchDelay` | `(query) => void`, `number` | Search text (debounced by `searchDelay` ms, default 0), e.g. to load options from a server |
 | `filter` | `boolean` | `false`: show `options` as given (server-filtered). Default `true` |
 | `loading`, `loadingText` | `boolean`, `ReactNode` | `loadingText` (default `Searching…`) replaces `emptyText` |
 | `onCreate`, `createLabel` | `(text) => void`, `(text) => ReactNode` | Adds an `Add “text”` row when the text matches no label or keyword; you add the option and select it |
+| `labels` | `LabelsOf<'combobox'>` | Per-instance strings (keys `empty`, `loading`, `create`, `remove`, `clear`, `open`). |
 
 ```tsx
 <Combobox aria-label="Chapter" options={chapters} value={value} onValueChange={setValue} />
 <Combobox aria-label="Member" options={results} filter={false} onSearchChange={setQuery} searchDelay={250} loading={isLoading} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `empty`, `loading`, `create`, `remove`, `clear`, `open`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `clearLabel` (use `labels.clear`), `openLabel` (use `labels.open`), `removeLabel` (use `labels.remove`).

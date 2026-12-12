@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatBytes, formatDate, formatDateTime, formatNumber, formatRelativeTime, getInitials } from '../src/utils'
+import { formatBytes, formatDate, formatDateTime, formatNumber, formatRelativeTime, getInitials, toIso } from '../src/utils'
 
 const now = new Date('2026-01-15T12:00:00Z')
 const en = { locale: 'en-US' }
@@ -35,5 +35,13 @@ describe('formatters', () => {
     expect(getInitials('Ada Byron Lovelace')).toBe('AB')
     expect(getInitials('Ada Byron Lovelace', 3)).toBe('ABL')
     expect(getInitials('  ')).toBe('')
+  })
+})
+
+describe('toIso', () => {
+  it('gives an ISO string, or undefined for an invalid date', () => {
+    expect(toIso(new Date(0))).toBe('1970-01-01T00:00:00.000Z')
+    expect(toIso('2020-01-01T00:00:00Z')).toBe('2020-01-01T00:00:00.000Z')
+    expect(toIso(new Date('nope'))).toBeUndefined()
   })
 })

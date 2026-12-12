@@ -83,15 +83,15 @@ export function StatCard({
                 <Skeleton className="mt-1.5 h-8 w-16" />
               ) : (
                 <p className="mt-0.5 text-3xl leading-tight font-bold text-fg-strong tabular-nums">
-                  {value == null ? labels.empty : typeof value === 'number' ? value.toLocaleString(locale) : value}
-                  {value != null && valueSuffix && <span className="ml-1.5 text-xl font-semibold text-fg-muted">{valueSuffix}</span>}
+                  <span>{value == null ? labels.empty : typeof value === 'number' ? value.toLocaleString(locale) : value}</span>
+                  {value != null && valueSuffix && <span className="ms-1.5 text-xl font-semibold text-fg-muted">{valueSuffix}</span>}
                 </p>
               )}
             </div>
             {render && (
               <ArrowRight
                 aria-hidden="true"
-                className="mt-1 size-4 shrink-0 text-fg-muted transition group-hover:translate-x-0.5 group-hover:text-fg-strong motion-reduce:transition-none"
+                className="mt-1 size-4 shrink-0 text-fg-muted transition rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5 group-hover:translate-x-0.5 group-hover:text-fg-strong motion-reduce:transition-none"
               />
             )}
           </div>
@@ -102,7 +102,8 @@ export function StatCard({
               <p className={cn('flex items-center gap-1 text-xs font-medium', up ? 'text-tone-success' : 'text-tone-danger')}>
                 <Arrow aria-hidden="true" className="size-3" />
                 <span className="sr-only">{up ? labels.up : labels.down}</span>
-                {Math.abs(trend).toLocaleString(locale)}%<span className="font-normal text-fg-muted">{labels.period}</span>
+                <span>{`${Math.abs(trend).toLocaleString(locale)}%`}</span>
+                <span className="font-normal text-fg-muted">{labels.period}</span>
               </p>
             ) : helperText ? (
               <p className="text-xs text-fg-muted">{helperText}</p>

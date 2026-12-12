@@ -50,13 +50,13 @@ export function NumberInput({ size = 'md', invalid, className, labels: labelOver
       <NumberField.Group
         className={cn(
           controlClasses,
-          'flex items-stretch overflow-hidden',
+          'flex items-stretch overflow-hidden has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus',
           sizes[size],
           className,
         )}
         aria-invalid={f['aria-invalid']}
       >
-        <NumberField.Decrement aria-label={labels.decrease} className={cn(stepClasses, 'border-r border-input')}>
+        <NumberField.Decrement aria-label={labels.decrease} className={cn(stepClasses, 'border-e border-input')}>
           <Minus aria-hidden="true" className="size-4" />
         </NumberField.Decrement>
         <NumberField.Input
@@ -65,7 +65,7 @@ export function NumberInput({ size = 'md', invalid, className, labels: labelOver
           aria-invalid={f['aria-invalid']}
           className="min-w-0 flex-1 bg-transparent px-3 text-center text-sm tabular-nums outline-none"
         />
-        <NumberField.Increment aria-label={labels.increase} className={cn(stepClasses, 'border-l border-input')}>
+        <NumberField.Increment aria-label={labels.increase} className={cn(stepClasses, 'border-s border-input')}>
           <Plus aria-hidden="true" className="size-4" />
         </NumberField.Increment>
       </NumberField.Group>

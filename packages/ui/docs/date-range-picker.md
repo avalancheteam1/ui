@@ -6,7 +6,7 @@ Trigger plus popover with a month grid and two typed date fields (native `<input
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `value`, `defaultValue`, `onValueChange` | `{ from?: Date; to?: Date }` | `onChange` still works but is deprecated |
+| `value`, `defaultValue`, `onValueChange` | `{ from?: Date; to?: Date }` | |
 | `weekStartsOn` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | 0 = Sunday. Default: the first weekday of an explicit locale (`locale` prop or LabelsProvider), else Monday |
 | `presets` | `{ label: string; value: DateRange \| (() => DateRange) }[]` | |
 | `defaultMonth` | `Date` | Month shown first |

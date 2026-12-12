@@ -10,7 +10,7 @@
 
 ## Formatters
 
-`import { formatDate, formatDateTime, formatRelativeTime, formatNumber, formatBytes, getInitials } from '@avalancheteam1/ui/utils'`
+`import { formatDate, formatDateTime, formatRelativeTime, formatNumber, formatBytes, getInitials, toIso, isRtl } from '@avalancheteam1/ui/utils'`
 
 Built on `Intl`, no dependencies. Every function takes an optional BCP 47 `locale` (default: the viewer's). Dates accept `Date | string | number` and are shown in the viewer's time zone; pass `timeZone` to override. Invalid dates give an empty string.
 
@@ -22,6 +22,8 @@ Built on `Intl`, no dependencies. Every function takes an optional BCP 47 `local
 | `formatNumber(n, opts?)` | `Intl.NumberFormat` options plus `locale` and `compact` | `1,234`, `1.2K` with `compact` |
 | `formatBytes(bytes, { locale? })` | none | `1.5 MB` (1024 based, B to GB) |
 | `getInitials(name, max = 2)` | `max` letters | `AL` |
+| `toIso(date)` | `Date \| string \| number` | ISO string for a `dateTime` attribute, `undefined` for an invalid date |
+| `isRtl(element)` | an `Element` | `true` when it renders right-to-left (computed `direction`); the only way to read direction in the library |
 
 ```tsx
 formatRelativeTime(post.createdAt) // "2 days ago"

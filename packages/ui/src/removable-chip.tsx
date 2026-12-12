@@ -2,27 +2,32 @@
 
 import { X } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { Tooltip } from './tooltip'
 import { cn } from './utils'
 
 export interface RemovableChipProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'removableChip'>
   children: ReactNode
   onRemove?: () => void
-  /** Accessible name of the remove button. Default: `Remove <children>` for text chips, else `Remove`. */
+  /**
+   * Accessible name of the remove button. Default: `Remove <children>` for text chips, else `Remove`.
+   * @deprecated Use `labels.removeItem` (text chips) and `labels.remove` (other children).
+   */
   removeLabel?: string
   disabled?: boolean
   className?: string
 }
 
 /** Chip with a remove button, e.g. a selected value in a multi-select. The remove click does not propagate. */
-export function RemovableChip({ children, onRemove, removeLabel, disabled = false, className }: RemovableChipProps) {
-  const l = useLabels('removableChip', { remove: removeLabel })
+export function RemovableChip({ children, onRemove, removeLabel, labels: labelOverrides, disabled = false, className }: RemovableChipProps) {
+  const l = useLabels('removableChip', labelOverrides, { remove: removeLabel })
   const label = removeLabel ?? (typeof children === 'string' ? l.removeItem(children) : l.remove)
   return (
     <span
       className={cn(
-        'inline-flex h-control-sm max-w-full items-center gap-1 rounded-pill border bg-surface-2 pr-1 pl-3 text-sm',
+        'inline-flex h-control-sm max-w-full items-center gap-1 rounded-pill border bg-surface-2 pe-1 ps-3 text-sm',
         // No opacity for disabled: it drops text below AA contrast; muted colours keep it readable.
         disabled ? 'border-border text-fg-muted' : 'border-border-strong text-fg-strong',
         className,

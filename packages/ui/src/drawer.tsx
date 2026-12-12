@@ -4,8 +4,8 @@ import { Dialog, type DialogProps } from './dialog'
 
 export interface DrawerProps extends Omit<DialogProps, 'size'> {
   /** Edge the drawer slides in from. */
-  side?: 'left' | 'right' | 'bottom'
-  /** Width of a left/right drawer: `sm` 20rem (default), `md` 24rem, `lg` 32rem. Ignored for `bottom`. */
+  side?: 'left' | 'right' | 'start' | 'end' | 'bottom'
+  /** Width of a side drawer: `sm` 20rem (default), `md` 24rem, `lg` 32rem. Ignored for `bottom`. */
   size?: 'sm' | 'md' | 'lg'
 }
 

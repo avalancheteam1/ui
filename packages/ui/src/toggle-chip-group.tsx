@@ -61,8 +61,8 @@ export function ToggleChipGroup({
       disabled={wired.disabled}
       className={cn('flex flex-wrap gap-2', className)}
     >
-      {[...opts, ...unlisted.map((v) => ({ value: v, label: v, disabled: false }))].map((o) => (
-        <ToggleChip key={o.value} value={o.value} disabled={o.disabled}>
+      {[...opts, ...unlisted.map((v) => ({ value: v, label: v, disabled: false, raw: true }))].map((o) => (
+        <ToggleChip key={o.value} value={o.value} disabled={o.disabled} translate={'raw' in o ? 'no' : undefined}>
           {o.label}
         </ToggleChip>
       ))}

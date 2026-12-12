@@ -3,7 +3,7 @@
 import { Info } from 'lucide-react'
 import { createContext, use, useEffect, useId, useState, type ComponentProps, type ReactNode } from 'react'
 import { warnOnce } from './internal/dev'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 interface FieldState {
@@ -100,12 +100,17 @@ export function useNameCheck(component: string, named: boolean) {
 }
 
 export interface FieldProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'field'>
   /** Visible label, always required so every control is labelled. */
   label: ReactNode
   description?: ReactNode
   /** Longer explanation behind an info button next to the label; shown on click. */
   hint?: ReactNode
-  /** Accessible name of the hint button. Default `More information`. */
+  /**
+   * Accessible name of the hint button. Default `More information`.
+   * @deprecated Use `labels.hint`.
+   */
   hintLabel?: string
   /** Keeps the label for assistive tech but hides it visually. */
   hideLabel?: boolean
@@ -157,6 +162,7 @@ export function Field({
   description,
   hint,
   hintLabel,
+  labels: labelOverrides,
   hideLabel = false,
   optional = false,
   orientation = 'vertical',
@@ -169,7 +175,7 @@ export function Field({
 }: FieldProps) {
   const id = useId()
   const [hintOpen, setHintOpen] = useState(false)
-  const labels = useLabels('field', { hint: hintLabel })
+  const labels = useLabels('field', labelOverrides, { hint: hintLabel })
   const errors = use(FieldErrorsContext)
   const error = errorProp ?? (name ? errors?.[name] : undefined)
   const [claim] = useState(() => {
@@ -189,7 +195,7 @@ export function Field({
   const labelElement = (
     <FieldLabel id={labelId} htmlFor={id} required={required} className={hideLabel ? 'sr-only' : undefined}>
       {label}
-      {optional && !required && <span className="ml-1 font-normal text-fg-muted">({labels.optional})</span>}
+      {optional && !required && <span className="ms-1 font-normal text-fg-muted">({labels.optional})</span>}
     </FieldLabel>
   )
   return (

@@ -8,7 +8,7 @@ export function WithLinkExample() {
 }
 
 export function WithButtonExample() {
-  return <AccessDenied title="Admins only" description="Ask an admin for access." onBack={() => {}} backLabel="Back" />
+  return <AccessDenied title="Admins only" description="Ask an admin for access." onBack={() => {}} labels={{ back: "Back" }} />
 }
 
 export function NoActionExample() {

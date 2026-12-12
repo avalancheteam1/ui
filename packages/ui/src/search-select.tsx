@@ -4,7 +4,7 @@ import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { ChevronDown, X } from 'lucide-react'
 import { useRef } from 'react'
 import { useControlled } from './internal/use-controlled'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { ComboboxPopup, useComboboxItems, type ComboboxBaseProps } from './combobox'
 import { controlClasses, useFieldControlProps } from './field'
 import { cn } from './utils'
@@ -12,16 +12,27 @@ import { cn } from './utils'
 const sizes = { sm: 'h-control-sm', md: 'h-control-md', lg: 'h-control-lg' }
 
 export interface SearchSelectProps extends ComboboxBaseProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'searchSelect'>
   value?: string | null
   defaultValue?: string | null
   onValueChange?: (value: string | null) => void
-  /** Placeholder of the search box inside the popup. */
+  /**
+   * Placeholder of the search box inside the popup.
+   * @deprecated Use `labels.searchPlaceholder`.
+   */
   searchPlaceholder?: string
-  /** Accessible name of the search box inside the popup. */
+  /**
+   * Accessible name of the search box inside the popup.
+   * @deprecated Use `labels.search`.
+   */
   searchLabel?: string
   /** Show a clear button next to the trigger while a value is selected (default `false`). */
   clearable?: boolean
-  /** Accessible name of the clear button. */
+  /**
+   * Accessible name of the clear button.
+   * @deprecated Use `labels.clear`.
+   */
   clearLabel?: string
 }
 
@@ -39,6 +50,7 @@ export function SearchSelect({
   searchLabel,
   clearable = false,
   clearLabel,
+  labels: labelOverrides,
   emptyText,
   renderOption,
   size = 'md',
@@ -58,7 +70,7 @@ export function SearchSelect({
   ...aria
 }: SearchSelectProps) {
   const [current, set] = useControlled<string | null>(value, defaultValue, onValueChange)
-  const l = useLabels('searchSelect', { placeholder, searchPlaceholder, search: searchLabel, clear: clearLabel })
+  const l = useLabels('searchSelect', labelOverrides, { placeholder, searchPlaceholder, search: searchLabel, clear: clearLabel })
   const fieldProps = useFieldControlProps({ ...aria, name, 'aria-invalid': aria['aria-invalid'] ?? (invalid || undefined), disabled, required })
   const selected = options.find((o) => o.value === current)
   const model = useComboboxItems({ options, defaultOptions, onSearchChange, searchDelay, filter, onCreate })
@@ -74,7 +86,7 @@ export function SearchSelect({
       aria-invalid={fieldProps['aria-invalid']}
       className={cn(
         controlClasses,
-        'flex cursor-pointer items-center justify-between gap-2 px-3 text-left text-sm',
+        'flex cursor-pointer items-center justify-between gap-2 px-3 text-start text-sm',
         sizes[size],
       )}
     >
@@ -91,7 +103,7 @@ export function SearchSelect({
         )}
       </span>
       {/* The left margin keeps the label clear of the absolutely positioned clear button. */}
-      <ChevronDown aria-hidden="true" className={cn('size-4 shrink-0 text-fg-muted', clearable && 'ml-7')} />
+      <ChevronDown aria-hidden="true" className={cn('size-4 shrink-0 text-fg-muted', clearable && 'ms-7')} />
     </BaseCombobox.Trigger>
   )
 
@@ -115,7 +127,7 @@ export function SearchSelect({
               set(null)
               triggerRef.current?.focus()
             }}
-            className="absolute top-1/2 right-8 inline-flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-chip text-fg-muted hover:bg-surface-hover hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
+            className="absolute top-1/2 end-8 inline-flex size-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-chip text-fg-muted hover:bg-surface-hover hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
           >
             <X aria-hidden="true" className="size-4" />
           </button>

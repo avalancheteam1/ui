@@ -9,11 +9,11 @@ import { Heading } from './heading'
 import { IconButton } from './icon-button'
 import { warnOnce } from './internal/dev'
 import { useControlled } from './internal/use-controlled'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { ModalFooter } from './modal-footer'
 import { cn } from './utils'
 
-export type DialogSide = 'center' | 'left' | 'right' | 'bottom'
+export type DialogSide = 'center' | 'left' | 'right' | 'start' | 'end' | 'bottom'
 
 const sizeClasses = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-3xl', '2xl': 'max-w-5xl' }
 export type DialogSize = keyof typeof sizeClasses
@@ -30,6 +30,9 @@ const popupBySide: Record<DialogSide, string> = {
   left: 'inset-y-0 left-0 max-w-[85vw] rounded-r-card data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full',
   right:
     'inset-y-0 right-0 max-w-[85vw] rounded-l-card data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full',
+  start:
+    'inset-y-0 start-0 max-w-[85vw] rounded-e-card data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full rtl:data-[ending-style]:translate-x-full rtl:data-[starting-style]:translate-x-full',
+  end: 'inset-y-0 end-0 max-w-[85vw] rounded-s-card data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full rtl:data-[ending-style]:-translate-x-full rtl:data-[starting-style]:-translate-x-full',
   bottom:
     'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-card pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full',
 }
@@ -43,12 +46,14 @@ export interface DialogPanelProps {
   /** Accessible name when there is no `title`. */
   'aria-label'?: string
   description?: ReactNode
-  /** Where the panel sits. Dialog uses `center`, Drawer the other three. */
+  /** Where the panel sits. Dialog uses `center`, Drawer the others: `start` and `end` follow the reading direction, `left` and `right` are physical. */
   side?: DialogSide
-  /** Max width of a centred dialog: `sm` 28rem, `md` 32rem (default), `lg` 42rem, `xl` 48rem, `2xl` 64rem. For left/right drawers: `sm` 20rem, `md` 24rem, `lg` 32rem. */
+  /** Max width of a centred dialog: `sm` 28rem, `md` 32rem (default), `lg` 42rem, `xl` 48rem, `2xl` 64rem. For side drawers: `sm` 20rem, `md` 24rem, `lg` 32rem. */
   size?: DialogSize
-  /** Accessible name of the close button. */
+  /** Accessible name of the close button. @deprecated Use `labels.close`. */
   closeLabel?: string
+  /** Per-instance strings (`close`, and the `discard*` texts of a `dirty` Dialog). */
+  labels?: LabelsOf<'dialog'>
   /** Leave out the top-right close button, e.g. when the content has its own `DialogClose`. Escape still closes. */
   hideCloseButton?: boolean
   className?: string
@@ -66,11 +71,12 @@ export function DialogPanel({
   side = 'center',
   size = 'md',
   closeLabel,
+  labels: labelOverrides,
   hideCloseButton = false,
   className,
   children,
 }: DialogPanelProps) {
-  const l = useLabels('dialog', { close: closeLabel })
+  const l = useLabels('dialog', labelOverrides, { close: closeLabel })
   if (!title && !ariaLabel) warnOnce('dialog-name', 'Dialog needs a `title` or an `aria-label` so it has an accessible name.')
   return (
     <BaseDialog.Portal>
@@ -85,14 +91,14 @@ export function DialogPanel({
           className,
         )}
       >
-        {title && <BaseDialog.Title render={<Heading as="h2" className="min-w-0 shrink-0 pr-8 text-xl break-words" />}>{title}</BaseDialog.Title>}
+        {title && <BaseDialog.Title render={<Heading as="h2" className="min-w-0 shrink-0 pe-8 text-xl break-words" />}>{title}</BaseDialog.Title>}
         {description && <BaseDialog.Description className="-mt-2 shrink-0 text-sm text-fg-muted">{description}</BaseDialog.Description>}
         {/* Only the body scrolls: title, description and close stay put; a ModalFooter sticks to its bottom. */}
         <div data-modal-body="" className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-1">{children}</div>
         {/* Last in DOM so initial focus lands on the first control in the content; positioned top-right. */}
         {!hideCloseButton && (
           <BaseDialog.Close
-            render={<IconButton variant="ghost" size="sm" aria-label={l.close} className="absolute top-4 right-4" />}
+            render={<IconButton variant="ghost" size="sm" aria-label={l.close} className="absolute top-4 end-4" />}
           >
             <X aria-hidden="true" className="size-5" />
           </BaseDialog.Close>
@@ -120,7 +126,7 @@ export interface DialogProps extends Omit<DialogPanelProps, 'side'> {
   onOpenChange?: (open: boolean) => void
   /** Unsaved changes: closing (Escape, backdrop, close button, `DialogClose`) asks to discard them first. */
   dirty?: boolean
-  /** Text of the discard confirmation shown when `dirty`. */
+  /** @deprecated Use `labels.discardTitle`, `discardDescription`, `discardConfirm`, `discardCancel`. */
   discardLabels?: Partial<DialogDiscardLabels>
 }
 
@@ -137,7 +143,7 @@ export function Dialog({
 }: DialogProps & { side?: DialogSide }) {
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
   const [confirming, setConfirming] = useState(false)
-  const l = useLabels('dialog', {
+  const l = useLabels('dialog', panel.labels, {
     close: panel.closeLabel,
     discardTitle: discardLabels?.title,
     discardDescription: discardLabels?.description,
@@ -159,7 +165,7 @@ export function Dialog({
         {children}
         {(dirty || confirming) && (
           <AlertDialog.Root open={confirming} onOpenChange={setConfirming}>
-            <DialogPanel title={l.discardTitle} description={l.discardDescription} size="sm" closeLabel={panel.closeLabel}>
+            <DialogPanel title={l.discardTitle} description={l.discardDescription} size="sm" labels={{ close: l.close }}>
               <ModalFooter>
                 <AlertDialog.Close render={<Button variant="secondary" />}>{l.discardCancel}</AlertDialog.Close>
                 <Button

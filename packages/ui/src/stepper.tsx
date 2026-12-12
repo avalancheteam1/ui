@@ -2,7 +2,7 @@
 
 import { Check } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export interface StepperProps extends ComponentProps<'ol'> {
@@ -10,7 +10,7 @@ export interface StepperProps extends ComponentProps<'ol'> {
   /** Index of the current step (0-based); earlier steps are complete. */
   current: number
   orientation?: 'horizontal' | 'vertical'
-  labels?: Partial<{ completed: string; current: string; upcoming: string }>
+  labels?: LabelsOf<'stepper'>
 }
 
 /** Read-only progress through a multi-step flow. */
@@ -37,8 +37,8 @@ export function Stepper({ steps, current, orientation = 'horizontal', labels: ov
             </span>
             <span className="flex min-w-0 flex-col pt-1 text-sm">
               <span className={cn('font-medium', active || done ? 'text-fg-strong' : 'text-fg-muted')}>
-                <span className="sr-only">{done ? labels.completed : active ? labels.current : labels.upcoming}: </span>
-                {step.label}
+                <span className="sr-only">{`${done ? labels.completed : active ? labels.current : labels.upcoming}: `}</span>
+                <span>{step.label}</span>
               </span>
               {step.description && <span className="text-fg-muted">{step.description}</span>}
             </span>

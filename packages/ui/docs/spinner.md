@@ -11,3 +11,5 @@
 ```tsx
 <Spinner label="Loading members" />
 ```
+
+`labels` overrides the strings of this component per instance (keys `loading`; precedence: defaults, `LabelsProvider`, `labels`).

@@ -2,7 +2,7 @@
 
 import { Slider as BaseSlider } from '@base-ui/react/slider'
 import { useFieldGroupProps, useNameCheck } from './field'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export interface SliderProps<V extends number | readonly number[] = number> {
@@ -29,6 +29,8 @@ export interface SliderProps<V extends number | readonly number[] = number> {
   /** Shows the current value (formatted with `formatValue`) next to the track. */
   showValue?: boolean
   className?: string
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'slider'>
 }
 
 /** Slider with a labelled thumb per value. */
@@ -40,9 +42,10 @@ export function Slider<V extends number | readonly number[] = number>({
   onValueChange,
   formatValue,
   showValue = false,
+  labels,
   ...own
 }: SliderProps<V>) {
-  const l = useLabels('slider')
+  const l = useLabels('slider', labels)
   const [{ 'aria-label': ariaLabel, 'aria-labelledby': labelledBy, id, ...props }] = useFieldGroupProps(own)
   useNameCheck('Slider', !!ariaLabel || !!labelledBy)
   const names = thumbLabels ?? [l.minimum, l.maximum]

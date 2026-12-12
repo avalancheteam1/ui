@@ -40,7 +40,7 @@ export function Heading({ as: Tag = 'h2', size, stop = true, muted, display = fa
       {...props}
       className={cn('font-heading font-medium text-balance text-fg-strong', display ? 'text-display' : size ? sizes[size] : Tag === 'p' ? sizes.base : levels[Tag], className)}
     >
-      {children}
+      {muted ? <span>{children}</span> : children}
       {muted && (
         <>
           {' '}

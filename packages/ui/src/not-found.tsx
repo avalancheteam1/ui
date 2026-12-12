@@ -3,10 +3,12 @@
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { Button } from './button'
 import { Heading } from './heading'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export interface NotFoundProps extends Omit<ComponentProps<'div'>, 'title'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'notFound'>
   title?: ReactNode
   description?: ReactNode
   /** Back button as a plain button. */
@@ -15,6 +17,9 @@ export interface NotFoundProps extends Omit<ComponentProps<'div'>, 'title'> {
   backHref?: string
   /** Custom link element for client-side routing; `backHref` still decides whether a link shows. */
   backRender?: ReactElement
+  /**
+   * @deprecated Use `labels.back`.
+   */
   backLabel?: string
   /** Decorative icon above the title. */
   icon?: ReactNode
@@ -23,8 +28,8 @@ export interface NotFoundProps extends Omit<ComponentProps<'div'>, 'title'> {
 }
 
 /** "Page not found" block with an optional way back. */
-export function NotFound({ title, description, onBack, backHref, backRender, backLabel, icon, titleAs = 'h1', className, ...props }: NotFoundProps) {
-  const labels = useLabels('notFound', { back: backLabel })
+export function NotFound({ title, description, onBack, backHref, backRender, backLabel, labels: labelOverrides, icon, titleAs = 'h1', className, ...props }: NotFoundProps) {
+  const labels = useLabels('notFound', labelOverrides, { back: backLabel })
   return (
     <div {...props} className={cn('flex flex-col items-center gap-3 px-6 py-12 text-center', className)}>
       {icon && (

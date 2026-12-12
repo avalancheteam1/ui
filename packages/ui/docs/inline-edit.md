@@ -11,10 +11,13 @@ Click-to-edit text: the value (or a placeholder) with a pencil button that shows
 | `label` | `string` (names the edit button and input) | required |
 | `placeholder` | `string` | `Empty` |
 | `renderInput` | `(props: InlineEditInputProps) => ReactNode` (custom editor; spread the props) | `Input` |
-| `InlineEditInputProps`: `onChange`, `onKeyDown`, `aria-label`, `aria-invalid`, `aria-describedby`, `autoFocus` | | Passed to `renderInput`; spread them on your editor so typing, Enter/Escape, naming, the error link and focus on open keep working |
-| `editLabel`, `saveLabel`, `cancelLabel`, `errorText` | `string` | English labels |
+| `InlineEditInputProps`: `onValueChange`, `onKeyDown`, `aria-label`, `aria-invalid`, `aria-describedby`, `autoFocus` | | Passed to `renderInput`; spread them on a library control (`Input`, `Textarea`, ...) so typing, Enter/Escape, naming, the error link and focus on open keep working; a native `<textarea>` needs `onChange={(e) => props.onValueChange(e.target.value)}` |
+| `editLabel`, `saveLabel`, `cancelLabel`, `errorText` | `string` | English labels. Deprecated: `editLabel` (use `labels.edit`); `saveLabel` (use `labels.save`); `cancelLabel` (use `labels.cancel`); `errorText` (use `labels.error`). |
 | `className` | `string` | none |
+| `labels` | `LabelsOf<'inlineEdit'>` | Per-instance strings (keys `edit`, `save`, `cancel`, `error`). |
 
 ```tsx
 <InlineEdit label="Project name" value={name} onSave={async (next) => { await rename(next); setName(next) }} />
 ```
+
+`labels` overrides the strings of this component per instance (keys `edit`, `save`, `cancel`, `error`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `editLabel` (use `labels.edit`), `saveLabel` (use `labels.save`), `cancelLabel` (use `labels.cancel`), `errorText` (use `labels.error`).

@@ -78,7 +78,7 @@ export function BannerExample() {
         outputType="image/webp"
         outputFileName="banner.webp"
         title="Crop banner"
-        confirmLabel="Use banner"
+        labels={{ confirm: "Use banner" }}
       />
       <Result result={d.result} error={d.error} />
     </div>

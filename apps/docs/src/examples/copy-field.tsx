@@ -6,7 +6,7 @@ export const meta = { group: 'Forms', name: 'CopyField', description: 'Read-only
 export function DefaultExample() {
   return (
     <div className="w-full max-w-md">
-      <CopyField label="Contract address" copyLabel="Copy contract address" value="0x0000000000000000000000000000000000000000" />
+      <CopyField label="Contract address" labels={{ copy: "Copy contract address" }} value="0x0000000000000000000000000000000000000000" />
     </div>
   )
 }

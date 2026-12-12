@@ -10,6 +10,7 @@
 | `onSubmit` | `(values, event) => void \| Promise` | While the promise is pending the form is submitting |
 | `errors` | `Record<string, ReactNode>` | Server-side errors, merged over validation errors |
 | `warnOnUnsavedChanges` | `boolean` | `beforeunload` prompt while dirty (until a successful submit) |
+| `onReset` | `(event) => void` | Reset clears dirty state and validation errors unless `event.preventDefault()` is called; a second submit is ignored while one is pending; an empty list field leaves a disabled input named like the field in `form.elements` |
 | `onDirtyChange` | `(dirty: boolean) => void` | E.g. to feed `<Dialog dirty>` |
 
 `FormSubmit` is a `Button type="submit"` that shows `loading` while submitting. `useUnsavedChangesWarning(dirty)` adds the `beforeunload` guard for pages that track dirtiness themselves.

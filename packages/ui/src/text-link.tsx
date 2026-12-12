@@ -2,19 +2,24 @@
 
 import { useRender } from '@base-ui/react/use-render'
 import { ExternalLink } from 'lucide-react'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 export interface TextLinkProps extends useRender.ComponentProps<'a'> {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'textLink'>
   /** Opens in a new tab with `rel="noopener noreferrer"` and an external-link icon. */
   external?: boolean
-  /** Override of the visually hidden "(opens in a new tab)" text. */
+  /**
+   * Override of the visually hidden "(opens in a new tab)" text.
+   * @deprecated Use `labels.newTab`.
+   */
   newTabLabel?: string
 }
 
 /** Underlined link for running text. Renders `<a>`; pass `render={<RouterLink to="..." />}` for client-side routing. */
-export function TextLink({ external = false, newTabLabel, render, className, children, ref, ...rest }: TextLinkProps) {
-  const labels = useLabels('textLink', { newTab: newTabLabel })
+export function TextLink({ external = false, newTabLabel, labels: labelOverrides, render, className, children, ref, ...rest }: TextLinkProps) {
+  const labels = useLabels('textLink', labelOverrides, { newTab: newTabLabel })
   return useRender({
     defaultTagName: 'a',
     render,
@@ -29,7 +34,7 @@ export function TextLink({ external = false, newTabLabel, render, className, chi
       children: external ? (
         <>
           {children}
-          <ExternalLink aria-hidden="true" className="ml-1 inline size-3.5 align-[-0.1em]" />
+          <ExternalLink aria-hidden="true" className="ms-1 inline size-3.5 align-[-0.1em]" />
           {' '}
           <span className="sr-only">{labels.newTab}</span>
         </>

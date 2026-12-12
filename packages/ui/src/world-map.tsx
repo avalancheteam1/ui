@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from 'react'
 import { IconButton } from './icon-button'
-import { useLabels } from './labels'
+import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 import { LABEL_HEIGHT, declutterLabels, labelWidth } from './world-map/declutter'
 import { COUNTRY_NAMES, DOTS, DOT_STEP, MAP_HEIGHT as H, MAP_WIDTH as W, nearestCode, project, type Dot } from './world-map/natural-earth'
@@ -39,6 +39,8 @@ export interface WorldMapMarker {
 }
 
 export interface WorldMapProps {
+  /** Per-instance strings; override the defaults and the `LabelsProvider`. */
+  labels?: LabelsOf<'worldMap'>
   /** `'dots'` (default): dot matrix. `'shapes'`: country outlines, loaded on demand (~24 kB gzip) so dot-only apps never download them. */
   variant?: 'dots' | 'shapes'
   /** Value per country, keyed by ISO 3166-1 alpha-2 code (`'AT'`, same codes as CountrySelect). Higher values are more red. Keep the object stable (module-level or `useMemo`): a new object every render repaints every dot. */
@@ -65,18 +67,36 @@ export interface WorldMapProps {
   zoomable?: boolean
   /** Ctrl/Cmd + wheel and trackpad-pinch zoom (default true). A plain wheel always scrolls the page and shows `wheelHintLabel`. */
   wheelZoom?: boolean
-  /** Shown briefly when someone scrolls over the map. Default "Hold Ctrl (⌘ on Mac) and scroll to zoom". */
+  /**
+   * Shown briefly when someone scrolls over the map. Default "Hold Ctrl (⌘ on Mac) and scroll to zoom".
+   * @deprecated Use `labels.wheelHintMac` and `labels.wheelHintOther`.
+   */
   wheelHintLabel?: string
   /** Static picture: no hover, clicks, zoom or focus stop, and hidden from screen readers. For hero backgrounds. */
   decorative?: boolean
   /** Country name overrides by ISO alpha-2 code (defaults are English short names). */
   countryNames?: Record<string, string>
   'aria-label'?: string
+  /**
+   * @deprecated Use `labels.zoomIn`.
+   */
   zoomInLabel?: string
+  /**
+   * @deprecated Use `labels.zoomOut`.
+   */
   zoomOutLabel?: string
+  /**
+   * @deprecated Use `labels.reset`.
+   */
   resetViewLabel?: string
+  /**
+   * @deprecated Use `labels.close`.
+   */
   closeLabel?: string
-  /** Name of the keyboard country picker (shown when the map has `values` and `onSelect`). */
+  /**
+   * Name of the keyboard country picker (shown when the map has `values` and `onSelect`, or `pinOnClick`).
+   * @deprecated Use `labels.selectCountry`.
+   */
   selectCountryLabel?: string
   className?: string
 }
@@ -199,9 +219,10 @@ export function WorldMap({
   wheelHintLabel,
   closeLabel,
   selectCountryLabel,
+  labels: labelOverrides,
   className,
 }: WorldMapProps) {
-  const t = useLabels('worldMap', {
+  const t = useLabels('worldMap', labelOverrides, {
     label: ariaLabelProp,
     zoomIn: zoomInLabel,
     zoomOut: zoomOutLabel,
@@ -446,8 +467,8 @@ export function WorldMap({
   }
 
   const nameOf = (code: string) => countryNames?.[code] ?? COUNTRY_NAMES[code] ?? code
-  // Keyboard way to pick a country: the ones that carry a value.
-  const countryCodes = Object.keys(values)
+  // Keyboard way to pick a country: the ones that carry a value, or every one that can be pinned.
+  const countryCodes = (pinOnClick ? [...BY_CODE.keys()] : Object.keys(values))
     .filter((code) => BY_CODE.has(code))
     .sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
   const transition = cn(!dragging && 'transition-[transform,left,top,opacity] duration-(--t1-duration) ease-t1 motion-reduce:transition-none')
@@ -575,6 +596,33 @@ export function WorldMap({
         )
       })}
 
+      {/* Before the pinned card, so the next Tab stop after choosing a country is the card's content. */}
+      {(onSelect || pinOnClick) && !decorative && countryCodes.length > 0 && (
+        <select
+          aria-label={t.selectCountry}
+          value={selected?.type === 'country' ? selected.id : (pinned?.code ?? '')}
+          onChange={(e) => {
+            const code = e.target.value
+            if (!code) return
+            // Keyboard route to the pinned tooltip: anchor it at the country's centre.
+            const centre = pinOnClick ? countriesCentre([code]) : null
+            if (centre) {
+              const [sx, sy] = toScreen(centre[0], centre[1])
+              setPinned({ code, x: (sx / W) * boxWidth, y: (sy / W) * boxWidth })
+            }
+            onSelect?.({ type: 'country', id: code })
+          }}
+          className="sr-only focus:not-sr-only focus:absolute focus:bottom-2 focus:start-2 focus:rounded-control focus:border focus:border-input focus:bg-surface-2 focus:px-2 focus:py-1 focus:text-sm focus:text-fg-strong"
+        >
+          <option value="">{t.selectCountry}</option>
+          {countryCodes.map((code) => (
+            <option key={code} value={code}>
+              {nameOf(code)}
+            </option>
+          ))}
+        </select>
+      )}
+
       {tip && (
         <div
           ref={tipRef}
@@ -583,7 +631,7 @@ export function WorldMap({
           className={cn(
             'absolute z-10 max-w-[min(20rem,90%)] -translate-x-1/2 rounded-control border border-border bg-surface-glass px-3.5 py-2.5 shadow-overlay backdrop-blur-xl',
             tipShift.below ? 'translate-y-3.5' : '-translate-y-[calc(100%+14px)]',
-            isPinned ? 'pointer-events-auto max-h-72 overflow-y-auto pr-9' : 'pointer-events-none whitespace-nowrap',
+            isPinned ? 'pointer-events-auto max-h-72 overflow-y-auto pe-9' : 'pointer-events-none whitespace-nowrap',
           )}
           style={{ left: tip.x + tipShift.x, top: tip.y }}
         >
@@ -598,27 +646,11 @@ export function WorldMap({
             </>
           )}
           {isPinned && (
-            <IconButton variant="ghost" size="sm" aria-label={t.close} onClick={deselect} className="absolute top-1 right-1">
+            <IconButton variant="ghost" size="sm" aria-label={t.close} onClick={deselect} className="absolute top-1 end-1">
               <X aria-hidden="true" className="size-4" />
             </IconButton>
           )}
         </div>
-      )}
-
-      {onSelect && !decorative && countryCodes.length > 0 && (
-        <select
-          aria-label={t.selectCountry}
-          value={selected?.type === 'country' ? selected.id : ''}
-          onChange={(e) => e.target.value && onSelect({ type: 'country', id: e.target.value })}
-          className="sr-only focus:not-sr-only focus:absolute focus:bottom-2 focus:left-2 focus:rounded-control focus:border focus:border-input focus:bg-surface-2 focus:px-2 focus:py-1 focus:text-sm focus:text-fg-strong"
-        >
-          <option value="">{t.selectCountry}</option>
-          {countryCodes.map((code) => (
-            <option key={code} value={code}>
-              {nameOf(code)}
-            </option>
-          ))}
-        </select>
       )}
 
       {canZoom && wheelZoom && (
@@ -634,7 +666,7 @@ export function WorldMap({
       )}
 
       {canZoom && (
-        <div className="absolute top-2 right-2 flex flex-col gap-1">
+        <div className="absolute top-2 end-2 flex flex-col gap-1">
           <IconButton
             variant="outline"
             size="sm"

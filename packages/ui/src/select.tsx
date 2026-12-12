@@ -51,7 +51,7 @@ export function Select({
         })}
         className={cn(
           controlClasses,
-          'cursor-pointer appearance-none pr-10 pl-3 text-sm',
+          'cursor-pointer appearance-none pe-10 ps-3 text-sm',
           sizes[size],
           placeholder !== undefined && "[&:has(option[value='']:checked)]:text-fg-muted [&>option]:text-fg-strong",
         )}
@@ -68,7 +68,7 @@ export function Select({
           </option>
         ))}
       </select>
-      <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-fg-muted" />
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 end-3 size-4 -translate-y-1/2 text-fg-muted" />
     </span>
   )
 }
