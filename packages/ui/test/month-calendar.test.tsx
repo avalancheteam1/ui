@@ -45,3 +45,8 @@ describe('MonthCalendar', () => {
     expect(chips).toEqual(['Holiday', '09:30 Standup', '18:30 Meetup'])
   })
 })
+
+it('renders a malformed locale using the default calendar locale', () => {
+  render(<MonthCalendar month={new Date(2024, 2, 1)} locale="en_US" events={[]} />)
+  expect(screen.getByRole('grid', { name: 'March 2024' })).toBeVisible()
+})

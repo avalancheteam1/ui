@@ -26,7 +26,12 @@ describe('detectSocialPlatform', () => {
 
   it('SocialLink picks the platform from the URL when omitted', () => {
     render(<SocialLink url="https://x.com/acme" />)
-    expect(screen.getByRole('link').textContent).toBe('@acme')
+    expect(screen.getByRole('link').textContent).toBe('acme')
+  })
+
+  it('SocialLink shows a stored handle without an @', () => {
+    render(<SocialLink platform="x" value="acme" />)
+    expect(screen.getByRole('link').textContent).toBe('acme')
   })
 })
 

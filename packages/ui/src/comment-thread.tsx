@@ -6,8 +6,8 @@ import { Avatar } from './avatar'
 import { Button } from './button'
 import { ConfirmDialog } from './confirm-dialog'
 import { IconButton } from './icon-button'
-import { useLabels, useLocale, type Team1Labels } from './labels'
-import { toIso } from './utils'
+import { useExplicitLocale, useLabels, type Team1Labels } from './labels'
+import { formatDate, formatDateTime, toIso } from './utils'
 import { Textarea } from './textarea'
 
 export interface Comment {
@@ -71,7 +71,7 @@ function Composer({
         if (text.trim() && !pending) void submit()
       }}
     >
-      <Textarea aria-label={placeholder} placeholder={placeholder} rows={2} autoResize value={text} onChange={(e) => setText(e.target.value)} />
+      <Textarea aria-label={placeholder} placeholder={placeholder} rows={2} autoResize readOnly={pending} value={text} onChange={(e) => setText(e.target.value)} />
       {failed && (
           <p role="alert" className="text-sm text-tone-danger">
             {labels.error}
@@ -97,10 +97,10 @@ const units: [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', 60],
 ]
 
-function relative(date: Date, locale: string) {
+function relative(date: Date, locale?: string) {
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
   const s = Math.round((date.getTime() - Date.now()) / 1000)
-  if (Math.abs(s) >= 7 * 86400) return date.toLocaleDateString(locale)
+  if (Math.abs(s) >= 7 * 86400) return formatDate(date, { locale })
   for (const [unit, size] of units) if (Math.abs(s) >= size) return rtf.format(Math.round(s / size), unit)
   return rtf.format(0, 'second')
 }
@@ -108,7 +108,7 @@ function relative(date: Date, locale: string) {
 /** Threaded comments with a composer, inline replies and confirmed delete. Data and posting stay in the app. */
 export function CommentThread({ comments, onReply, onDelete, canPost = true, maxDepth = 1, labels: l }: CommentThreadProps) {
   const labels = useLabels('commentThread', l)
-  const locale = useLocale()
+  const locale = useExplicitLocale()
   const [replyTo, setReplyTo] = useState<string | null>(null)
 
   function render(parentId: string | undefined, depth: number): ReactNode {
@@ -122,7 +122,7 @@ export function CommentThread({ comments, onReply, onDelete, canPost = true, max
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex items-center gap-2 text-sm">
                 <span className="font-semibold text-fg-strong">{c.author.name}</span>
-                <time dateTime={toIso(c.createdAt)} title={toIso(c.createdAt) && c.createdAt.toLocaleString(locale)} suppressHydrationWarning className="text-fg-muted">
+                <time dateTime={toIso(c.createdAt)} title={formatDateTime(c.createdAt, { locale }) || undefined} suppressHydrationWarning className="text-fg-muted">
                   {toIso(c.createdAt) ? relative(c.createdAt, locale) : ''}
                 </time>
               </div>
@@ -150,7 +150,7 @@ export function CommentThread({ comments, onReply, onDelete, canPost = true, max
                   placeholder={labels.replyPlaceholder}
                   labels={labels}
                   onSubmit={(text) => onReply(c.id, text)}
-                  onCancel={() => setReplyTo(null)}
+                  onCancel={() => setReplyTo((current) => current === c.id ? null : current)}
                 />
               )}
               {render(c.id, depth + 1)}

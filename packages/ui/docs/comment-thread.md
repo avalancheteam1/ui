@@ -16,3 +16,5 @@ Threaded comments with a composer (Textarea and Button with pending and error st
 ```tsx
 <CommentThread comments={comments} onReply={(parentId, text) => api.post(parentId, text)} onDelete={api.remove} />
 ```
+
+The composer is read-only while a post is pending. A rejected post keeps the draft available for editing and retry.

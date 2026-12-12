@@ -1,23 +1,31 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { canonicalLocale } from './internal/locale'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Check } from 'lucide-react'
 import { Button } from './button'
 import { CalendarGrid, toInputValue, DateInput, PickerShell, localeWeekStart, monthGrid, sameDay, startOfDay, useCalendarFocus, validDate } from './date-range-picker/calendar'
 import { formatDate } from './utils'
 import { useControlled } from './internal/use-controlled'
-import { useExplicitLocale, useLabels, useLocale } from './labels'
+import { warnOnce } from './internal/dev'
+import { useExplicitLocale, useLabels, useLocale, type LabelsOf } from './labels'
 
 export { monthGrid }
 
-/** Calendar dates as local-midnight `Date`s. `to` is unset while the second click is pending. */
+/** Calendar dates as local-midnight `Date`s. A missing end is open (`{ from }` has no end, `{}` is all time). */
 export interface DateRange {
   from?: Date
   to?: Date
 }
 
 export interface DateRangePreset {
+  /** Stable key for `preset` / `onPresetChange`, e.g. `'last_30'` kept in the URL. Without it the preset only sets the range. */
+  id?: string
   label: string
-  /** A fixed range, or a function evaluated on click (e.g. "Last 7 days"). */
+  /**
+   * A fixed range, or a function (e.g. "Last 7 days") evaluated when chosen and on every render while it is the
+   * active preset, on the client only: the server render shows `value`.
+   */
   value: DateRange | (() => DateRange)
 }
 
@@ -30,6 +38,8 @@ export interface DateRangePickerLabels {
   from: string
   /** Accessible name of the typed end date field. */
   to: string
+  /** Spoken trigger text while a preset is active: its label and the formatted dates. */
+  preset: (name: string, dates: string) => string
 }
 
 export interface DateRangePickerProps {
@@ -37,6 +47,14 @@ export interface DateRangePickerProps {
   defaultValue?: DateRange
   onValueChange?: (value: DateRange) => void
   presets?: DateRangePreset[]
+  /**
+   * Id of the active preset. While it matches a preset, the trigger shows that preset's label and the picker uses the
+   * preset's evaluated range instead of `value`. `null` or an unknown id means no preset.
+   */
+  preset?: string | null
+  defaultPreset?: string | null
+  /** Called with the id when a preset with an id is chosen, and with `null` when a manual change or a preset without id replaces it. */
+  onPresetChange?: (id: string | null) => void
   /** Month shown first when there is no `from` date. Defaults to the current month. */
   defaultMonth?: Date
   /** BCP 47 tag for month, weekday and date labels. Defaults to the LabelsProvider locale, then `en-US`. */
@@ -52,7 +70,7 @@ export interface DateRangePickerProps {
   disabled?: boolean
   /** Names the trigger; the selected range is appended. Optional inside a Field (the Field label names it). */
   'aria-label'?: string
-  labels?: Partial<DateRangePickerLabels>
+  labels?: LabelsOf<'dateRangePicker'>
   className?: string
 }
 
@@ -65,6 +83,9 @@ export function DateRangePicker({
   defaultValue,
   onValueChange,
   presets,
+  preset: presetProp,
+  defaultPreset,
+  onPresetChange,
   defaultMonth,
   locale: localeProp,
   name,
@@ -78,50 +99,75 @@ export function DateRangePicker({
 }: DateRangePickerProps) {
   const labels = useLabels('dateRangePicker', labelsProp)
   const ctxLocale = useLocale()
-  const locale = localeProp ?? ctxLocale
+  const locale = canonicalLocale(localeProp) ?? ctxLocale
   const ctxExplicit = useExplicitLocale()
-  const explicitLocale = localeProp ?? ctxExplicit
+  const explicitLocale = canonicalLocale(localeProp) ?? ctxExplicit
   const [rawValue, commit] = useControlled<DateRange>(valueProp, defaultValue ?? {}, (next) => {
     onValueChange?.(next)
   })
-  const value: DateRange = { from: validDate(rawValue.from), to: validDate(rawValue.to) }
+  const [presetId, setPresetId] = useControlled<string | null>(presetProp, defaultPreset ?? null, onPresetChange)
+  const active = presetId == null ? undefined : presets?.find((p) => p.id === presetId)
+  useEffect(() => {
+    if (presetId != null && !active) warnOnce(`date-range-picker-preset-${presetId}`, `DateRangePicker: no preset with id "${presetId}"; showing the value instead.`)
+  }, [presetId, active])
+  // A function preset reads the clock, so it is evaluated only on the client: the server render shows `value`.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false)
+  const shown = active && (hydrated || typeof active.value !== 'function') ? evaluate(active) : rawValue
+  const value: DateRange = { from: validDate(shown.from), to: validDate(shown.to) }
+  /** A manual change: commits the range and drops the preset. */
+  const set = (range: DateRange) => {
+    commit(range)
+    if (presetId !== null) setPresetId(null)
+  }
   const [open, setOpen] = useState(false)
   const min = minProp && startOfDay(minProp)
   const max = maxProp && startOfDay(maxProp)
-  const [focus, setFocus] = useCalendarFocus(startOfDay(value.from ?? validDate(defaultMonth) ?? new Date()), min, max)
+  const [focus, setFocus] = useCalendarFocus(startOfDay(value.from ?? value.to ?? validDate(defaultMonth) ?? new Date()), min, max)
   // Day under the pointer (or keyboard focus) while picking the second date, to preview the span.
   const [hover, setHover] = useState<Date>()
+  // A first day click waits for the second; an open-ended `{ from }` value alone does not.
+  const [pending, setPending] = useState(false)
   const gridRef = useRef<HTMLTableElement>(null)
   const ws = weekStartsOn ?? localeWeekStart(explicitLocale)
 
   const pick = (date: Date) => {
     setFocus(date)
-    if (value.from && !value.to) {
+    if (pending && value.from) {
       const [from, to] = date < value.from ? [date, value.from] : [value.from, date]
-      commit({ from, to })
+      set({ from, to })
+      setPending(false)
       setOpen(false)
-    } else commit({ from: date, to: undefined })
+    } else {
+      set({ from: date, to: undefined })
+      setPending(true)
+    }
   }
 
-  const fmtDate = (d: Date) => formatDate(d, { locale })
-  const text = value.from && fmtDate(value.from) ? `${fmtDate(value.from)} – ${value.to ? fmtDate(value.to) || '…' : '…'}` : labels.placeholder
+  const fmtDate = (d: Date) => formatDate(d, { locale: explicitLocale })
+  const dates = value.from || value.to ? `${(value.from && fmtDate(value.from)) || '…'} – ${(value.to && fmtDate(value.to)) || '…'}` : ''
+  const text = active ? active.label : dates || labels.placeholder
   // Painted range: the committed one, or from → hovered day while `to` is pending.
   const [start, end] =
-    value.from && !value.to && hover ? (hover < value.from ? [hover, value.from] : [value.from, hover]) : [value.from, value.to]
+    pending && value.from && !value.to && hover ? (hover < value.from ? [hover, value.from] : [value.from, hover]) : [value.from, value.to]
 
   return (
     <PickerShell
+      minChars={30}
       open={open}
       onOpenChange={(next) => {
-        if (next && value.from) setFocus(startOfDay(value.from))
+        const anchor = value.from ?? value.to
+        if (next && anchor) setFocus(startOfDay(anchor))
+        if (!next) setPending(false)
         setOpen(next)
       }}
       text={text}
-      hasValue={!!value.from}
+      spokenText={active && dates ? labels.preset(active.label, dates) : undefined}
+      hasValue={!!(active || value.from || value.to)}
       disabled={disabled}
       aria-label={ariaLabel}
       name={name}
-      formValue={[value.from, value.to].filter(Boolean).map(toInputValue)}
+      // Positional: an open end submits '' so `to`-only ranges are not read as `from`; nothing while both are empty.
+      formValue={value.from || value.to ? [value.from, value.to].map((x) => (x ? toInputValue(x) : '')) : []}
       className={className}
       initialFocus={() => gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]') ?? true}
     >
@@ -129,16 +175,22 @@ export function DateRangePicker({
         <div className="mb-3 flex flex-wrap gap-2">
           {presets.map((preset) => (
             <Button
-              key={preset.label}
+              key={preset.id ?? preset.label}
               variant="outline"
               size="sm"
+              aria-pressed={preset.id === undefined ? undefined : preset === active}
               onClick={() => {
-                const range = typeof preset.value === 'function' ? preset.value() : preset.value
+                const range = evaluate(preset)
                 commit(range)
-                if (range.from) setFocus(startOfDay(range.from))
+                // After onValueChange, so an app that stores the dates there can replace them with the id here.
+                if (preset.id !== undefined || presetId !== null) setPresetId(preset.id ?? null)
+                const anchor = validDate(range.from) ?? validDate(range.to)
+                if (anchor) setFocus(startOfDay(anchor))
+                setPending(false)
                 setOpen(false)
               }}
             >
+              {preset === active && <Check aria-hidden="true" />}
               {preset.label}
             </Button>
           ))}
@@ -152,7 +204,9 @@ export function DateRangePicker({
           max={max}
           onValueChange={(from) => {
             setFocus(from)
-            commit({ from, to: value.to && value.to >= from ? value.to : undefined })
+            const to = value.to && value.to >= from ? value.to : undefined
+            set({ from, to })
+            setPending(!to)
           }}
         />
         <DateInput
@@ -162,7 +216,8 @@ export function DateRangePicker({
           max={max}
           onValueChange={(to) => {
             setFocus(to)
-            commit({ from: value.from ?? to, to })
+            set({ from: value.from ?? to, to })
+            setPending(false)
           }}
         />
       </div>
@@ -183,13 +238,22 @@ export function DateRangePicker({
           selected: sameDay(date, value.from) || sameDay(date, value.to) || (!!value.from && !!value.to && date > value.from && date < value.to),
         })}
       />
-      {value.from && (
+      {(active || value.from || value.to) && (
         <div className="mt-2 flex justify-end">
-          <Button variant="ghost" size="sm" onClick={() => commit({})}>
+          <Button variant="ghost" size="sm" onClick={() => {
+              set({})
+              setPending(false)
+            }}>
             {labels.clear}
           </Button>
         </div>
       )}
     </PickerShell>
   )
+}
+
+const noSubscribe = () => () => {}
+
+function evaluate(preset: DateRangePreset): DateRange {
+  return (typeof preset.value === 'function' ? preset.value() : preset.value) ?? {}
 }

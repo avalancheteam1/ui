@@ -8,7 +8,7 @@ Dropdown menu on Base UI Menu: arrows move, Enter selects, Escape closes. The co
 | --- | --- |
 | `Menu` | Root: `open`, `onOpenChange`, `modal`, ... of Base UI `Menu.Root` |
 | `MenuTrigger` | Use `render={<Button />}` to style it |
-| `MenuContent` | `side` (`top`, `bottom`, `left`, `right`, or the logical `inline-start`, `inline-end`), `align`, `sideOffset` |
+| `MenuContent` | `side` (`top`, `bottom`, `left`, `right`, or the logical `inline-start`, `inline-end`), `align`, `sideOffset`, `after` (rendered under the popup, outside `role="menu"`, e.g. an error alert) |
 | `MenuItem` | `tone`: `'default' \| 'danger'`; `onClick` |
 | `MenuLinkItem` | `href` or `render` for a router link |
 | `MenuCheckboxItem` | `checked`, `onCheckedChange` |

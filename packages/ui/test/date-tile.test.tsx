@@ -14,3 +14,10 @@ describe('DateTile', () => {
     expect(screen.getByRole('img')).toHaveAttribute('translate', 'no')
   })
 })
+
+describe('DateTile malformed locale', () => {
+  it('renders with the default locale instead of throwing', () => {
+    render(<DateTile date={new Date(2024, 2, 5)} locale="en_US" />)
+    expect(screen.getByText('5')).toBeInTheDocument()
+  })
+})

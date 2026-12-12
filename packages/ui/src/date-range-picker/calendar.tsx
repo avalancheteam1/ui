@@ -1,5 +1,6 @@
 'use client'
 
+import { canonicalLocale } from '../internal/locale'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { Button } from '../button'
@@ -97,7 +98,7 @@ interface CalendarGridProps {
 /** Month navigation and the keyboard-driven day grid shared by DatePicker and DateRangePicker. */
 export function CalendarGrid({ focus, setFocus, min, max, locale: localeProp, weekStartsOn: ws, labels, onPick, dayState, onHover, gridRef }: CalendarGridProps) {
   const ctxLocale = useLocale()
-  const locale = localeProp ?? ctxLocale
+  const locale = canonicalLocale(localeProp) ?? ctxLocale
   const moveFocus = useRef(false)
   const fmt = useMemo(
     () => ({
@@ -265,6 +266,9 @@ export function DateInput({
   )
 }
 
+/** The danger border, plus a dashed one in forced colors where the colour is dropped. */
+const invalidClasses = 'aria-invalid:border-tone-danger forced-colors:aria-invalid:border-dashed'
+
 type GroupOwn = {
   id?: string
   'aria-label'?: string
@@ -280,14 +284,19 @@ interface PickerShellProps {
   onOpenChange: (open: boolean) => void
   /** Text on the trigger: the value or the placeholder. */
   text: string
+  /** Replaces `text` for assistive technology when the visible text is shorter (a preset label without its dates). */
+  spokenText?: string
   hasValue: boolean
   disabled?: boolean
+  invalid?: boolean
   'aria-label'?: string
   /** Form field name; falls back to the surrounding Field's. */
   name?: string
   /** Local `YYYY-MM-DD` value(s) submitted under `name`. */
   formValue: string | readonly string[]
   className?: string
+  /** Width of the longest usual text in `ch`, so the trigger does not grow or shrink with the chosen date ("1 Mar" vs "28 Mar"). */
+  minChars?: number
   initialFocus: () => HTMLElement | boolean
   children: ReactNode
 }
@@ -296,8 +305,10 @@ interface PickerShellProps {
  * Trigger plus popover of DatePicker and DateRangePicker. Standalone the trigger is a secondary Button; inside a
  * Field it takes the field look, the Field id and describedby/invalid wiring, and is named by label plus its text.
  */
-export function PickerShell({ open, onOpenChange, text, hasValue, disabled, 'aria-label': ariaLabel, name, formValue, className, initialFocus, children }: PickerShellProps) {
-  const [wired, inField] = useFieldGroupProps<GroupOwn>({ 'aria-label': ariaLabel, disabled, name })
+export function PickerShell({ open, onOpenChange, text, spokenText, hasValue, disabled, invalid, 'aria-label': ariaLabel, name, formValue, className, minChars, initialFocus, children }: PickerShellProps) {
+  // Room for the text plus padding, gap and the calendar icon.
+  const style = minChars ? { minWidth: `calc(${minChars}ch + 4.5rem)` } : undefined
+  const [wired, inField] = useFieldGroupProps<GroupOwn>({ 'aria-label': ariaLabel, 'aria-invalid': invalid || undefined, disabled, name })
   useNameCheck('DatePicker', !!ariaLabel)
   return (
     <>
@@ -309,19 +320,27 @@ export function PickerShell({ open, onOpenChange, text, hasValue, disabled, 'ari
         aria-describedby={wired['aria-describedby']}
         aria-invalid={wired['aria-invalid']}
         aria-labelledby={inField && wired.id ? `${wired['aria-labelledby']} ${wired.id}` : undefined}
-        aria-label={!inField && ariaLabel ? `${ariaLabel}: ${text}` : undefined}
+        aria-label={!inField && ariaLabel ? `${ariaLabel}: ${spokenText ?? text}` : undefined}
         render={
           inField ? (
             <button
               type="button"
-              className={cn(controlClasses, 'flex h-control-md cursor-pointer items-center justify-between gap-2 px-3 text-start text-sm', !hasValue && 'text-fg-muted', className)}
+              style={style}
+              className={cn(controlClasses, 'flex h-control-md cursor-pointer items-center justify-between gap-2 px-3 text-start text-sm', invalidClasses, !hasValue && 'text-fg-muted', className)}
             />
           ) : (
-            <Button variant="outline" className={cn('justify-start font-normal', !hasValue && 'text-fg-muted', className)} />
+            <Button variant="outline" style={style} className={cn('justify-start font-normal', invalidClasses, !hasValue && 'text-fg-muted', className)} />
           )
         }
       >
-        <span className="truncate">{text}</span>
+        <span key={text} className="truncate" aria-hidden={spokenText ? true : undefined}>
+          {text}
+        </span>
+        {spokenText && (
+          <span key={spokenText} className="sr-only">
+            {spokenText}
+          </span>
+        )}
         {inField && <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />}
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto" initialFocus={initialFocus}>

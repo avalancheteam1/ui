@@ -14,7 +14,9 @@ import {
   type ReactNode,
 } from 'react'
 import { IconButton } from './icon-button'
-import { useLabels, type LabelsOf } from './labels'
+import { useLabels, useLocale, type LabelsOf } from './labels'
+import { canonicalLocale } from './internal/locale'
+import { numberFormat } from './internal/number-format'
 import { cn } from './utils'
 import { LABEL_HEIGHT, declutterLabels, labelWidth } from './world-map/declutter'
 import { COUNTRY_NAMES, DOTS, DOT_STEP, MAP_HEIGHT as H, MAP_WIDTH as W, nearestCode, project, type Dot } from './world-map/natural-earth'
@@ -158,10 +160,6 @@ export function countriesCentre(codes: readonly string[]): [number, number] | nu
 
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
 
-function defaultFormat(value: number | undefined) {
-  return value === undefined ? 'No data' : value.toLocaleString('en-US')
-}
-
 /** Base layer, one group per country so a value change recolours a single `fill`. Outlines with `shapes`, else dots. */
 const CountryLayer = memo(function CountryLayer({ values, only, shapes }: { values: Record<string, number>; only?: string; shapes?: Shapes | null }) {
   const max = Math.max(0, ...Object.values(values)) || 1
@@ -203,7 +201,7 @@ export function WorldMap({
   selected = null,
   onSelect,
   onDeselect,
-  formatValue = defaultFormat,
+  formatValue: formatValueProp,
   renderTooltip,
   pinOnClick = false,
   focus,
@@ -222,6 +220,7 @@ export function WorldMap({
   labels: labelOverrides,
   className,
 }: WorldMapProps) {
+  const locale = useLocale()
   const t = useLabels('worldMap', labelOverrides, {
     label: ariaLabelProp,
     zoomIn: zoomInLabel,
@@ -232,6 +231,8 @@ export function WorldMap({
     wheelHintMac: wheelHintLabel,
     wheelHintOther: wheelHintLabel,
   })
+  const numbers = numberFormat(locale)
+  const formatValue = formatValueProp ?? ((value: number | undefined) => (value === undefined ? t.noData : numbers.format(value)))
   const ariaLabel = t.label
   const canZoom = zoomable && !decorative
   const focusKey = focus?.join(',') ?? ''
@@ -470,7 +471,7 @@ export function WorldMap({
   // Keyboard way to pick a country: the ones that carry a value, or every one that can be pinned.
   const countryCodes = (pinOnClick ? [...BY_CODE.keys()] : Object.keys(values))
     .filter((code) => BY_CODE.has(code))
-    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
+    .sort((a, b) => nameOf(a).localeCompare(nameOf(b), canonicalLocale(locale)))
   const transition = cn(!dragging && 'transition-[transform,left,top,opacity] duration-(--t1-duration) ease-t1 motion-reduce:transition-none')
   const atHome = Math.abs(z - home.z) < 1e-6 && Math.abs(cx - home.cx) < 1e-6 && Math.abs(cy - home.cy) < 1e-6
   const isPinned = !!pinned && tip === pinned

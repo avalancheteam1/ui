@@ -147,7 +147,7 @@ interface Pass {
 const VIEWER_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone
 
 function fmt(iso: string, tz: string, opts: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat('en-GB', { timeZone: tz, ...opts }).format(new Date(iso))
+  return new Intl.DateTimeFormat(undefined, { timeZone: tz, ...opts }).format(new Date(iso))
 }
 
 /** Calendar day of an instant in a zone, as YYYY-MM-DD (en-CA formats that way). */
@@ -969,7 +969,7 @@ function Teach() {
                 {
                   label: 'Dates',
                   value: range.from
-                    ? [range.from, range.to].filter(Boolean).map((d) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(d)).join(' – ')
+                    ? [range.from, range.to].filter(Boolean).map((d) => new Intl.DateTimeFormat(undefined, { day: '2-digit', month: 'short' }).format(d)).join(' – ')
                     : 'Not set',
                 },
               ]}

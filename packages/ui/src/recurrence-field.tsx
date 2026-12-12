@@ -1,5 +1,6 @@
 'use client'
 
+import { canonicalLocale } from './internal/locale'
 import { useState, type ComponentProps } from 'react'
 import { Input } from './input'
 import { Select } from './select'
@@ -62,7 +63,7 @@ export function formatRRule(r: Recurrence): string | null {
 
 const weekdayName = (day: string, locale?: string) =>
   // 2024-01-01 is a Monday.
-  new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 1 + days.indexOf(day)))
+  new Intl.DateTimeFormat(canonicalLocale(locale), { weekday: 'short' }).format(new Date(2024, 0, 1 + days.indexOf(day)))
 
 /** Summary such as "Every 2 weeks on Mon, Wed, 5 times". Weekday names follow `locale`, the sentence follows `labels` (English by default; usable without React). */
 export function summarizeRRule(rule: string | null | undefined, locale?: string, labels: Pick<RecurrenceFieldLabels, 'none' | 'summary'> = defaultLabels.recurrenceField): string {

@@ -53,6 +53,17 @@
   --t1-warning: #fbbf24;
   --t1-danger: #ff7043; /* orange-red so errors never read as Ava Red; 5.4:1 on surfaces and its soft tint */
 
+  /* Categorical colours: categories without meaning (roles, tiers, chart series). Hues kept away from the status tones and the accent
+     (CIE76 delta E >= 20 to info, success, warning, danger and accent, >= 15 to each other), AA on bg, surfaces, surface-hover and their soft tint (all tested) */
+  --t1-cat-1: #fda4f2; /* orchid */
+  --t1-cat-2: #96aa22; /* olive */
+  --t1-cat-3: #6ac2ee; /* sky */
+  --t1-cat-4: #fcb8cc; /* rose */
+  --t1-cat-5: #c284fe; /* violet */
+  --t1-cat-6: #59bfb4; /* teal */
+  --t1-cat-7: #f674a2; /* pink */
+  --t1-cat-8: #c4befd; /* periwinkle */
+
   /* Focus */
   --t1-focus: var(--t1-fg-accent); /* opaque: 3:1 or more on bg, surface and surface-2 (WCAG 1.4.11) */
 
@@ -97,6 +108,15 @@
   --t1-success: #166534; /* brand #16a34a / #f59e0b fail AA as text on white */
   --t1-warning: #92400e;
   --t1-danger: #b5340c; /* orange-red so errors never read as Ava Red; 4.8:1 on #f5f5f9 and its soft tint */
+
+  --t1-cat-1: #6e0368;
+  --t1-cat-2: #58631e;
+  --t1-cat-3: #106589;
+  --t1-cat-4: #5e1f37;
+  --t1-cat-5: #803bba;
+  --t1-cat-6: #006961;
+  --t1-cat-7: #a40256;
+  --t1-cat-8: #3e3370;
 
   --t1-focus: var(--t1-fg-accent); /* opaque: 3:1 or more on bg, surface and surface-2 (WCAG 1.4.11) */
 
@@ -162,6 +182,14 @@
   --t1-success-soft: color-mix(in srgb, var(--t1-success) 10%, transparent);
   --t1-warning-soft: color-mix(in srgb, var(--t1-warning) 10%, transparent);
   --t1-danger-soft: color-mix(in srgb, var(--t1-danger) 10%, transparent);
+  --t1-cat-1-soft: color-mix(in srgb, var(--t1-cat-1) 10%, transparent);
+  --t1-cat-2-soft: color-mix(in srgb, var(--t1-cat-2) 10%, transparent);
+  --t1-cat-3-soft: color-mix(in srgb, var(--t1-cat-3) 10%, transparent);
+  --t1-cat-4-soft: color-mix(in srgb, var(--t1-cat-4) 10%, transparent);
+  --t1-cat-5-soft: color-mix(in srgb, var(--t1-cat-5) 10%, transparent);
+  --t1-cat-6-soft: color-mix(in srgb, var(--t1-cat-6) 10%, transparent);
+  --t1-cat-7-soft: color-mix(in srgb, var(--t1-cat-7) 10%, transparent);
+  --t1-cat-8-soft: color-mix(in srgb, var(--t1-cat-8) 10%, transparent);
 }
 
 /*
@@ -211,6 +239,22 @@
   --color-tone-warning-soft: var(--t1-warning-soft);
   --color-tone-danger: var(--t1-danger);
   --color-tone-danger-soft: var(--t1-danger-soft);
+  --color-tone-cat-1: var(--t1-cat-1);
+  --color-tone-cat-1-soft: var(--t1-cat-1-soft);
+  --color-tone-cat-2: var(--t1-cat-2);
+  --color-tone-cat-2-soft: var(--t1-cat-2-soft);
+  --color-tone-cat-3: var(--t1-cat-3);
+  --color-tone-cat-3-soft: var(--t1-cat-3-soft);
+  --color-tone-cat-4: var(--t1-cat-4);
+  --color-tone-cat-4-soft: var(--t1-cat-4-soft);
+  --color-tone-cat-5: var(--t1-cat-5);
+  --color-tone-cat-5-soft: var(--t1-cat-5-soft);
+  --color-tone-cat-6: var(--t1-cat-6);
+  --color-tone-cat-6-soft: var(--t1-cat-6-soft);
+  --color-tone-cat-7: var(--t1-cat-7);
+  --color-tone-cat-7-soft: var(--t1-cat-7-soft);
+  --color-tone-cat-8: var(--t1-cat-8);
+  --color-tone-cat-8-soft: var(--t1-cat-8-soft);
 
   --color-focus: var(--t1-focus);
 

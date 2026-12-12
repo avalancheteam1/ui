@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { StrictMode } from 'react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { Field } from '../src/field'
@@ -136,4 +137,46 @@ describe('Form', () => {
     // @ts-expect-error values are FormValues without a schema, not any
     void (<Form onSubmit={(values) => values.n.toFixed()} />)
   })
+})
+
+it('keeps edits made during submission dirty', async () => {
+  let finish!: () => void
+  const onDirtyChange = vi.fn()
+  render(<Form onDirtyChange={onDirtyChange} onSubmit={() => new Promise<void>((resolve) => { finish = resolve })}>
+    <Input aria-label="Title" name="title" /><FormSubmit>Save</FormSubmit>
+  </Form>)
+  await userEvent.type(screen.getByRole('textbox'), 'Initial')
+  await userEvent.click(screen.getByRole('button'))
+  await userEvent.type(screen.getByRole('textbox'), ' edit')
+  await act(async () => finish())
+  expect(onDirtyChange).toHaveBeenLastCalledWith(true)
+})
+
+it('announces pathless validation errors', async () => {
+  const validate = () => ({ issues: [{ message: 'Dates overlap' }, { message: 'Budget exceeded', path: [] }] })
+  const save = vi.fn()
+  render(<Form schema={{ '~standard': { validate } }} onSubmit={save}><FormSubmit>Save</FormSubmit></Form>)
+  await userEvent.click(screen.getByRole('button'))
+  expect(screen.getByRole('alert')).toHaveTextContent('Dates overlap')
+  expect(screen.getByRole('alert')).toHaveTextContent('Budget exceeded')
+  expect(save).not.toHaveBeenCalled()
+})
+
+it('announces rejected saves and clears the error after retry', async () => {
+  const save = vi.fn().mockRejectedValueOnce(new Error('Save failed')).mockResolvedValue(undefined)
+  render(<Form onSubmit={save}><FormSubmit>Save</FormSubmit></Form>)
+  await userEvent.click(screen.getByRole('button'))
+  expect(screen.getByRole('alert')).toHaveTextContent('Save failed')
+  await userEvent.click(screen.getByRole('button'))
+  expect(screen.queryByRole('alert')).toBeNull()
+})
+
+it('keeps custom controls pristine on Strict Mode mount and tracks later changes', async () => {
+  const onDirtyChange = vi.fn()
+  render(<StrictMode><Form onDirtyChange={onDirtyChange} onSubmit={() => {}}>
+    <ToggleChipGroup aria-label="Tags" name="tags" options={['Tag']} />
+  </Form></StrictMode>)
+  expect(onDirtyChange).not.toHaveBeenCalled()
+  await userEvent.click(screen.getByText('Tag'))
+  expect(onDirtyChange).toHaveBeenLastCalledWith(true)
 })

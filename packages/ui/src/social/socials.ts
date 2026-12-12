@@ -225,11 +225,10 @@ export function socialUrl(platform: SocialPlatform, value: string | null | undef
   }
 }
 
-/** Short text for a stored value: "@user" for X/Telegram/Instagram/TikTok/Twitch/Farcaster, "u/user" for Reddit, host + path for URLs. */
+/** Short text for a stored value: the bare handle ("user", no @), "u/user" for Reddit, host + path for URLs. */
 export function socialDisplay(platform: SocialPlatform, value: string | null | undefined): string {
   const v = normalizeSocialValue(platform, value)
   if (!v || SCHEME.test(v)) return v && bare(v)
-  if (['x', 'telegram', 'instagram', 'tiktok', 'twitch', 'farcaster'].includes(platform)) return `@${v}`
   if (platform === 'reddit') return `u/${v}`
   return v
 }

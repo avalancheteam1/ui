@@ -69,7 +69,7 @@ export function Input({ size = 'md', className, inputClassName, leading, trailin
         if (!(e.target as HTMLElement).closest('button,a,input')) e.currentTarget.querySelector('input')?.focus()
       }}
       className={cn(
-        'flex w-full items-center gap-2 rounded-control border border-input bg-surface-2 px-3 text-sm text-fg-strong has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[[aria-invalid=true]]:border-tone-danger',
+        'flex w-full items-center gap-2 rounded-control border border-input bg-surface-2 px-3 text-sm text-fg-strong has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50 has-[[aria-invalid=true]]:border-tone-danger',
         sizes[size],
         className,
       )}

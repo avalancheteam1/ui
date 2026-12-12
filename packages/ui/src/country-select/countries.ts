@@ -206,3 +206,20 @@ export function flagEmoji(code: string | null | undefined): string {
   if (!code || !/^[A-Za-z]{2}$/.test(code)) return ''
   return String.fromCodePoint(...[...code.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65))
 }
+
+// A malformed tag gives `undefined` here: English names.
+export { canonicalLocale } from '../internal/locale'
+
+/** `Intl.DisplayNames` for regions in `locale`, or `null` (English names from `COUNTRY_NAMES`). */
+export function regionNames(locale: string | undefined): Intl.DisplayNames | null {
+  return locale ? new Intl.DisplayNames([locale], { type: 'region', fallback: 'none' }) : null
+}
+
+/** Display name of an alpha-2 code: localised, else English, else the code itself. */
+export function countryName(code: string, names: Intl.DisplayNames | null): string {
+  try {
+    return names?.of(code) ?? COUNTRY_NAMES[code] ?? code
+  } catch {
+    return COUNTRY_NAMES[code] ?? code
+  }
+}

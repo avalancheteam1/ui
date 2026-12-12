@@ -15,6 +15,7 @@ Single date: a trigger plus a popover with the same calendar as [DateRangePicker
 | `aria-label` | `string` | Names the trigger (optional inside a Field) |
 | `labels` | `Partial<{ placeholder, previousMonth, nextMonth, clear, date }>` | |
 | `disabled` | `boolean` | |
+| `invalid` | `boolean` | Sets `aria-invalid` on the trigger: danger border, dashed in forced colors. A Field `error` sets it too |
 
 ```tsx
 <Field label="Due date"><DatePicker value={due} onValueChange={setDue} /></Field>

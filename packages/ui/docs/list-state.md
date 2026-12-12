@@ -2,10 +2,14 @@
 
 `import { ListState } from '@avalancheteam1/ui/list-state'`
 
-Picks loading, error, empty or content for a list. `loading`, `error` (truthy; string or node becomes the message), `onRetry`, `empty`, `emptyState` (replaces the default EmptyState), `emptyTitle` (title of the default EmptyState), `loadingLabel`, `frame` (bordered card around the content, dashed around the empty state), `children` (the content).
+Picks loading, error, empty or content for a list. `loading`, `error` (truthy; string or node becomes the message), `onRetry`, `empty`, `emptyState` (replaces the default EmptyState), `emptyTitle` (title of the default EmptyState), `filtered` (the list is empty because of active filters: the default empty state says "No results match these filters"), `onClearFilters` (with `filtered`, adds a "Clear filters" link button that calls it; a custom `emptyState` still wins, `emptyTitle` still overrides the title; the button unmounts when the list fills, so move focus in `onClearFilters`, e.g. to the filter bar), `loadingLabel`, `frame` (bordered card around the content, dashed around the empty state), `children` (the content).
 
 ```tsx
 <ListState loading={isLoading} error={error} onRetry={refetch} empty={items.length === 0}>{list}</ListState>
+```
+
+```tsx
+<ListState empty={rows.length === 0} filtered={hasFilters} onClearFilters={resetFilters}>{list}</ListState>
 ```
 
 
@@ -17,4 +21,4 @@ Picks loading, error, empty or content for a list. `loading`, `error` (truthy; s
 </SelectionBar>
 ```
 
-`labels` overrides the strings of this component per instance (keys `emptyTitle`, `loading`, `selected`, `clear`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `loadingLabel` (use `labels.loading`).
+`labels` overrides the strings of this component per instance (keys `emptyTitle`, `filteredEmptyTitle`, `clearFilters`, `loading`, `selected`, `clear`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `loadingLabel` (use `labels.loading`).

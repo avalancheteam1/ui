@@ -7,12 +7,10 @@ export function HiddenInput({ name, value, disabled }: { name?: string; value: s
   const ref = useRef<HTMLInputElement>(null)
   const values = value == null ? [] : typeof value === 'string' ? [value] : value
   const key = JSON.stringify(values)
-  const first = useRef(true)
+  const previous = useRef(key)
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
+    if (previous.current === key) return
+    previous.current = key
     ref.current?.dispatchEvent(new Event('input', { bubbles: true }))
   }, [key])
   if (!name) return null

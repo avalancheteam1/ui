@@ -27,6 +27,27 @@ const wrapped = {
   tabs: 'tabs', toast: 'toast', toggle: 'toggle-chip', 'toggle-group': 'toggle-chip-group', tooltip: 'tooltip',
 }
 
+// Native element (or `input` type) -> the library entry that replaces it.
+const nativeElements = { select: 'select', textarea: 'textarea', dialog: 'dialog', progress: 'progress-bar' }
+const inputTypes = {
+  checkbox: 'checkbox', radio: 'radio-group', range: 'slider', number: 'number-input', date: 'date-picker',
+  'datetime-local': 'date-time-input', time: 'time-input', color: 'color-picker', file: 'file-upload',
+  password: 'password-input', search: 'search-input',
+}
+const typeOf = (node) => {
+  const attr = node.attributes.find((a) => a.type === 'JSXAttribute' && a.name.name === 'type')
+  return attr?.value?.type === 'Literal' ? attr.value.value : undefined
+}
+
+// Other UI and picker packages -> the library entry that replaces them.
+const otherPackages = {
+  'react-select': 'combobox', 'react-datepicker': 'date-picker', 'react-day-picker': 'date-picker',
+  'react-colorful': 'color-picker', 'react-color': 'color-picker', 'react-hot-toast': 'toast', 'react-toastify': 'toast',
+  sonner: 'toast', 'react-dropzone': 'file-upload', 'react-qr-code': 'qr-code-dialog', 'qrcode.react': 'qr-code-dialog',
+}
+// Whole component kits: no single replacement, the message points at the index.
+const otherKits = ['@radix-ui/*', '@headlessui/*', '@ariakit/*', '@mui/*', '@chakra-ui/*', '@mantine/*', 'antd', 'react-aria-components']
+
 export default [
   {
     files: ['**/*.{js,jsx,ts,tsx}'],
@@ -42,6 +63,18 @@ export default [
               },
             }),
           },
+          'no-native-control': {
+            meta: { type: 'suggestion', schema: [], messages: { native: 'Use @avalancheteam1/ui/{{entry}} instead of a native {{what}}.' } },
+            create: (ctx) => ({
+              JSXOpeningElement(node) {
+                if (node.name.type !== 'JSXIdentifier') return
+                const tag = node.name.name
+                const type = tag === 'input' ? typeOf(node) : undefined
+                const entry = tag === 'input' ? inputTypes[type] : Object.hasOwn(nativeElements, tag) && nativeElements[tag]
+                if (entry) ctx.report({ node, messageId: 'native', data: { entry, what: type ? `<input type="${type}">` : `<${tag}>` } })
+              },
+            }),
+          },
         },
       },
     },
@@ -54,12 +87,20 @@ export default [
         ...str(DARK, 'No dark: variant: the theme switches via data-theme, use the semantic token.'),
       ],
       't1/no-raw-button': 'warn',
+      't1/no-native-control': 'warn',
       'no-restricted-imports': [
         'error',
         {
-          patterns: Object.entries(wrapped).map(([primitive, entry]) => ({
-            group: [`@base-ui/react/${primitive}`],
-            message: `Use @avalancheteam1/ui/${entry} instead of the raw Base UI primitive.`,
+          patterns: [
+            ...Object.entries(wrapped).map(([primitive, entry]) => ({
+              group: [`@base-ui/react/${primitive}`],
+              message: `Use @avalancheteam1/ui/${entry} instead of the raw Base UI primitive.`,
+            })),
+            { group: otherKits, message: 'Use the matching component from @avalancheteam1/ui; the index is node_modules/@avalancheteam1/ui/COMPONENTS.md.' },
+          ],
+          paths: Object.entries(otherPackages).map(([name, entry]) => ({
+            name,
+            message: `Use @avalancheteam1/ui/${entry} instead of ${name}.`,
           })),
         },
       ],

@@ -21,13 +21,13 @@
 ## Architecture
 
 - `packages/ui/src/<name>.tsx`: one public entry per file, matched by an `exports` entry in `packages/ui/package.json`. Starts with `'use client'` when it uses hooks or context. A file without `'use client'` is usable from a Server Component, so it imports only components and types from a client file, never a function or constant (guarded in `guards.test.ts`).
-- `packages/ui/src/<name>/` and `packages/ui/src/internal/`: helpers. They are **inlined into every entry that imports them**, so never put `createContext` or a module-level singleton there; shared state belongs in a top-level entry.
+- `packages/ui/src/<name>/` and `packages/ui/src/internal/`: helpers. They are **inlined into every entry that imports them**, so never put `createContext` or a module-level singleton there; shared state belongs in a top-level entry. A pure cache (a memo that is only rebuilt when it exists twice) is fine and says so in a comment.
 - `packages/ui/src/labels.tsx`: `defaultLabels` (every default string), `LabelsProvider`, `useLabels`, `useLocale`.
 - `packages/ui/src/field.tsx`: `Field` and the wiring hooks `useFieldControlProps` / `useFieldGroupProps` that give a control its label, description, error, `name`, `required` and `disabled`.
 - `packages/ui/src/theme.css`: tokens and their Tailwind mapping. Dark is the default, `data-theme="light"` switches, `data-shape="round"` is the rounder preset (sharp is the default).
-- `packages/ui/DESIGN.md` and `packages/ui/docs/<name>.md`: shipped in the package. `test/coverage.test.ts` and `test/docs-props.test.ts` check them against the source.
+- `packages/ui/DESIGN.md`, `packages/ui/COMPONENTS.md` (the component index) and `packages/ui/docs/<name>.md`: shipped in the package. `test/coverage.test.ts` and `test/docs-props.test.ts` check them against the source.
 - `apps/docs/src/examples/<name>.tsx`: the demo page of a component; every export ending in `Example` is rendered with its source.
-- **New component**: `pnpm --filter @avalancheteam1/ui new-component <kebab-name> "<description>"` creates source, docs page, example and test and adds the `exports` entry and the DESIGN.md row.
+- **New component**: `pnpm --filter @avalancheteam1/ui new-component <kebab-name> "<description>"` creates source, docs page, example and test and adds the `exports` entry and the COMPONENTS.md row. Replace the row's `Also: TODO.` with at least three other words an app would search for ("modal", "repeat", "leaderboard"): agents in the apps find components through this index (guarded in `coverage.test.ts`).
 - **Checks**: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, then `pnpm --filter docs test:e2e` (needs the build). `pnpm test` builds the library once with tsup, so it takes a few minutes.
 
 ## Conventions

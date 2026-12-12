@@ -76,6 +76,8 @@ export interface ComboboxSingleProps extends ComboboxBaseProps {
   onValueChange?: (value: string | null) => void
   /** Show the clear button (default `true`). */
   clearable?: boolean
+  /** Content before the input text, given the selected value (e.g. an icon or flag). Not shown while nothing is selected. */
+  leading?: (value: string) => ReactNode
   /** Accessible name of the clear button. @deprecated Use `labels.clear`. */
   clearLabel?: string
   /** Accessible name of the open-list button. @deprecated Use `labels.open`. */
@@ -144,9 +146,12 @@ export function useComboboxItems({
   const canCreate =
     !!onCreate && q !== '' && !options.some((o) => [o.label, ...(o.keywords ?? [])].some((t) => t.toLowerCase() === q.toLowerCase()))
   const values = options.map((o) => o.value)
+  const matches = filter ? options.filter((o) => terms(o).some((t) => norm(t).includes(norm(query)))).length : options.length
   return {
     query: q,
     rootProps: {
+      // One match left: highlight it, so Enter picks it. With several, Enter does not guess.
+      autoHighlight: q !== '' && matches + (canCreate ? 1 : 0) === 1,
       items: toItems(canCreate ? [...values, CREATE] : values, byValue),
       filteredItems: !q && defaultOptions ? toItems(defaultOptions.map((o) => o.value), byValue) : undefined,
       filter: filter
@@ -300,10 +305,25 @@ export function Combobox(props: ComboboxProps) {
   return (
     <SingleCombobox {...props} rootProps={rootProps} created={model.created}>
       <div className={cn('relative w-full', className)}>
+        {props.leading && (
+          <BaseCombobox.Value>
+            {(v: string | null) =>
+              v != null && (
+                <span data-leading="" className="pointer-events-none absolute inset-y-0 start-3 flex items-center">{props.leading?.(v)}</span>
+              )
+            }
+          </BaseCombobox.Value>
+        )}
         <BaseCombobox.Input
           {...inputProps}
           placeholder={placeholder}
-          className={cn(controlClasses, props.clearable === false ? 'pe-10' : 'pe-18', 'ps-3 text-sm', sizes[size])}
+          className={cn(
+            controlClasses,
+            props.clearable === false ? 'pe-10' : 'pe-18',
+            'ps-3 [[data-leading]~&]:ps-9',
+            'text-sm',
+            sizes[size],
+          )}
         />
         <div className="absolute inset-y-0 end-1 flex items-center text-fg-muted">
           {props.clearable !== false && (

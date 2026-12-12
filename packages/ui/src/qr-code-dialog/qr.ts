@@ -113,39 +113,3 @@ export async function toDataUri(url: string): Promise<string | null> {
     return null
   }
 }
-
-function triggerDownload(url: string, filename: string) {
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-}
-
-export function downloadQrSvg(svg: string, filename: string) {
-  const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
-  triggerDownload(url, filename)
-  URL.revokeObjectURL(url)
-}
-
-/** Rasterise an SVG `width` px wide (keeping its aspect ratio) to a PNG blob. */
-function svgToPngBlob(svg: string, width: number): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = width
-      canvas.height = img.naturalWidth && img.naturalHeight ? Math.round((width * img.naturalHeight) / img.naturalWidth) : width
-      canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('PNG export failed'))), 'image/png')
-    }
-    img.onerror = () => reject(new Error('Could not render the image'))
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-  })
-}
-
-/** Rasterise the SVG `size` px wide and download it as PNG. Rejects when the browser cannot render it. */
-export async function downloadQrPng(svg: string, size: number, filename: string) {
-  const url = URL.createObjectURL(await svgToPngBlob(svg, size))
-  triggerDownload(url, filename)
-  URL.revokeObjectURL(url)
-}

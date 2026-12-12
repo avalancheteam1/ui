@@ -57,9 +57,29 @@ export default tseslint.config(
     rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
   },
   {
+    files: ['packages/ui/src/lightbox.tsx'],
+    // The zoomed image area scrolls to pan, so it is a focusable group while zoomed: arrow keys scroll it.
+    // Clicking the image toggles zoom as a mouse shortcut; the keyboard has the Zoom button, so the image needs no key handler.
+    rules: {
+      'jsx-a11y/no-noninteractive-tabindex': 'off',
+      'jsx-a11y/click-events-have-key-events': 'off',
+      'jsx-a11y/no-noninteractive-element-interactions': 'off',
+    },
+  },
+  {
     files: ['packages/ui/src/kanban-board.tsx'],
     // Draggable card wrapper: a group (its content stays accessible) that is focusable for the keyboard move alternative.
     rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off', 'jsx-a11y/no-noninteractive-element-interactions': 'off' },
+  },
+  {
+    files: ['packages/ui/src/sortable-list.tsx'],
+    // Same pattern as KanbanBoard: each list item is focusable for the keyboard move alternative, and the list is the drop target.
+    rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off', 'jsx-a11y/no-noninteractive-element-interactions': 'off' },
+  },
+  {
+    files: ['packages/ui/src/split-view.tsx'],
+    // The preview pane scrolls on its own beside the editor, so it is a focusable labelled region: arrow keys scroll it.
+    rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
   },
   {
     files: ['packages/ui/src/data-table.tsx'],

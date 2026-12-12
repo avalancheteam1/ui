@@ -2,7 +2,7 @@
 
 `import { MonthCalendar } from '@avalancheteam1/ui/month-calendar'`
 
-Month grid for events with a header (month name, previous, today, next). Each day shows up to two event chips plus "+k more"; below `sm` it collapses to a compact grid with dots. Arrow keys move between days (roving tabindex, PageUp/PageDown change month), Enter or click selects. Dates are local calendar dates.
+Month grid for events with a header (month name, previous, today, next). Each day shows up to three event chips plus "+k more"; below `sm` it collapses to a compact grid with dots. When `onSelectEvent` is supplied, activating a day shows all its events below the grid as individually selectable buttons. Arrow keys move between days (roving tabindex, PageUp/PageDown change month), Enter or click selects. Dates are local calendar dates.
 
 | Prop | Type | Notes |
 | --- | --- | --- |

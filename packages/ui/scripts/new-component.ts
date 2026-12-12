@@ -1,6 +1,6 @@
 /**
  * Scaffold a component: pnpm --filter @avalancheteam1/ui new-component <kebab-name> "<description>"
- * Creates src, docs, docs example and test files, then adds the exports entry and the DESIGN.md table row.
+ * Creates src, docs, docs example and test files, then adds the exports entry and the COMPONENTS.md table row.
  * Set NEW_COMPONENT_ROOT to run against a copy of the repo (used for dry runs).
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
@@ -64,13 +64,13 @@ if (clash.length) {
 
 const pkgPath = path.join(pkgDir, 'package.json')
 const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { exports: Record<string, unknown> }
-const designPath = path.join(pkgDir, 'DESIGN.md')
+const designPath = path.join(pkgDir, 'COMPONENTS.md')
 const design = readFileSync(designPath, 'utf8').split('\n')
-const row = `| [${Pascal}](docs/${name}.md) | \`@avalancheteam1/ui/${name}\` | ${description} |`
+const row = `| [${Pascal}](docs/${name}.md) | \`@avalancheteam1/ui/${name}\` | ${description} Also: TODO. |`
 const rowRe = /^\| \[([^\]]+)\]\(docs\/[\w-]+\.md\)/
 const rows = design.map((l, i) => [l.match(rowRe)?.[1], i] as const).filter(([n]) => n)
 if (!rows.length || pkg.exports[`./${name}`]) {
-  console.error('DESIGN.md table not found or export already exists')
+  console.error('COMPONENTS.md table not found or export already exists')
   process.exit(1)
 }
 const after = rows.filter(([n]) => n!.toLowerCase() < Pascal.toLowerCase()).at(-1)
@@ -92,4 +92,4 @@ if (process.env.DRY_RUN) {
 for (const [file, content] of Object.entries(files)) writeFileSync(file, content)
 writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
 writeFileSync(designPath, design.join('\n'))
-console.log(`Created ${name}. Fill in the component, then run pnpm test.`)
+console.log(`Created ${name}. Fill in the component and the search words after "Also:" in COMPONENTS.md, then run pnpm test.`)

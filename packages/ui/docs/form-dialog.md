@@ -1,0 +1,42 @@
+# FormDialog
+
+`import { FormDialog } from '@avalancheteam1/ui/form-dialog'`
+
+Dialog around exactly one `Form`: Cancel and Save in a `ModalFooter`, closes only when `onSubmit` succeeds. Built from [Dialog](dialog.md), [Form](form.md) and [ModalFooter](modal-footer.md).
+
+- Edits made while saving stay in the open dialog for another save. Edits during validation invalidate that submission.
+- **Success with no intervening edits**: `onSubmit` returns or its promise resolves, the dialog closes (`onOpenChange(false)`) without a discard prompt.
+- **Failure**: `onSubmit` rejects, the dialog stays open, the input is kept and the error shows above the actions (`role="alert"`): the `Error` message, else `labels.error`.
+- Cancelling during validation discards its result, including after reopening.
+- **Pending save**: Save shows a spinner, a second submit is ignored, Cancel is disabled and Escape, backdrop and close button do nothing until it settles.
+- **Unsaved input**: typing marks the form dirty; closing then asks "Discard changes?" (Dialog's `dirty` guard). Input that failed to save still counts as unsaved.
+- **Reopening** starts with a fresh form: no old values, errors or failure message.
+- Focus moves to the first field on open and back to the trigger on close.
+
+| Prop | Type | Notes |
+| --- | --- | --- |
+| `title` | `ReactNode` | Required, names the dialog |
+| `description` | `ReactNode` | |
+| `trigger` | `ReactElement` | Opens it; omit when controlling `open` |
+| `open`, `defaultOpen`, `onOpenChange` | | Controlled or uncontrolled |
+| `schema` | `StandardSchema<T>` | Validation as on `Form`; issues land on `<Field name>` |
+| `onSubmit` | `(values: T) => void \| Promise<unknown>` | Required. Closes once it resolves if the fields still match the submission; stays open with the error if it rejects |
+| `errors` | `Record<string, ReactNode>` | Server-side errors by field name, as on `Form` |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | Max width, as on Dialog |
+| `className` | `string` | Class of the `<form>` (default `flex flex-col gap-4`) |
+| `children` | `ReactNode` | The fields |
+| `labels` | `LabelsOf<'formDialog'>` | Per-instance strings (keys `submit`, `cancel`, `error`; `close`, `discardTitle`, `discardDescription`, `discardConfirm`, `discardCancel` go to the Dialog). |
+
+```tsx
+<FormDialog
+  trigger={<Button>New project</Button>}
+  title="New project"
+  schema={projectSchema}
+  labels={{ submit: 'Create' }}
+  onSubmit={(values) => api.createProject(values)}
+>
+  <Field label="Name" name="name" required><Input /></Field>
+</FormDialog>
+```
+
+`labels` overrides the strings of this component per instance (precedence: defaults, `LabelsProvider`, `labels`). The `close` and `discard*` keys have no default of their own, so a provider's `dialog` strings apply unless you set them here.

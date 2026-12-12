@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
+import { numberFormat } from './internal/number-format'
 import { useLabels, useLocale } from './labels'
 import { Markdown, type MarkdownProps } from './markdown'
 import { Tabs, TabsList, TabsPanel, TabsTab } from './tabs'
@@ -81,7 +82,7 @@ export function MarkdownField({
           <p>{l.help}</p>
           {maxLength !== undefined && (
             <span id={counterId} aria-live="polite" className={cn('shrink-0 tabular-nums', over && 'text-tone-danger')}>
-              <span>{`${text.length.toLocaleString(locale)}/${maxLength.toLocaleString(locale)}`}</span>
+              <span>{`${numberFormat(locale).format(text.length)}/${numberFormat(locale).format(maxLength)}`}</span>
               {over && <span>{` - ${l.tooLong}`}</span>}
             </span>
           )}

@@ -403,7 +403,7 @@ export function DataTable<T extends object>({
   function clickStartedInControl(event: MouseEvent<HTMLTableRowElement>) {
     // Events bubble through portals along the React tree: anything outside this row belongs to a popup opened from a cell.
     if (!event.currentTarget.contains(event.target as Node)) return true
-    const hit = (event.target as Element).closest?.('a, button, input, select, textarea, label, summary, [contenteditable], [role=button], [role=menuitem], [role=checkbox], [role=switch], [role=link], [role=tab], [role=option], [role=radio]')
+    const hit = (event.target as Element).closest?.('a, button, input, select, textarea, label, summary, [contenteditable], [role=button], [role=menuitem], [role=checkbox], [role=switch], [role=link], [role=tab], [role=option], [role=radio], [data-no-row-click]')
     return !!hit && event.currentTarget.contains(hit) && hit !== event.currentTarget
   }
 

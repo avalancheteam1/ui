@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@avalancheteam1/ui/button'
+import { Checkbox } from '@avalancheteam1/ui/checkbox'
 import { Input } from '@avalancheteam1/ui/input'
 import { useCopy, useDebouncedValue, useMediaQuery, useSelection } from '@avalancheteam1/ui/hooks'
 
@@ -40,13 +41,9 @@ export function SelectionExample() {
   const { isSelected, toggle, toggleAll, selected } = useSelection<string>()
   return (
     <div className="flex flex-col gap-2 text-sm">
-      <label>
-        <input type="checkbox" checked={selected.size === ids.length} onChange={() => toggleAll(ids)} /> All
-      </label>
+      <Checkbox label="All" checked={selected.size === ids.length} onCheckedChange={() => toggleAll(ids)} />
       {ids.map((id) => (
-        <label key={id}>
-          <input type="checkbox" checked={isSelected(id)} onChange={() => toggle(id)} /> Row {id}
-        </label>
+        <Checkbox key={id} label={`Row ${id}`} checked={isSelected(id)} onCheckedChange={() => toggle(id)} />
       ))}
     </div>
   )

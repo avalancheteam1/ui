@@ -9,9 +9,11 @@ Labelled input for one social account. Accepts a handle, `@handle` or any profil
 | `platform` | `SocialPlatform` | Required. Sets icon, placeholder, normalization and the default label |
 | `label`, `description` | `ReactNode` | `label` defaults to the platform name |
 | `value`, `defaultValue` | `string` | |
-| `onValueChange` | `(value: string) => void` | Raw text while typing, the canonical value on blur |
+| `onValueChange` | `(value: string) => void` | Always the canonical value: typing `@foo` reports `foo`. The field shows the typed text until blur |
 | `error` | `ReactNode` | Overrides built-in validation (e.g. server error) |
-| `invalidMessage`, `requiredMessage` | `ReactNode` | |
+| `invalidMessage`, `requiredMessage` | `ReactNode` | Override the `labels` messages |
+| `labels` | `LabelsOf<'socialHandleInput'>` | `required`, `wrongPlatform(found, platform)`, `invalid(platform)` |
+| `name` | `string` | Submits the canonical value with the form, also on Enter without a blur |
 | (other `<input>` attributes) | | |
 
 Normalize on the server too; the client value is only a convenience:

@@ -1,3 +1,4 @@
+import { canonicalLocale } from './internal/locale'
 import type { ComponentProps } from 'react'
 import { cn } from './utils'
 
@@ -22,7 +23,7 @@ export interface DateTileProps extends Omit<ComponentProps<'div'>, 'children'> {
 export function DateTile({ date, size = 'md', weekday, accent, locale, className, ...props }: DateTileProps) {
   const s = sizes[size]
   const valid = !Number.isNaN(date.getTime())
-  const fmt = (o: Intl.DateTimeFormatOptions) => (valid ? new Intl.DateTimeFormat(locale, o).format(date) : '')
+  const fmt = (o: Intl.DateTimeFormatOptions) => (valid ? new Intl.DateTimeFormat(canonicalLocale(locale), o).format(date) : '')
   return (
     <div
       role={valid ? 'img' : undefined}

@@ -1,5 +1,6 @@
 import { ToggleChip } from '@avalancheteam1/ui/toggle-chip'
 import { useState } from 'react'
+import { useHashParam } from '../hash-param'
 
 export const meta = { group: 'Forms', name: 'ToggleChip', description: 'Pill-shaped on/off filter chip.' }
 
@@ -32,6 +33,31 @@ export function DisabledExample() {
         On
       </ToggleChip>
     </>
+  )
+}
+
+const categories = ['defi', 'gaming', 'infra']
+
+/** Link chips in a nav: each chip is the URL with the filter applied, so it can be shared or opened in a new tab. The active chip comes from the URL. */
+export function LinkExample() {
+  const [category, href] = useHashParam('category')
+  return (
+    <nav aria-label="Category">
+      <ul className="flex flex-wrap gap-2">
+        <li>
+          <ToggleChip href={href(null)} active={!category}>
+            All
+          </ToggleChip>
+        </li>
+        {categories.map((c) => (
+          <li key={c}>
+            <ToggleChip href={href(c)} active={category === c} className="capitalize">
+              {c}
+            </ToggleChip>
+          </li>
+        ))}
+      </ul>
+    </nav>
   )
 }
 

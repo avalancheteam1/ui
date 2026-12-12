@@ -56,3 +56,8 @@ export function CompactExample() {
     />
   )
 }
+
+export function ItemRangeExample() {
+  const [page, setPage] = useState(2)
+  return <Pagination page={page} pageCount={7} totalItems={340} pageSize={50} onPageChange={setPage} />
+}

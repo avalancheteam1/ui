@@ -6,7 +6,7 @@ import { Button } from './button'
 import { EmptyState } from './empty-state'
 import { IconButton } from './icon-button'
 import { useLabels, useLocale, type Team1Labels } from './labels'
-import { toIso } from './utils'
+import { formatDateTime, toIso } from './utils'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 
 export interface NotificationItem {
@@ -77,7 +77,7 @@ export function NotificationBell({ items, onOpenChange, onMarkAllRead, onSelect,
                   </span>
                   {item.body && <span className="text-fg-muted">{item.body}</span>}
                   <time dateTime={toIso(item.at)} suppressHydrationWarning className="text-xs text-fg-muted">
-                    {toIso(item.at) ? item.at.toLocaleString(locale) : ''}
+                    {formatDateTime(item.at, { locale })}
                   </time>
                 </>
               )

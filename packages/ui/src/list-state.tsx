@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react'
 import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
+import { Button } from './button'
 import { EmptyState } from './empty-state'
 import { LoadError } from './load-error'
 import { Spinner } from './spinner'
@@ -18,6 +19,10 @@ export interface ListStateProps {
   emptyState?: ReactNode
   /** Title of the default EmptyState. */
   emptyTitle?: ReactNode
+  /** The list is empty because of active filters: the default empty state says so. */
+  filtered?: boolean
+  /** With `filtered`, shows a "Clear filters" link button in the default empty state. */
+  onClearFilters?: () => void
   /** @deprecated Use `labels.loading`. */
   loadingLabel?: string
   /** Per-instance strings; override the defaults and the `LabelsProvider`. */
@@ -35,6 +40,8 @@ export function ListState({
   empty = false,
   emptyState,
   emptyTitle,
+  filtered = false,
+  onClearFilters,
   loadingLabel,
   labels: labelOverrides,
   frame = false,
@@ -52,7 +59,21 @@ export function ListState({
     return <LoadError message={typeof error === 'boolean' ? undefined : error} onRetry={onRetry} />
   }
   if (empty) {
-    const content = emptyState ?? <EmptyState title={emptyTitle ?? l.emptyTitle} />
+    const content = emptyState ?? (
+      <EmptyState
+        // Keyed: the title swaps when `filtered` changes, and a translated page needs a new element for it.
+        key={filtered ? 'filtered' : 'all'}
+        title={emptyTitle ?? (filtered ? l.filteredEmptyTitle : l.emptyTitle)}
+        action={
+          filtered &&
+          onClearFilters && (
+            <Button variant="link" size="sm" onClick={onClearFilters} className="relative after:absolute after:-inset-3">
+              {l.clearFilters}
+            </Button>
+          )
+        }
+      />
+    )
     return frame ? <div className="rounded-card border border-dashed border-border">{content}</div> : <>{content}</>
   }
   return frame ? <div className="overflow-hidden rounded-card border border-border">{children}</div> : <>{children}</>

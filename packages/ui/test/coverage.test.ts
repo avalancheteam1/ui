@@ -1,5 +1,5 @@
 /**
- * Coverage guard: exports map <-> src, the built dist, DESIGN.md and the docs examples all agree.
+ * Coverage guard: exports map <-> src, the built dist, the COMPONENTS.md index and the docs examples all agree.
  * Builds with tsup once; everything derived from src is scanned, nothing is hard-coded per component.
  */
 import { execFileSync } from 'node:child_process'
@@ -24,7 +24,7 @@ const components = readdirSync(srcDir)
   .map((f) => f.replace(/\.tsx$/, ''))
   .sort()
 const exportKeys = Object.keys(pkg.exports)
-const designMd = read(pkgDir, 'DESIGN.md')
+const componentsMd = read(pkgDir, 'COMPONENTS.md')
 
 const isClient = (code: string) => /^\s*(['"])use client\1/.test(code)
 /** Exported component names: capitalised `export function Name` / `export const Name`. */
@@ -87,12 +87,22 @@ describe('coverage', () => {
     expect(problems).toEqual([])
   })
 
-  it('ships DESIGN.md and docs/', () => {
-    expect(pkg.files).toEqual(expect.arrayContaining(['DESIGN.md', 'docs']))
+  it('every COMPONENTS.md row ends with "Also:" and at least three search words', () => {
+    const rows = componentsMd.split('\n').filter((l) => /^\| \[[^\]]+\]\(docs\//.test(l))
+    expect(rows.length).toBeGreaterThan(100)
+    const bad = rows.filter((l) => {
+      const words = / Also: ([^|]+)\. \|$/.exec(l)?.[1]
+      return !words || /\bTODO\b/.test(words) || words.split(',').length < 3
+    })
+    expect(bad).toEqual([])
   })
 
-  it('every component has docs/<component>.md, linked from the DESIGN.md index', () => {
-    const missing = components.filter((c) => !existsSync(path.join(pkgDir, 'docs', `${c}.md`)) || !designMd.includes(`(docs/${c}.md)`))
+  it('ships DESIGN.md, COMPONENTS.md and docs/', () => {
+    expect(pkg.files).toEqual(expect.arrayContaining(['DESIGN.md', 'COMPONENTS.md', 'docs']))
+  })
+
+  it('every component has docs/<component>.md, linked from the COMPONENTS.md index', () => {
+    const missing = components.filter((c) => !existsSync(path.join(pkgDir, 'docs', `${c}.md`)) || !componentsMd.includes(`(docs/${c}.md)`))
     expect(missing).toEqual([])
   })
 

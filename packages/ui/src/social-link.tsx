@@ -7,9 +7,6 @@ import { externalLinkAttrs, linkHandle, safeUrl } from './social/links'
 import { socialDisplay, socialUrl } from './social/socials'
 import { cn } from './utils'
 
-// Platforms whose handles are written with an @ (x.com/acme -> @acme).
-const AT_HANDLES: ReadonlySet<string> = new Set(['x', 'instagram', 'telegram', 'tiktok'])
-
 export interface SocialLinkProps {
   url?: string | null
   /** A stored social value (handle, path or URL, as `normalizeSocialValue` returns it). Needs `platform`; the profile URL is built from it. Use instead of `url`. */
@@ -36,10 +33,8 @@ export function SocialLink({ url, value, platform: platformProp, label, copyLabe
   let text: string
   if (label) text = label
   else if (fromValue) text = socialDisplay(platformProp, value)
-  else if (href) {
-    const handle = linkHandle(href)
-    text = AT_HANDLES.has(platform) && !handle.startsWith('@') ? `@${handle}` : handle
-  } else text = ''
+  else if (href) text = linkHandle(href)
+  else text = ''
   if (!text) return null
   const icon = platform === 'custom' ? <Link2 aria-hidden="true" size={14} className="shrink-0" /> : <SocialIcon platform={platform} />
   return (

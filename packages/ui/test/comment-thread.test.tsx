@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { CommentThread } from '../src/comment-thread'
@@ -22,4 +22,18 @@ describe('CommentThread', () => {
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith('1'))
   })
+})
+
+it('keeps the posted draft read-only until posting finishes', async () => {
+  let finish!: () => void
+  render(<CommentThread comments={[]} onReply={() => new Promise<void>((resolve) => { finish = resolve })} />)
+  const input = screen.getByRole('textbox')
+  await userEvent.type(input, 'First')
+  await userEvent.click(screen.getByRole('button', { name: 'Post' }))
+  await userEvent.type(input, 'Second')
+  expect(input).toHaveValue('First')
+  await act(async () => finish())
+  expect(input).toHaveValue('')
+  await userEvent.type(input, 'Second')
+  expect(input).toHaveValue('Second')
 })

@@ -26,6 +26,7 @@ import { Button } from '@avalancheteam1/ui/button'
 import { CommandPalette, useShortcutLabel, type CommandItem } from '@avalancheteam1/ui/command-palette'
 import { CopyButton } from '@avalancheteam1/ui/copy-button'
 import { LoadError } from '@avalancheteam1/ui/load-error'
+import { Select } from '@avalancheteam1/ui/select'
 import { Skeleton } from '@avalancheteam1/ui/skeleton'
 import { Spinner } from '@avalancheteam1/ui/spinner'
 import { ThemeToggle } from '@avalancheteam1/ui/theme-toggle'
@@ -61,6 +62,7 @@ const loadApp = import.meta.glob<AppModule>('./apps/*.tsx')
 const loadDoc = import.meta.glob<string>('../../../packages/ui/docs/*.md', { query: '?raw', import: 'default' })
 const Inspector = lazy(() => import('./inspector'))
 const loadDesign = () => import('../../../packages/ui/DESIGN.md?raw').then((m) => m.default)
+const loadIndex = () => import('../../../packages/ui/COMPONENTS.md?raw').then((m) => m.default)
 
 const slugOf = (file: string) => file.replace(/^\.\/\w+\/|\.tsx$/g, '')
 
@@ -92,7 +94,13 @@ function useLoaded<T>(key: string, load: () => Promise<T>) {
 }
 
 /** Placeholder with a stable height so the shell does not jump; `data-page-loading` is the "still loading" signal for tests. */
-function Loading({ label }: { label: string }) {
+function Loading({ label, centered }: { label: string; centered?: boolean }) {
+  if (centered)
+    return (
+      <div data-page-loading className="grid min-h-[60vh] place-items-center">
+        <Spinner size="lg" label={label} />
+      </div>
+    )
   return (
     <div data-page-loading className="min-h-[60vh]">
       <Spinner label={label} />
@@ -290,27 +298,25 @@ function Sidebar({ current, onSearch }: { current?: string; onSearch: () => void
 /** Below lg the sidebar is hidden; a native select keeps every page one tap away. */
 function MobileJump({ current }: { current?: string }) {
   return (
-    <label className="mb-6 block lg:hidden">
-      <span className="sr-only">Jump to component</span>
-      <select
-        value={current ?? ''}
-        onChange={(e) => (window.location.hash = `#/${e.target.value}`)}
-        className={`h-control-md w-full cursor-pointer rounded-control border border-input bg-surface-2 px-3 text-fg ${focusRing}`}
-      >
-        <option value="">Overview</option>
-        {GROUPS.map((group) => (
-          <optgroup key={group} label={group}>
-            {pages
-              .filter((p) => p.meta.group === group)
-              .map((p) => (
-                <option key={p.slug} value={p.slug}>
-                  {p.meta.name}
-                </option>
-              ))}
-          </optgroup>
-        ))}
-      </select>
-    </label>
+    <Select
+      aria-label="Jump to component"
+      value={current ?? ''}
+      onValueChange={(slug) => (window.location.hash = `#/${slug}`)}
+      className="mb-6 lg:hidden"
+    >
+      <option value="">Overview</option>
+      {GROUPS.map((group) => (
+        <optgroup key={group} label={group}>
+          {pages
+            .filter((p) => p.meta.group === group)
+            .map((p) => (
+              <option key={p.slug} value={p.slug}>
+                {p.meta.name}
+              </option>
+            ))}
+        </optgroup>
+      ))}
+    </Select>
   )
 }
 
@@ -509,7 +515,7 @@ function AppsPage({ slug }: { slug: string }) {
             <value.default />
           </div>
         ) : (
-          <Loading label={`Loading ${app.meta.name}`} />
+          <Loading centered label={`Loading ${app.meta.name}`} />
         )}
       </div>
       {full && (
@@ -556,15 +562,24 @@ function useFullScreen() {
   return [full, setFull] as const
 }
 
-/** DESIGN.md followed by every component file: everything an agent needs in one paste. */
-const loadFullReference = (design: string) =>
-  Promise.all(Object.values(loadDoc).map((load) => load())).then((docs) => [design, ...docs].join('\n\n---\n\n'))
+/** DESIGN.md, the COMPONENTS.md index and every component file: for an agent that has no node_modules to read. */
+const loadFullReference = () =>
+  Promise.all([loadDesign(), loadIndex(), ...Object.values(loadDoc).map((load) => load())]).then((parts) => parts.join('\n\n---\n\n'))
+
+/** The AGENTS.md block, read from DESIGN.md so it is written once. */
+const loadAgentBlock = () =>
+  loadDesign().then((design) => {
+    const block = /## AI agents in your app[\s\S]*?```md\n([\s\S]*?)```/.exec(design)?.[1]
+    if (!block) throw new Error('AI agents block not found in DESIGN.md')
+    return block.trimEnd()
+  })
 
 function AiPage() {
   const [status, copy] = useCopy()
-  const { value: design, failed, retry } = useLoaded('design', loadDesign)
+  const [allStatus, copyAll] = useCopy()
+  const { value: block, failed, retry } = useLoaded('agent-block', loadAgentBlock)
   if (failed) return <LoadError onRetry={retry} className="mx-auto max-w-4xl" />
-  if (design === undefined) return <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6"><Loading label="Loading" /></div>
+  if (block === undefined) return <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6"><Loading label="Loading" /></div>
   return (
     <div data-ready className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <h1 className="font-heading text-4xl font-medium text-fg-strong">
@@ -572,30 +587,39 @@ function AiPage() {
         <Dot />
       </h1>
       <p className="mt-3 text-lg text-fg-muted">
-        The package ships a short <code className="font-mono text-base">DESIGN.md</code> (setup, rules, an index of all
-        components) and one file per component in <code className="font-mono text-base break-all">docs/</code> with its
-        props and an example. Point your agent at{' '}
-        <code className="font-mono text-base break-all">node_modules/@avalancheteam1/ui/DESIGN.md</code>; it opens only the
-        component files it needs. Every component page has a &quot;Copy for AI&quot; button with that component&apos;s file.
+        Add this block to your app&apos;s <code className="font-mono text-base">AGENTS.md</code>. The agent then has the component index in every session and
+        opens the rules and the component files from <code className="font-mono text-base">node_modules</code> when it needs
+        them.
       </p>
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Button onClick={() => copy(design)}>{status || 'Copy DESIGN.md'}</Button>
-        <Button variant="secondary" onClick={() => loadFullReference(design).then(copy)}>
-          Copy everything (DESIGN.md + all components)
-        </Button>
-        <Live status={status} />
-      </div>
       <pre
         translate="no"
         // A scrollable region must be focusable so keyboard users can scroll it (axe scrollable-region-focusable).
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
         role="region"
-        aria-label="DESIGN.md"
+        aria-label="AGENTS.md block"
         className={`mt-6 overflow-x-auto rounded-card border border-border bg-surface p-5 font-mono text-xs leading-relaxed whitespace-pre-wrap text-fg ${focusRing}`}
       >
-        {design}
+        {block}
       </pre>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button onClick={() => copy(block)}>{status || 'Copy block'}</Button>
+        <Live status={status} />
+      </div>
+      <p className="mt-8 text-fg-muted">
+        Also spread the ESLint preset into your config (<code className="font-mono text-sm">import t1 from &apos;@avalancheteam1/ui/eslint&apos;</code>
+        ): it flags native controls and other UI libraries and names the component to use instead.
+      </p>
+      <p className="mt-4 text-fg-muted">
+        No <code className="font-mono text-sm">node_modules</code> to read, for example in a chat? Paste the whole reference
+        instead, or use the &quot;Copy for AI&quot; button on a component page for one component.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Button variant="secondary" onClick={() => loadFullReference().then(copyAll)}>
+          {allStatus || 'Copy everything (DESIGN.md, index and all components)'}
+        </Button>
+        <Live status={allStatus} />
+      </div>
     </div>
   )
 }

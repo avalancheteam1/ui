@@ -19,10 +19,19 @@ const events = [
 
 export function MonthCalendarExample() {
   const [selected, setSelected] = useState<Date>()
+  const [eventLabel, setEventLabel] = useState<string>()
   return (
     <div className="w-full">
-      <MonthCalendar events={events} selectedDate={selected} onSelectDate={setSelected} />
-      <p className="mt-2 text-sm text-fg-muted">{selected ? selected.toDateString() : 'No day selected'}</p>
+      <MonthCalendar
+        events={events}
+        selectedDate={selected}
+        onSelectDate={(day) => {
+          setSelected(day)
+          setEventLabel(undefined)
+        }}
+        onSelectEvent={(event) => setEventLabel(event.label)}
+      />
+      <p role="status" className="mt-2 text-sm text-fg-muted">{eventLabel ?? selected?.toDateString() ?? 'No day selected'}</p>
     </div>
   )
 }

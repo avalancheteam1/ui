@@ -2,7 +2,7 @@
 
 `import { Combobox, ComboboxPopup, useComboboxItems } from '@avalancheteam1/ui/combobox'`
 
-Searchable select on Base UI Combobox, single or multi (`multiple`, chips). `ComboboxPopup` is the list popup and `useComboboxItems` the Root wiring (items, groups, search, create row) for building other pickers.
+Searchable select on Base UI Combobox, single or multi (`multiple`, chips). `ComboboxPopup` is the list popup and `useComboboxItems` the Root wiring (items, groups, search, create row) for building other pickers. When the search leaves exactly one option, it is highlighted, so Enter picks it; with several, ArrowDown first.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ Searchable select on Base UI Combobox, single or multi (`multiple`, chips). `Com
 | `aria-label`, `aria-describedby`, `aria-invalid` | | |
 | `invalid` | `boolean` | Alias for `aria-invalid` |
 | `clearable` (single) | `boolean` | Default `true` |
+| `leading` (single) | `(value: string) => ReactNode` | Content before the input text for the selected value (icon, flag); hidden while nothing is selected |
 | `clearLabel`, `openLabel` (single), `removeLabel` (multi) | `string` | Deprecated: `clearLabel` (use `labels.clear`); `openLabel` (use `labels.open`); `removeLabel` (use `labels.remove`). |
 | `defaultOptions` | `ComboboxOption[]` | Shortlist shown while the search is empty |
 | `onSearchChange`, `searchDelay` | `(query) => void`, `number` | Search text (debounced by `searchDelay` ms, default 0), e.g. to load options from a server |

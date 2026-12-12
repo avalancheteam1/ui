@@ -4,6 +4,7 @@ import { useRender } from '@base-ui/react/use-render'
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { Card } from './card'
+import { numberFormat } from './internal/number-format'
 import { useLabels, useLocale } from './labels'
 import { Skeleton } from './skeleton'
 import { Sparkline } from './sparkline'
@@ -83,7 +84,7 @@ export function StatCard({
                 <Skeleton className="mt-1.5 h-8 w-16" />
               ) : (
                 <p className="mt-0.5 text-3xl leading-tight font-bold text-fg-strong tabular-nums">
-                  <span>{value == null ? labels.empty : typeof value === 'number' ? value.toLocaleString(locale) : value}</span>
+                  <span>{value == null ? labels.empty : typeof value === 'number' ? numberFormat(locale).format(value) : value}</span>
                   {value != null && valueSuffix && <span className="ms-1.5 text-xl font-semibold text-fg-muted">{valueSuffix}</span>}
                 </p>
               )}
@@ -102,7 +103,7 @@ export function StatCard({
               <p className={cn('flex items-center gap-1 text-xs font-medium', up ? 'text-tone-success' : 'text-tone-danger')}>
                 <Arrow aria-hidden="true" className="size-3" />
                 <span className="sr-only">{up ? labels.up : labels.down}</span>
-                <span>{`${Math.abs(trend).toLocaleString(locale)}%`}</span>
+                <span>{`${numberFormat(locale).format(Math.abs(trend))}%`}</span>
                 <span className="font-normal text-fg-muted">{labels.period}</span>
               </p>
             ) : helperText ? (

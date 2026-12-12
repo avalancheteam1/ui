@@ -163,6 +163,37 @@ describe('CountrySelect', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('AT')
   })
 
+  it('Enter does not guess among several matches', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<CountrySelect aria-label="Country" onValueChange={onValueChange} />)
+    await user.click(screen.getByRole('combobox', { name: 'Country' }))
+    await user.keyboard('ger')
+    await screen.findByRole('option', { name: /Algeria/ })
+    await user.keyboard('{Enter}')
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  it('Enter picks the only match without ArrowDown', async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    render(<CountrySelect aria-label="Country" onValueChange={onValueChange} />)
+    await user.click(screen.getByRole('combobox', { name: 'Country' }))
+    await user.keyboard('germ')
+    await waitFor(() => expect(screen.getAllByRole('option')).toHaveLength(1))
+    await user.keyboard('{Enter}')
+    expect(onValueChange).toHaveBeenLastCalledWith('DE')
+  })
+
+  it('shows the flag of the selected country before the input text', () => {
+    const { container, rerender } = render(<CountrySelect aria-label="Country" value="AT" />)
+    expect(container.querySelector('[data-leading]')?.textContent).toBe(flagEmoji('AT'))
+    rerender(<CountrySelect aria-label="Country" value={null} />)
+    expect(container.querySelector('[data-leading]')).toBeNull()
+    rerender(<CountrySelect aria-label="Country" multiple value={['AT']} />)
+    expect(container.querySelector('[data-leading]')).toBeNull()
+  })
+
   it('flagEmoji maps codes to regional indicators', () => {
     expect(flagEmoji('at')).toBe('\u{1F1E6}\u{1F1F9}')
     expect(flagEmoji('x')).toBe('')

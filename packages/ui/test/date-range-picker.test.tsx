@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { DatePicker } from '../src/date-picker'
 import { DateRangePicker, monthGrid } from '../src/date-range-picker'
@@ -183,6 +184,135 @@ describe('DateRangePicker additions', () => {
   })
 })
 
+describe('DateRangePicker named presets', () => {
+  const march = { from: d(2024, 3, 1), to: d(2024, 3, 30) }
+  const presets = [
+    { id: 'march', label: 'March', value: () => march },
+    { id: 'all', label: 'All time', value: {} },
+    { id: 'since', label: 'Since Feb', value: { from: d(2024, 2, 1) } },
+    { label: 'No id', value: { from: d(2024, 3, 10), to: d(2024, 3, 12) } },
+  ]
+  const submitted = () => [...new FormData(document.querySelector('form')!).getAll('period')]
+
+  it('reports the id and the evaluated range when a preset is chosen', async () => {
+    const onPresetChange = vi.fn()
+    const { user, onChange } = await open({ presets, onPresetChange })
+    await user.click(screen.getByRole('button', { name: 'March' }))
+    expect(onChange).toHaveBeenLastCalledWith(march)
+    expect(onPresetChange).toHaveBeenLastCalledWith('march')
+    await waitFor(() => expect(screen.queryByRole('grid')).not.toBeInTheDocument())
+    const trigger = screen.getByRole('button', { name: 'Period: March, Mar 1, 2024 – Mar 30, 2024' })
+    expect(trigger).toHaveTextContent(/^March/)
+  })
+
+  it('clears the preset on a manual change', async () => {
+    const onPresetChange = vi.fn()
+    const { user, onChange } = await open({ presets, defaultPreset: 'march', onPresetChange })
+    expect(day('March 15, 2024').closest('td')).toHaveAttribute('aria-selected', 'true')
+    await user.click(day('March 5, 2024'))
+    expect(onPresetChange).toHaveBeenLastCalledWith(null)
+    expect(onChange).toHaveBeenLastCalledWith({ from: d(2024, 3, 5), to: undefined })
+  })
+
+  it('a preset without id clears an active one', async () => {
+    const onPresetChange = vi.fn()
+    const { user } = await open({ presets, defaultPreset: 'march', onPresetChange })
+    await user.click(screen.getByRole('button', { name: 'No id' }))
+    expect(onPresetChange).toHaveBeenLastCalledWith(null)
+  })
+
+  it('shows a controlled preset without a value and lets it win over value', () => {
+    render(<DateRangePicker aria-label="Period" locale="en-US" presets={presets} preset="march" value={{ from: d(2020, 1, 1), to: d(2020, 1, 2) }} />)
+    expect(screen.getByRole('button', { name: 'Period: March, Mar 1, 2024 – Mar 30, 2024' })).toBeInTheDocument()
+  })
+
+  it('names the trigger with preset and dates inside a Field', () => {
+    render(
+      <Field label="Range">
+        <DateRangePicker locale="en-US" presets={presets} preset="march" />
+      </Field>,
+    )
+    // jsdom's name computation skips a self-reference in aria-labelledby; browsers read the trigger's content, so check that.
+    const trigger = screen.getByRole('button', { name: /Range/ })
+    expect(trigger.getAttribute('aria-labelledby')).toContain(trigger.id)
+    expect(screen.getByText('March')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByText('March, Mar 1, 2024 – Mar 30, 2024')).toHaveClass('sr-only')
+  })
+
+  it('handles an all-time preset: label, empty calendar, nothing submitted, clearable', async () => {
+    const onPresetChange = vi.fn()
+    const user = userEvent.setup()
+    render(
+      <form>
+        <DateRangePicker aria-label="Period" locale="en-US" name="period" presets={presets} defaultPreset="all" onPresetChange={onPresetChange} defaultMonth={d(2024, 3, 1)} />
+      </form>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Period: All time' })
+    expect(submitted()).toEqual([])
+    await user.click(trigger)
+    await screen.findByRole('grid')
+    expect(document.querySelector('[aria-selected="true"]')).toBeNull()
+    expect(screen.getByRole('button', { name: 'All time' })).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(onPresetChange).toHaveBeenLastCalledWith(null)
+  })
+
+  it('submits open ends positionally', () => {
+    render(
+      <form>
+        <DateRangePicker aria-label="Period" locale="en-US" name="period" presets={presets} defaultPreset="since" />
+      </form>,
+    )
+    expect(screen.getByRole('button', { name: 'Period: Since Feb, Feb 1, 2024 – …' })).toBeInTheDocument()
+    expect(submitted()).toEqual(['2024-02-01', ''])
+  })
+
+  it('shows an end-only range and submits it as the end', () => {
+    render(
+      <form>
+        <DateRangePicker aria-label="Period" locale="en-US" name="period" defaultValue={{ to: d(2024, 3, 9) }} />
+      </form>,
+    )
+    expect(screen.getByRole('button', { name: 'Period: … – Mar 9, 2024' })).toBeInTheDocument()
+    expect(submitted()).toEqual(['', '2024-03-09'])
+  })
+
+  it('falls back to the value for an unknown preset id', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(<DateRangePicker aria-label="Period" locale="en-US" presets={presets} preset="bogus" defaultValue={{ from: d(2024, 3, 1), to: d(2024, 3, 3) }} />)
+    expect(screen.getByRole('button', { name: 'Period: Mar 1, 2024 – Mar 3, 2024' })).toBeInTheDocument()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('bogus'))
+    warn.mockRestore()
+  })
+
+  it('starts a new range on a day click after an open-ended since-preset, without a hover preview', async () => {
+    const { user, onChange } = await open({ presets, defaultPreset: 'since' })
+    expect(screen.getByText('February 2024')).toBeInTheDocument()
+    await user.hover(day('February 10, 2024'))
+    expect(day('February 5, 2024').closest('td')).not.toHaveClass('bg-accent/25')
+    await user.click(day('February 10, 2024'))
+    expect(onChange).toHaveBeenLastCalledWith({ from: d(2024, 2, 10), to: undefined })
+    // That click is the first of a new range: the second completes it.
+    await user.click(day('February 12, 2024'))
+    expect(onChange).toHaveBeenLastCalledWith({ from: d(2024, 2, 10), to: d(2024, 2, 12) })
+  })
+
+  it('server-renders the value, not the evaluated function preset', () => {
+    const html = renderToString(<DateRangePicker aria-label="Period" locale="en-US" presets={presets} preset="march" value={{ from: d(2020, 1, 1), to: d(2020, 1, 2) }} />)
+    expect(html).toContain('Jan 1, 2020')
+    expect(html).not.toContain('Mar 30, 2024')
+  })
+
+  it('keeps presets without ids as before', async () => {
+    const onPresetChange = vi.fn()
+    const { user } = await open({ presets: [{ label: 'No id', value: { from: d(2024, 3, 10), to: d(2024, 3, 12) } }], onPresetChange })
+    expect(screen.getByRole('button', { name: 'No id' })).not.toHaveAttribute('aria-pressed')
+    await user.click(screen.getByRole('button', { name: 'No id' }))
+    expect(onPresetChange).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Period: Mar 10, 2024 – Mar 12, 2024' })).toBeInTheDocument()
+  })
+})
+
 describe('DatePicker', () => {
   it('picks a day as local midnight and closes', async () => {
     const user = userEvent.setup()
@@ -192,6 +322,20 @@ describe('DatePicker', () => {
     await user.click(day('March 5, 2024'))
     expect(onValueChange).toHaveBeenCalledWith(d(2024, 3, 5))
     await waitFor(() => expect(screen.queryByRole('grid')).not.toBeInTheDocument())
+  })
+
+  it('marks the trigger invalid from the prop and from a Field error', () => {
+    const { unmount } = render(<DatePicker aria-label="Due" invalid />)
+    const trigger = screen.getByRole('button', { name: /Due/ })
+    expect(trigger).toHaveAttribute('aria-invalid', 'true')
+    expect(trigger).toHaveClass('aria-invalid:border-tone-danger', 'forced-colors:aria-invalid:border-dashed')
+    unmount()
+    render(
+      <Field label="Due" error="Required">
+        <DatePicker />
+      </Field>,
+    )
+    expect(screen.getByRole('button', { name: /Due/ })).toHaveAttribute('aria-invalid', 'true')
   })
 })
 

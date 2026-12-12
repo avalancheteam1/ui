@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { canonicalLocale } from './internal/locale'
 import { localeWeekStart } from './date-range-picker/calendar'
 import { useControlled } from './internal/use-controlled'
 import { Button } from './button'
@@ -109,9 +110,10 @@ export function MonthCalendar({
 }: MonthCalendarProps) {
   const labels = useLabels('monthCalendar', labelsProp)
   const ctxLocale = useLocale()
-  const locale = localeProp ?? ctxLocale
   const ctxExplicit = useExplicitLocale()
-  const weekStartsOn = weekStartsOnProp ?? localeWeekStart(localeProp ?? ctxExplicit)
+  const explicitLocale = canonicalLocale(localeProp) ?? ctxExplicit
+  const locale = explicitLocale ?? ctxLocale
+  const weekStartsOn = weekStartsOnProp ?? localeWeekStart(explicitLocale)
   const okDate = (d?: Date) => (d && !Number.isNaN(d.getTime()) ? d : undefined)
   const [monthValue, setMonth] = useControlled(monthProp, startOfMonth(okDate(defaultMonth) ?? new Date()), onMonthChange)
   const month = startOfMonth(okDate(monthValue) ?? new Date())
@@ -132,9 +134,9 @@ export function MonthCalendar({
       month: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
       weekday: new Intl.DateTimeFormat(locale, { weekday: 'short' }),
       full: new Intl.DateTimeFormat(locale, { dateStyle: 'full' }),
-      time: new Intl.DateTimeFormat(locale, { timeStyle: 'short' }),
+      time: new Intl.DateTimeFormat(explicitLocale, { timeStyle: 'short' }),
     }),
-    [locale],
+    [locale, explicitLocale],
   )
 
   const weeks = useMemo(() => {
@@ -154,6 +156,8 @@ export function MonthCalendar({
     return map
   }, [events])
 
+  const [openedDay, setOpenedDay] = useState<{ date: Date; month: string } | null>(null)
+  const mobileEvents = openedDay?.month === key(month) ? byDay.get(key(openedDay.date)) : undefined
   const today = new Date()
   const tabKey = weeks.flat().some((d) => sameDay(d, focus)) ? key(focus) : key(month)
 
@@ -233,6 +237,7 @@ export function MonthCalendar({
                         onKeyDown={(e) => onDayKeyDown(e, date)}
                         onClick={() => {
                           setFocus(date)
+                          if (onSelectEvent) setOpenedDay({ date, month: key(month) })
                           onSelectDate?.(date)
                         }}
                         className={cn(
@@ -293,6 +298,17 @@ export function MonthCalendar({
           ))}
         </tbody>
       </table>
+      {openedDay && mobileEvents?.length && onSelectEvent ? (
+        <section aria-label={fmt.full.format(openedDay.date)} className="flex flex-col gap-1 sm:hidden">
+          <p key={fmt.full.format(openedDay.date)} className="font-medium">{fmt.full.format(openedDay.date)}</p>
+          {mobileEvents.map((event) => (
+            <Button key={event.id} variant="outline" className="min-h-11 h-auto justify-start whitespace-normal text-start" onClick={() => onSelectEvent(event)}>
+              {event.allDay === false && <span key={fmt.time.format(event.date)}>{fmt.time.format(event.date)}</span>}
+              {event.label}
+            </Button>
+          ))}
+        </section>
+      ) : null}
     </div>
   )
 }

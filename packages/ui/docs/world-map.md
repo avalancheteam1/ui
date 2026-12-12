@@ -12,7 +12,7 @@ Dotted (or outlined) world map with value colouring, markers for areas (chapters
 | `selected` | `{ type: 'country' \| 'marker'; id: string } \| null` | |
 | `onSelect` | `(selection) => void` | Clicked country, or the marker whose area it is in |
 | `onDeselect` | `() => void` | Click on empty map (sea) or Escape: clear your selection |
-| `formatValue` | `(value, code) => ReactNode` | Tooltip value line |
+| `formatValue` | `(value, code) => ReactNode` | Tooltip value line; default is the number in the locale, or `labels.noData` |
 | `renderTooltip` | `(code, { pinned }) => ReactNode` | Replaces the tooltip body, e.g. a list of projects |
 | `pinOnClick` | `boolean` | A click keeps the tooltip open with a close button (links and buttons inside work); Escape or empty map closes it |
 | `focus`, `focusOnly` | `string[]`, `boolean` | Fit the view to these countries (reset returns here); `focusOnly` draws only them, e.g. a chapter hero |
@@ -21,7 +21,7 @@ Dotted (or outlined) world map with value colouring, markers for areas (chapters
 | `decorative` | `boolean` | Static picture: no interaction, hidden from screen readers |
 | `countryNames` | `Record<string, string>` | Name overrides |
 | `aria-label`, `zoomInLabel`, `zoomOutLabel`, `resetViewLabel`, `closeLabel`, `wheelHintLabel`, `selectCountryLabel` | `string` | `selectCountryLabel` names the keyboard country picker (shown on focus; needs `values` and `onSelect`, or `pinOnClick`; with `pinOnClick` it lists every country that can be pinned, and the next Tab stop is the pinned card). Deprecated: `wheelHintLabel` (use `labels.wheelHintMac` and `labels.wheelHintOther`); `zoomInLabel` (use `labels.zoomIn`); `zoomOutLabel` (use `labels.zoomOut`); `resetViewLabel` (use `labels.reset`); `closeLabel` (use `labels.close`); `selectCountryLabel` (use `labels.selectCountry`). |
-| `labels` | `LabelsOf<'worldMap'>` | Per-instance strings (keys `label`, `zoomIn`, `zoomOut`, `reset`, `close`, `selectCountry`, `wheelHintMac`, `wheelHintOther`). |
+| `labels` | `LabelsOf<'worldMap'>` | Per-instance strings (keys `label`, `zoomIn`, `zoomOut`, `reset`, `close`, `selectCountry`, `noData`, `wheelHintMac`, `wheelHintOther`). |
 
 Scrolling: a plain mouse wheel or trackpad scroll always scrolls the page, also when zoomed in, and briefly shows "Hold Ctrl (⌘) and scroll to zoom". On touch, vertical swipes scroll the page; horizontal drags pan, two fingers pinch and pan. So the map never traps scrolling.
 

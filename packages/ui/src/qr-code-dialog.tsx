@@ -1,12 +1,11 @@
 'use client'
 
-import { Download } from 'lucide-react'
-import { useEffect, useMemo, useState, type ReactElement, type ReactNode } from 'react'
-import { Button } from './button'
+import { useEffect, useMemo, useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react'
 import { Checkbox } from './checkbox'
 import { Dialog } from './dialog'
-import { useLabels } from './labels'
-import { downloadQrPng, downloadQrSvg, buildQrSvg, toDataUri, type QrMode } from './qr-code-dialog/qr'
+import { ImageExportButtons } from './image-export-buttons'
+import { useLabels, type LabelsOf } from './labels'
+import { buildQrSvg, toDataUri, type QrMode } from './qr-code-dialog/qr'
 import { Spinner } from './spinner'
 import { Tabs, TabsList, TabsPanel, TabsTab } from './tabs'
 
@@ -15,9 +14,12 @@ export interface QrCodeDialogLabels {
   dark: string
   transparent: string
   loading: string
+  /** Shown instead of the code when the content is empty or too long to encode. */
+  tooLong: string
   /** Alt text of the code; `{value}` is replaced with the encoded content. */
   alt: string
-  downloadError: string
+  /** Shown when the PNG cannot be created. Defaults to `imageExportButtons.pngFailed`. */
+  downloadError?: string
 }
 
 export interface QrCodeDialogProps {
@@ -39,19 +41,17 @@ export interface QrCodeDialogProps {
   logoSrc?: string
   /** Colour of the built-in symbol's top part (any SVG colour; it ends up in downloads). Defaults to the trimmed `--t1-accent`, then `red`. */
   logoColor?: string
-  labels?: Partial<QrCodeDialogLabels>
+  labels?: LabelsOf<'qrCodeDialog'>
   /** Extra content below the downloads, e.g. a link to a full QR generator. */
   children?: ReactNode
 }
 
 const MODES: QrMode[] = ['light', 'dark']
 
-function themeAccent(): string {
-  if (typeof document === 'undefined') return 'red'
-  return getComputedStyle(document.documentElement).getPropertyValue('--t1-accent').trim() || 'red'
-}
+const noSubscribe = () => () => {}
+const themeAccent = () => getComputedStyle(document.documentElement).getPropertyValue('--t1-accent').trim() || 'red'
 
-/** QR code dialog: Light/Dark tabs, optional transparent background, SVG and PNG download. */
+/** QR code dialog: Light/Dark tabs, optional transparent background, PNG and SVG download and copy as PNG. */
 export function QrCodeDialog({
   value,
   filename,
@@ -105,7 +105,6 @@ export function QrCodePanel({
   const labels = useLabels('qrCodeDialog', labelOverrides)
   const [mode, setMode] = useState<QrMode>(defaultMode)
   const [transparent, setTransparent] = useState(false)
-  const [downloadFailed, setDownloadFailed] = useState(false)
 
   // Keyed by source so a stale fetch never applies; null while pending or after a failed fetch.
   const [logo, setLogo] = useState<{ src: string; uri: string | null } | null>(null)
@@ -122,11 +121,19 @@ export function QrCodePanel({
   const pending = !!logoSrc && logo?.src !== logoSrc
   const logoImage = logoSrc && logo?.src === logoSrc ? (logo.uri ?? undefined) : undefined
 
-  const color = useMemo(() => logoColor ?? themeAccent(), [logoColor])
-  const svg = useMemo(
-    () => (pending ? '' : buildQrSvg(value, { size, mode, logoImage, logoColor: color, transparent })),
-    [pending, value, size, mode, logoImage, color, transparent],
-  )
+  // Read outside render: the server snapshot is 'red', the client's the theme accent.
+  const accent = useSyncExternalStore(noSubscribe, themeAccent, () => 'red')
+  const color = logoColor ?? accent
+  // Empty or over-capacity content makes the encoder throw: show an error instead of crashing the page.
+  const built = useMemo(() => {
+    if (pending) return { svg: '', failed: false }
+    try {
+      return { svg: buildQrSvg(value, { size, mode, logoImage, logoColor: color, transparent }), failed: false }
+    } catch {
+      return { svg: '', failed: true }
+    }
+  }, [pending, value, size, mode, logoImage, color, transparent])
+  const svg = built.svg
   const downloadName = `${filename}-${mode}${transparent ? '-transparent' : ''}`
 
   const preview = svg ? (
@@ -142,8 +149,14 @@ export function QrCodePanel({
       }
     />
   ) : (
-    <div className="mx-auto flex aspect-square w-full max-w-96 items-center justify-center rounded-card border border-border">
-      <Spinner label={labels.loading} />
+    <div className="mx-auto flex aspect-square w-full max-w-96 items-center justify-center rounded-card border border-border p-4 text-center">
+      {built.failed ? (
+        <p role="alert" className="text-sm text-tone-danger">
+          {labels.tooLong}
+        </p>
+      ) : (
+        <Spinner label={labels.loading} />
+      )}
     </div>
   )
 
@@ -167,27 +180,13 @@ export function QrCodePanel({
       <div className="flex justify-center">
         <Checkbox label={labels.transparent} checked={transparent} onCheckedChange={setTransparent} />
       </div>
-      {downloadFailed && (
-        <p role="alert" className="text-center text-sm text-tone-danger">
-          {labels.downloadError}
-        </p>
-      )}
-      <div className="flex justify-center gap-2">
-        <Button variant="secondary" size="sm" disabled={!svg} onClick={() => downloadQrSvg(svg, `${downloadName}.svg`)}>
-          <Download aria-hidden="true" className="size-4" /> SVG
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={!svg}
-          onClick={() => {
-            setDownloadFailed(false)
-            downloadQrPng(svg, size, `${downloadName}.png`).catch(() => setDownloadFailed(true))
-          }}
-        >
-          <Download aria-hidden="true" className="size-4" /> PNG
-        </Button>
-      </div>
+      <ImageExportButtons
+        svg={svg}
+        filename={downloadName}
+        pngWidth={size}
+        labels={{ pngFailed: labels.downloadError }}
+        className="justify-center text-center"
+      />
     </div>
   )
 }

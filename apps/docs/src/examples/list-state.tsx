@@ -14,6 +14,11 @@ export function EmptyExample() {
   return <ListState empty />
 }
 
+// Empty because of filters: says so and offers to clear them.
+export function FilteredEmptyExample() {
+  return <ListState empty filtered onClearFilters={() => {}} />
+}
+
 export function ContentExample() {
   return (
     <ListState>

@@ -64,8 +64,8 @@ describe('socialUrl / socialDisplay', () => {
   })
 
   it('shows a short handle', () => {
-    expect(socialDisplay('telegram', 'https://t.me/foo')).toBe('@foo')
-    expect(socialDisplay('x', 'x.com/foo')).toBe('@foo')
+    expect(socialDisplay('telegram', 'https://t.me/foo')).toBe('foo')
+    expect(socialDisplay('x', 'x.com/foo')).toBe('foo')
     expect(socialDisplay('github', 'foo')).toBe('foo')
     expect(socialDisplay('reddit', 'foo')).toBe('u/foo')
     expect(socialDisplay('website', 'https://www.example.com/a/')).toBe('example.com/a')

@@ -34,6 +34,7 @@ import { Textarea } from '@avalancheteam1/ui/textarea'
 import { TileGroup } from '@avalancheteam1/ui/tile-group'
 import { Toaster, toast } from '@avalancheteam1/ui/toast'
 import { ToggleChip } from '@avalancheteam1/ui/toggle-chip'
+import { formatDate as formatDay } from '@avalancheteam1/ui/utils'
 import {
   CalendarDays,
   Check,
@@ -188,10 +189,9 @@ function StatusBadge({ status }: { status: Status }) {
   )
 }
 
-const dateFmt = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' })
 const formatDate = (iso: string) => {
   const [y = 0, m = 1, d = 1] = iso.split('-').map(Number)
-  return dateFmt.format(new Date(y, m - 1, d))
+  return formatDay(new Date(y, m - 1, d))
 }
 const numberFmt = new Intl.NumberFormat('en')
 const average = (s: Score) => s.values.reduce((a, b) => a + b, 0) / s.values.length

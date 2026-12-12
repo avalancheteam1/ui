@@ -29,7 +29,8 @@ A redesign is a change to `theme.css` (or an override of these properties in you
 | `--t1-success` | Success tone |
 | `--t1-warning` | Warning tone |
 | `--t1-danger` | Danger tone |
-| `--t1-accent-soft`, `--t1-neutral-soft`, `--t1-info-soft`, `--t1-success-soft`, `--t1-warning-soft`, `--t1-danger-soft` | Derived 10% tints of the colours above (badge and banner backgrounds); recomputed automatically, change the base value instead |
+| `--t1-cat-1`, `--t1-cat-2`, `--t1-cat-3`, `--t1-cat-4`, `--t1-cat-5`, `--t1-cat-6`, `--t1-cat-7`, `--t1-cat-8` | Categorical colours for categories without meaning (roles, tiers, types, chart series). Keep them apart from the status tones and the accent (CIE76 delta E 20 or more, 15 between each other) and at 4.5:1 on bg, surfaces, surface-hover and their soft tint: `test/foundation.test.tsx` checks both; utilities `text-tone-cat-N`, `bg-tone-cat-N-soft` |
+| `--t1-accent-soft`, `--t1-neutral-soft`, `--t1-info-soft`, `--t1-success-soft`, `--t1-warning-soft`, `--t1-danger-soft`, `--t1-cat-1-soft`, `--t1-cat-2-soft`, `--t1-cat-3-soft`, `--t1-cat-4-soft`, `--t1-cat-5-soft`, `--t1-cat-6-soft`, `--t1-cat-7-soft`, `--t1-cat-8-soft` | Derived 10% tints of the colours above (badge and banner backgrounds); recomputed automatically, change the base value instead |
 | `--t1-focus` | Focus ring colour (opaque, at least 3:1 on the surfaces) |
 | `--t1-focus-width` | Focus ring width |
 | `--t1-focus-offset` | Focus ring offset |

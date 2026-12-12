@@ -327,9 +327,43 @@ describe('server-safe guard rejects a bad fixture', () => {
   })
 })
 
+/**
+ * Locale rules: no `toLocale*String` (it throws on a malformed tag and skips `canonicalLocale`), no English written into an
+ * `Intl` constructor, and no `localeCompare` without a locale. Files that only parse or sort machine values are exempt.
+ */
+const LOCALE_EXEMPT = new Set([
+  'date-time-input/zoned.ts', // parses wall-clock time with a fixed en-US formatter, never shown
+  'timezone-select.tsx', // reads UTC offsets with en-US and sorts IANA ids, never shown as prose
+  'internal/number-format.ts', // the en-US fallback for a malformed tag
+  'labels.tsx', // English default strings
+])
+function localeViolations(code: string): string[] {
+  return [
+    ...matches(/\.toLocale(?:Date|Time)?String\(/g, code),
+    ...matches(/Intl\.\w+\(\s*['"]en/g, code),
+    ...matches(/\.localeCompare\((?:[^,()]|\([^()]*\))*\)/g, code),
+  ]
+}
+
+describe('locale guard rejects a bad fixture', () => {
+  it('flags toLocaleString, a hard-coded English locale and localeCompare without a locale', () => {
+    expect(localeViolations('n.toLocaleString(locale)')).toHaveLength(1)
+    expect(localeViolations("new Intl.DateTimeFormat('en-GB', {})")).toHaveLength(1)
+    expect(localeViolations('a.localeCompare(nameOf(b))')).toHaveLength(1)
+  })
+  it('allows a locale argument and the formatting helpers', () => {
+    expect(localeViolations('a.localeCompare(b, locale)\nnew Intl.DateTimeFormat(canonicalLocale(l), {})')).toEqual([])
+  })
+})
+
 describe('packages/ui/src', () => {
   const files = srcFiles()
   const theme = parseTheme(readFileSync(path.join(srcDir, 'theme.css'), 'utf8'))
+
+  it('formats and sorts with a locale, never English written into the code', () => {
+    const hits = files.filter((f) => !LOCALE_EXEMPT.has(f.rel)).flatMap((f) => localeViolations(f.code).map((s) => `${f.rel}: ${s}`))
+    expect(hits).toEqual([])
+  })
 
   it('imports no banned package', () => {
     const hits = files.flatMap((f) => bannedImports(f.code).map((s) => `${f.rel}: ${s}`))

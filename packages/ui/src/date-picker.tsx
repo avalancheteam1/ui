@@ -1,5 +1,6 @@
 'use client'
 
+import { canonicalLocale } from './internal/locale'
 import { useRef, useState } from 'react'
 import { Button } from './button'
 import { CalendarGrid, DateInput, PickerShell, localeWeekStart, sameDay, startOfDay, toInputValue, validDate, useCalendarFocus } from './date-range-picker/calendar'
@@ -34,6 +35,8 @@ export interface DatePickerProps {
   /** Latest selectable day. */
   max?: Date
   disabled?: boolean
+  /** Marks the trigger `aria-invalid` with the danger border (also set by a Field `error`). */
+  invalid?: boolean
   /** Names the trigger; the selected date is appended. Optional inside a Field (the Field label names it). */
   'aria-label'?: string
   labels?: Partial<DatePickerLabels>
@@ -55,15 +58,16 @@ export function DatePicker({
   min: minProp,
   max: maxProp,
   disabled,
+  invalid,
   'aria-label': ariaLabel,
   labels: labelsProp,
   className,
 }: DatePickerProps) {
   const labels = useLabels('datePicker', labelsProp)
   const ctxLocale = useLocale()
-  const locale = localeProp ?? ctxLocale
+  const locale = canonicalLocale(localeProp) ?? ctxLocale
   const ctxExplicit = useExplicitLocale()
-  const explicitLocale = localeProp ?? ctxExplicit
+  const explicitLocale = canonicalLocale(localeProp) ?? ctxExplicit
   const [rawValue, set] = useControlled<Date | null>(valueProp, defaultValue, onValueChange)
   const value = validDate(rawValue) ?? null
   const [open, setOpen] = useState(false)
@@ -74,14 +78,16 @@ export function DatePicker({
 
   return (
     <PickerShell
+      minChars={14}
       open={open}
       onOpenChange={(next) => {
         if (next && value) setFocus(startOfDay(value))
         setOpen(next)
       }}
-      text={value ? formatDate(value, { locale }) || labels.placeholder : labels.placeholder}
+      text={value ? formatDate(value, { locale: explicitLocale }) || labels.placeholder : labels.placeholder}
       hasValue={!!value}
       disabled={disabled}
+      invalid={invalid}
       aria-label={ariaLabel}
       name={name}
       formValue={toInputValue(value)}

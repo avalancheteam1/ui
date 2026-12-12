@@ -3,7 +3,7 @@
 import { useMemo } from 'react'
 import { Combobox, type ComboboxMultiProps, type ComboboxOption, type ComboboxSingleProps } from './combobox'
 import { useLabels, type LabelsOf } from './labels'
-import { COUNTRY_NAMES, flagEmoji } from './country-select/countries'
+import { canonicalLocale, COUNTRY_NAMES, countryName, flagEmoji, regionNames } from './country-select/countries'
 
 export { COUNTRY_NAMES, flagEmoji }
 
@@ -20,13 +20,7 @@ export type CountrySelectProps =
   | (Omit<ComboboxSingleProps, 'options' | 'labels'> & CountryProps)
   | (Omit<ComboboxMultiProps, 'options' | 'labels'> & CountryProps)
 
-function countryName(code: string, names: Intl.DisplayNames | null) {
-  try {
-    return names?.of(code) ?? COUNTRY_NAMES[code] ?? code
-  } catch {
-    return COUNTRY_NAMES[code] ?? code
-  }
-}
+const renderFlag = (code: string) => <span aria-hidden="true">{flagEmoji(code)}</span>
 
 const renderCountry = (option: ComboboxOption) => (
   <>
@@ -39,14 +33,8 @@ const renderCountry = (option: ComboboxOption) => (
 export function CountrySelect({ codes, locale, labels, ...props }: CountrySelectProps) {
   const l = useLabels('countrySelect', labels)
   const options = useMemo(() => {
-    // A malformed tag (`en_US`) throws a RangeError: fall back to the English names and a locale-less compare.
-    let good: string | undefined
-    try {
-      good = locale ? Intl.getCanonicalLocales(locale)[0] : undefined
-    } catch {
-      good = undefined // malformed tag: English names
-    }
-    const names = good ? new Intl.DisplayNames([good], { type: 'region', fallback: 'none' }) : null
+    const good = canonicalLocale(locale)
+    const names = regionNames(good)
     return (codes ?? Object.keys(COUNTRY_NAMES))
       .map((code) => ({ value: code, label: countryName(code, names), keywords: [code] }))
       .sort((a, b) => a.label.localeCompare(b.label, good))
@@ -57,6 +45,7 @@ export function CountrySelect({ codes, locale, labels, ...props }: CountrySelect
       placeholder={props.multiple ? l.placeholderMultiple : l.placeholder}
       emptyText={l.empty}
       renderOption={renderCountry}
+      {...(props.multiple ? {} : { leading: renderFlag })}
       {...props}
       labels={labels}
       options={options}

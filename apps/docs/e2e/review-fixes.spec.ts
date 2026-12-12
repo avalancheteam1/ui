@@ -29,13 +29,19 @@ test('DetailList grid layout has two columns at desktop width', async ({ page, e
   expect(errors).toEqual([])
 })
 
-test('MonthCalendar day buttons name their events at phone width', async ({ page, errors }) => {
+test('MonthCalendar names and opens individual events at phone width', async ({ page, errors }) => {
   await page.setViewportSize({ width: 390, height: 800 })
   await openDocs(page, 'light', 'month-calendar')
   const day = page.getByRole('button', { name: /, \d+ events?$/ }).first()
   await expect(day).toBeVisible()
   // The chips are hidden below sm: the titles stay reachable as the day's description.
   await expect(day).toHaveAccessibleDescription(/\S/)
+  await day.focus()
+  await page.keyboard.press('Enter')
+  const event = page.getByRole('button', { name: 'Team lunch', exact: true })
+  await expect(event).toBeVisible()
+  await event.click()
+  await expect(page.getByRole('status').filter({ hasText: 'Team lunch' })).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -52,4 +58,19 @@ test('a nested data-theme="dark" keeps the sharp shape preset', async ({ page, e
   })
   expect(radius).toEqual({ sharp: '9999px', root: '9999px' })
   expect(errors).toEqual([])
+})
+
+test('FormDialog preserves a newer draft when the previous save finishes', async ({ page }) => {
+  await openDocs(page, 'light', 'form-dialog')
+  await page.getByRole('button', { name: 'New project' }).click()
+  const dialog = page.getByRole('dialog')
+  const name = dialog.getByRole('textbox', { name: 'Name' })
+  await name.fill('First draft')
+  await dialog.getByRole('button', { name: 'Create' }).click()
+  await name.fill('Updated draft')
+  await expect(page.getByText('Created First draft', { exact: true })).toBeVisible()
+  await expect(name).toHaveValue('Updated draft')
+  await dialog.getByRole('button', { name: 'Create' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('status').filter({ hasText: 'Created Updated draft' })).toBeVisible()
 })

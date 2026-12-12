@@ -20,6 +20,7 @@
   "files": [
     "dist",
     "DESIGN.md",
+    "COMPONENTS.md",
     "docs",
     "eslint.js",
     "eslint.d.ts"
@@ -60,6 +61,10 @@
     "./banner": {
       "types": "./dist/banner.d.ts",
       "default": "./dist/banner.js"
+    },
+    "./bar-list": {
+      "types": "./dist/bar-list.d.ts",
+      "default": "./dist/bar-list.js"
     },
     "./breadcrumbs": {
       "types": "./dist/breadcrumbs.d.ts",
@@ -129,6 +134,10 @@
       "types": "./dist/copy-field.d.ts",
       "default": "./dist/copy-field.js"
     },
+    "./country-label": {
+      "types": "./dist/country-label.d.ts",
+      "default": "./dist/country-label.js"
+    },
     "./country-select": {
       "types": "./dist/country-select.d.ts",
       "default": "./dist/country-select.js"
@@ -148,6 +157,10 @@
     "./date-tile": {
       "types": "./dist/date-tile.d.ts",
       "default": "./dist/date-tile.js"
+    },
+    "./date-time-input": {
+      "types": "./dist/date-time-input.d.ts",
+      "default": "./dist/date-time-input.js"
     },
     "./detail-list": {
       "types": "./dist/detail-list.d.ts",
@@ -185,6 +198,10 @@
       "types": "./dist/form.d.ts",
       "default": "./dist/form.js"
     },
+    "./form-dialog": {
+      "types": "./dist/form-dialog.d.ts",
+      "default": "./dist/form-dialog.js"
+    },
     "./form-group": {
       "types": "./dist/form-group.d.ts",
       "default": "./dist/form-group.js"
@@ -213,6 +230,10 @@
       "types": "./dist/image-crop-dialog.d.ts",
       "default": "./dist/image-crop-dialog.js"
     },
+    "./image-export-buttons": {
+      "types": "./dist/image-export-buttons.d.ts",
+      "default": "./dist/image-export-buttons.js"
+    },
     "./image-tile": {
       "types": "./dist/image-tile.d.ts",
       "default": "./dist/image-tile.js"
@@ -232,6 +253,10 @@
     "./labels": {
       "types": "./dist/labels.d.ts",
       "default": "./dist/labels.js"
+    },
+    "./lightbox": {
+      "types": "./dist/lightbox.d.ts",
+      "default": "./dist/lightbox.js"
     },
     "./linkify": {
       "types": "./dist/linkify.d.ts",
@@ -273,6 +298,10 @@
       "types": "./dist/nav-tabs.d.ts",
       "default": "./dist/nav-tabs.js"
     },
+    "./newsletter-signup": {
+      "types": "./dist/newsletter-signup.d.ts",
+      "default": "./dist/newsletter-signup.js"
+    },
     "./not-found": {
       "types": "./dist/not-found.d.ts",
       "default": "./dist/not-found.js"
@@ -288,6 +317,10 @@
     "./page-header": {
       "types": "./dist/page-header.d.ts",
       "default": "./dist/page-header.js"
+    },
+    "./page-loader": {
+      "types": "./dist/page-loader.d.ts",
+      "default": "./dist/page-loader.js"
     },
     "./pagination": {
       "types": "./dist/pagination.d.ts",
@@ -313,6 +346,14 @@
       "types": "./dist/radio-group.d.ts",
       "default": "./dist/radio-group.js"
     },
+    "./ranked-list": {
+      "types": "./dist/ranked-list.d.ts",
+      "default": "./dist/ranked-list.js"
+    },
+    "./rating": {
+      "types": "./dist/rating.d.ts",
+      "default": "./dist/rating.js"
+    },
     "./recurrence-field": {
       "types": "./dist/recurrence-field.d.ts",
       "default": "./dist/recurrence-field.js"
@@ -320,6 +361,10 @@
     "./removable-chip": {
       "types": "./dist/removable-chip.d.ts",
       "default": "./dist/removable-chip.js"
+    },
+    "./row-actions": {
+      "types": "./dist/row-actions.d.ts",
+      "default": "./dist/row-actions.js"
     },
     "./scroll-row": {
       "types": "./dist/scroll-row.d.ts",
@@ -357,6 +402,14 @@
       "types": "./dist/share-dialog.d.ts",
       "default": "./dist/share-dialog.js"
     },
+    "./site-footer": {
+      "types": "./dist/site-footer.d.ts",
+      "default": "./dist/site-footer.js"
+    },
+    "./site-header": {
+      "types": "./dist/site-header.d.ts",
+      "default": "./dist/site-header.js"
+    },
     "./skeleton": {
       "types": "./dist/skeleton.d.ts",
       "default": "./dist/skeleton.js"
@@ -385,6 +438,10 @@
       "types": "./dist/social-links-input.d.ts",
       "default": "./dist/social-links-input.js"
     },
+    "./sortable-list": {
+      "types": "./dist/sortable-list.d.ts",
+      "default": "./dist/sortable-list.js"
+    },
     "./sparkline": {
       "types": "./dist/sparkline.d.ts",
       "default": "./dist/sparkline.js"
@@ -392,6 +449,10 @@
     "./spinner": {
       "types": "./dist/spinner.d.ts",
       "default": "./dist/spinner.js"
+    },
+    "./split-view": {
+      "types": "./dist/split-view.d.ts",
+      "default": "./dist/split-view.js"
     },
     "./stat": {
       "types": "./dist/stat.d.ts",
@@ -472,6 +533,10 @@
     "./turnstile": {
       "types": "./dist/turnstile.d.ts",
       "default": "./dist/turnstile.js"
+    },
+    "./user-menu": {
+      "types": "./dist/user-menu.d.ts",
+      "default": "./dist/user-menu.js"
     },
     "./visually-hidden": {
       "types": "./dist/visually-hidden.d.ts",

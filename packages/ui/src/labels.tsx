@@ -9,6 +9,7 @@
  * keep the English wording, end placeholders and in-progress texts with `…`, keep function labels as functions.
  */
 import { DirectionProvider } from '@base-ui/react/direction-provider'
+import { canonicalLocale } from './internal/locale'
 import { createContext, use, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 
 export const defaultLabels = {
@@ -16,8 +17,9 @@ export const defaultLabels = {
   backLink: { back: 'Back' },
   appShell: { menu: 'Menu', collapse: 'Collapse sidebar', expand: 'Expand sidebar', mainNav: 'Main' },
   avatarGroup: { label: (names: string[], more: number): string => more > 0 ? `${names.join(', ')} and ${more} more` : new Intl.ListFormat('en').format(names) },
-  avatarUpload: { change: 'Change', remove: 'Remove', error: 'Could not update the photo. Try again.' },
+  avatarUpload: { change: 'Change photo', remove: 'Remove', error: 'Could not update the photo. Try again.' },
   banner: { dismiss: 'Dismiss' },
+  barList: { empty: 'No data', noValue: '–', noValueText: 'No value' },
   breadcrumbs: { label: 'Breadcrumb' },
   bulkActionModal: {
     noun: 'item',
@@ -88,8 +90,11 @@ export const defaultLabels = {
     clear: 'Clear',
     from: 'Start date',
     to: 'End date',
+    /** Spoken trigger text while a preset is active: its label and the dates it covers. */
+    preset: (name: string, dates: string) => `${name}, ${dates}`,
   },
   datePicker: { placeholder: 'Select a date…', previousMonth: 'Previous month', nextMonth: 'Next month', clear: 'Clear', date: 'Date' },
+  dateTimeInput: { date: 'Date', time: 'Time', timeZone: 'Time zone' },
   dialog: {
     close: 'Close',
     discardTitle: 'Discard changes?',
@@ -106,6 +111,18 @@ export const defaultLabels = {
   },
   input: { emailPlaceholder: 'name@example.com', urlPlaceholder: 'https://…' },
   field: { hint: 'More information', optional: 'optional' },
+  form: { error: 'Could not submit. Try again.' },
+  // `close` and `discard*` have no default: only forwarded to Dialog, so a provider's `dialog` strings still apply.
+  formDialog: {
+    submit: 'Save',
+    cancel: 'Cancel',
+    error: 'Could not save. Try again.',
+    close: undefined as string | undefined,
+    discardTitle: undefined as string | undefined,
+    discardDescription: undefined as string | undefined,
+    discardConfirm: undefined as string | undefined,
+    discardCancel: undefined as string | undefined,
+  },
   fileUpload: {
     prompt: 'Choose a file or drop it here',
     hint: 'Drag and drop, or click to browse',
@@ -133,8 +150,30 @@ export const defaultLabels = {
     sizeError: 'Image is too large after processing. Try a less detailed image',
     hint: 'Drag to reposition and zoom to frame.',
   },
+  imageExportButtons: {
+    downloadPng: 'Download PNG',
+    downloadSvg: 'Download SVG',
+    copy: 'Copy image',
+    copied: 'Image copied',
+    pngFailed: 'Could not create the PNG. Try the SVG download instead.',
+    copyFailed: 'Could not copy the image. Your browser may have blocked it; download it instead.',
+    copyUnsupported: 'This browser cannot copy images. Download the image instead.',
+  },
   imageTile: { upload: 'Upload image' },
   inlineEdit: { placeholder: 'Empty', edit: 'Edit', save: 'Save', cancel: 'Cancel', error: 'Could not save' },
+  lightbox: {
+    title: 'Image viewer',
+    close: 'Close',
+    previous: 'Previous image',
+    next: 'Next image',
+    /** Shown above the image. Numbers arrive formatted for the locale. */
+    position: (current: string, total: string) => `${current} of ${total}`,
+    /** Announced on every change: the position and the image's `alt`. */
+    announcement: (current: string, total: string, alt: string) => `${current} of ${total}: ${alt}`,
+    /** Toggle button; `aria-pressed` tells whether it is zoomed. */
+    zoom: 'Zoom',
+    error: 'Could not load the image',
+  },
   kanbanBoard: {
     hint: 'Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.',
     pickedUp: (p: string) => `Picked up. ${p}`,
@@ -150,6 +189,8 @@ export const defaultLabels = {
     loading: 'Loading',
     selected: (n: number): ReactNode => `${n} selected`,
     clear: 'Clear',
+    filteredEmptyTitle: 'No results match these filters',
+    clearFilters: 'Clear filters',
   },
   loadError: { title: 'Something went wrong', message: 'We could not load this content. Please try again.', retry: 'Try again' },
   markdownField: {
@@ -163,15 +204,28 @@ export const defaultLabels = {
   modalFooter: { cancel: 'Cancel' },
   monthCalendar: { previousMonth: 'Previous month', nextMonth: 'Next month', today: 'Today', more: (n: number) => `+${n} more`, less: 'Show less', dayWithEvents: (date: string, count: number) => `${date}, ${count === 1 ? '1 event' : `${count} events`}` },
   multiSelectFilter: { search: 'Search…', empty: 'No options' as ReactNode, clear: 'Clear' },
+  newsletterSignup: {
+    email: 'Email address',
+    subscribe: 'Subscribe',
+    invalid: 'Enter a valid email address.',
+    error: 'Could not subscribe. Try again.',
+    success: 'You are subscribed. Thank you!',
+    confirm: 'Almost done: check your inbox and confirm your subscription.',
+  },
   notFound: { title: 'Page not found', description: 'The page you are looking for does not exist or has moved.', back: 'Go back' },
   notificationBell: { bell: 'Notifications', title: 'Notifications', markAllRead: 'Mark all as read', empty: 'You are all caught up' },
   numberInput: { decrease: 'Decrease', increase: 'Increase' },
+  pageLoader: { loading: 'Loading' },
   pagination: {
     navigation: 'Pagination',
     previous: 'Previous page',
     next: 'Next page',
     page: (page: number) => `Page ${page}`,
     summary: (page: number, pageCount?: number): ReactNode => (pageCount === undefined ? `Page ${page}` : `Page ${page} of ${pageCount}`),
+    /** Item range when `totalItems` and `pageSize` are set; the numbers come formatted with the locale. */
+    range: (from: string, to: string, total: string) => `Showing ${from}–${to} of ${total}`,
+    /** Shown instead of the range when `totalItems` is 0. */
+    noItems: 'No items',
   },
   passwordInput: { show: 'Show password', hide: 'Hide password' },
   qrCodeDialog: {
@@ -180,8 +234,10 @@ export const defaultLabels = {
     dark: 'Dark',
     transparent: 'Transparent background',
     loading: 'Generating QR code…',
+    tooLong: 'This content is too long for a QR code.',
     alt: 'QR code for {value}',
-    downloadError: 'Could not create the PNG. Try the SVG download instead.',
+    // No default: forwarded to ImageExportButtons as `pngFailed`, so a provider's `imageExportButtons` strings still apply.
+    downloadError: undefined as string | undefined,
   },
   recurrenceField: {
     frequency: 'Repeat',
@@ -211,7 +267,21 @@ export const defaultLabels = {
       return text
     },
   },
+  // `rank` gets the position already formatted with Intl for the locale ("1", "١").
+  rating: {
+    star: (n: number) => (n === 1 ? '1 star' : `${n} stars`),
+    rated: (value: string, max: number) => `Rated ${value} out of ${max}`,
+  },
+  rankedList: { rankColumn: 'Rank', nameColumn: 'Name', rank: (n: string) => `${n}.`, empty: 'No entries' },
   removableChip: { remove: 'Remove', removeItem: (name: string) => `Remove ${name}` },
+  rowActions: {
+    edit: (name: string) => `Edit ${name}`,
+    delete: (name: string) => `Delete ${name}`,
+    confirmTitle: (name: string) => `Delete ${name}?`,
+    confirmDescription: (_name: string) => 'This cannot be undone.',
+    confirm: 'Delete',
+    deleteError: (name: string) => `Could not delete ${name}. Try again.`,
+  },
   searchInput: {
     search: 'Search…',
     name: 'Search',
@@ -244,10 +314,49 @@ export const defaultLabels = {
     qr: 'QR code',
     loadingQr: 'Loading QR code…',
   },
+  // `social` names an icon link without its own `label`; `platform` is the English platform name ("X", "Website").
+  siteFooter: { nav: 'Footer', socials: 'Social media', social: (platform: string) => platform },
+  // `closeMenu` is only forwarded to Drawer's `close`, so without an override the dialog/drawer translation applies.
+  siteHeader: { nav: 'Main', menu: 'Menu', openMenu: 'Open menu', closeMenu: undefined as string | undefined },
   slider: { minimum: 'Minimum', maximum: 'Maximum' },
   skipLink: { label: 'Skip to main content' },
   socialLink: { copy: 'Copy link' },
+  // `platform` and `found` are English platform names ("Telegram", "X").
+  socialHandleInput: {
+    required: 'This field is required.',
+    wrongPlatform: (found: string, platform: string) => `This link is for ${found}, not ${platform}.`,
+    invalid: (platform: string) => `Enter a handle or profile link for ${platform}.`,
+  },
+  // `group` is the component's `label` (inside a Field without one, the `group` default); `n` the 1-based row number. `newRow` also accepts a plain string (older API).
+  socialLinksInput: {
+    platform: (n: number, platform: string, group: string) => `${group} ${n}: ${platform}. Change platform`,
+    draftPlatform: (platform: string) => `Platform: ${platform}`,
+    auto: 'auto',
+    row: (n: number, group: string) => `${group} ${n}`,
+    newRow: ((group: string) => `Add to ${group}`) as string | ((group: string) => string),
+    group: 'Links',
+    open: (n: number) => `Open link ${n}`,
+    remove: (n: number) => `Remove link ${n}`,
+    choose: 'Platform',
+    addPlaceholder: 'Paste a link, e.g. x.com/team1 or t.me/team1',
+    custom: 'Custom link',
+    customName: (n: number) => `Name of link ${n}`,
+    customPlaceholder: 'Name, e.g. Blog',
+  },
   scrollRow: { previous: 'Previous', next: 'Next' },
+  sortableList: {
+    hint: 'Press Space to pick up, arrow keys to move, Space to drop, Escape to cancel.',
+    roleDescription: 'sortable item',
+    pickedUp: (item: string, position: string) => `${item} picked up. ${position}`,
+    moved: (item: string, position: string) => `${item}, ${position}`,
+    dropped: (item: string, position: string) => `${item} dropped. ${position}`,
+    cancelled: (item: string) => `Move cancelled. ${item} is back in place.`,
+    position: (index: number, total: number) => `Position ${index} of ${total}`,
+    moveUp: (item: string) => `Move ${item} up`,
+    moveDown: (item: string) => `Move ${item} down`,
+    empty: 'No items',
+  },
+  splitView: { editor: 'Editor', preview: 'Preview', show: 'Show preview', hide: 'Hide preview' },
   spinner: { loading: 'Loading' },
   statCard: { up: 'Up', down: 'Down', period: 'from last month', empty: '—' },
   team1Logo: { title: 'team1' },
@@ -266,6 +375,7 @@ export const defaultLabels = {
   },
   turnstile: { loadError: "Couldn't load the captcha. Disable any ad or script blockers for this site, then reload the page." },
   timezoneSelect: { placeholder: 'Select a timezone…', empty: 'No timezones match', searchPlaceholder: 'Search timezones…' },
+  userMenu: { trigger: (name: string) => `Account menu for ${name}`, signOut: 'Sign out', signingOut: 'Signing out…', signOutError: 'Could not sign out. Try again.' },
   voteButton: { upvote: 'Upvote' },
   worldMap: {
     label: 'World map',
@@ -274,6 +384,8 @@ export const defaultLabels = {
     reset: 'Reset view',
     close: 'Close',
     selectCountry: 'Select country',
+    /** Tooltip line of a country without a value. */
+    noData: 'No data',
     wheelHintMac: 'Hold ⌘ and scroll to zoom',
     wheelHintOther: 'Hold Ctrl and scroll to zoom',
   },
@@ -304,7 +416,7 @@ export function LabelsProvider({ labels, locale, dir, children }: { labels?: Tea
   const value = useMemo<LabelsState>(() => {
     const merged: Record<string, Record<string, unknown>> = { ...(parent.labels as Record<string, Record<string, unknown>>) }
     for (const [ns, strings] of Object.entries(labels ?? {})) merged[ns] = { ...merged[ns], ...strings }
-    return { labels: merged as Team1LabelsOverride, locale: locale ?? parent.locale, dir: dir ?? parent.dir }
+    return { labels: merged as Team1LabelsOverride, locale: canonicalLocale(locale) ?? parent.locale, dir: dir ?? parent.dir }
   }, [parent, labels, locale, dir])
   const documentDir = useSyncExternalStore(noopSubscribe, pageDir, () => 'ltr' as const)
   return (

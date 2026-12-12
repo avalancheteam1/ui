@@ -1,5 +1,6 @@
 'use client'
 
+import { Camera } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Avatar, type AvatarProps } from './avatar'
 import { Button } from './button'
@@ -14,7 +15,7 @@ export interface AvatarUploadProps extends Pick<AvatarProps, 'src' | 'name' | 's
 }
 
 
-/** Avatar with a Change button: pick an image, crop it round (needs the optional peer `react-easy-crop`), upload. */
+/** Clickable avatar with a camera overlay on hover and focus: pick an image, crop it round (needs the optional peer `react-easy-crop`), upload. */
 export function AvatarUpload({ src, name, size = 'xl', onUpload, onRemove, labels: l }: AvatarUploadProps) {
   const labels = useLabels('avatarUpload', l)
   const input = useRef<HTMLInputElement>(null)
@@ -36,18 +37,42 @@ export function AvatarUpload({ src, name, size = 'xl', onUpload, onRemove, label
 
   return (
     <div className="flex items-center gap-4">
-      <Avatar src={src} name={name} size={size} />
+      <div className="relative inline-flex shrink-0">
+        <Avatar src={src} name={name} size={size} aria-hidden="true" />
+        <Button
+          variant="plain"
+          aria-label={labels.change}
+          aria-busy={pending || undefined}
+          disabled={pending}
+          onClick={() => input.current?.click()}
+          className="group absolute inset-0 rounded-full after:absolute after:-inset-3 disabled:opacity-100"
+        >
+          {/* Hover and focus reveal the camera; while uploading it becomes a spinner. */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center rounded-full bg-background/60 text-fg-strong opacity-0 transition-opacity duration-(--t1-duration) ease-t1 group-hover:opacity-100 group-focus-visible:opacity-100 group-aria-busy:opacity-100 motion-reduce:transition-none"
+          >
+            {pending ? (
+              <span className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" />
+            ) : (
+              <Camera className="size-5" />
+            )}
+          </span>
+          {/* Touch screens have no hover: a small badge always says the photo can be changed. */}
+          <span
+            aria-hidden="true"
+            className="absolute -end-0.5 -bottom-0.5 hidden items-center justify-center rounded-full border border-border bg-surface p-1 text-fg-strong pointer-coarse:flex"
+          >
+            <Camera className="size-3.5" />
+          </span>
+        </Button>
+      </div>
       <div className="flex flex-col items-start gap-2">
-        <div className="flex gap-2">
-          <Button variant="secondary" size="sm" loading={pending} onClick={() => input.current?.click()}>
-            {labels.change}
+        {onRemove && src && (
+          <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(onRemove)}>
+            {labels.remove}
           </Button>
-          {onRemove && src && (
-            <Button variant="ghost" size="sm" disabled={pending} onClick={() => run(onRemove)}>
-              {labels.remove}
-            </Button>
-          )}
-        </div>
+        )}
         {failed && (
           <p role="alert" className="text-sm text-tone-danger">
             {failed}

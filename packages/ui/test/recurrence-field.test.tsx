@@ -39,3 +39,9 @@ describe('RecurrenceField', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(null)
   })
 })
+
+describe('malformed locale', () => {
+  it('summarizeRRule falls back instead of throwing', () => {
+    expect(summarizeRRule('FREQ=WEEKLY;BYDAY=MO', 'en_US')).toContain('Mon')
+  })
+})

@@ -2,6 +2,7 @@
 
 import { createContext, use, useEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
 import { Button, type ButtonProps } from './button'
+import { useLabels, type LabelsOf } from './labels'
 import { FieldErrorsContext } from './field'
 
 type Issue = { message: string; path?: (PropertyKey | { key: PropertyKey })[] }
@@ -26,6 +27,7 @@ export function useUnsavedChangesWarning(dirty: boolean) {
 }
 
 export interface FormProps<T = FormValues> extends Omit<ComponentProps<'form'>, 'onSubmit'> {
+  labels?: LabelsOf<'form'>
   schema?: StandardSchema<T>
   /** Receives the (validated) values, typed by the schema's output. May return a promise; the form is submitting until it settles. */
   onSubmit: (values: T, event: FormEvent<HTMLFormElement>) => unknown
@@ -51,11 +53,15 @@ function firstKey(issue: Issue): string | undefined {
 }
 
 /** `<form noValidate>` that validates with a Standard Schema, feeds errors to `<Field name>` and tracks submitting and dirty state. */
-export function Form<T = FormValues>({ schema, onSubmit, errors: serverErrors, warnOnUnsavedChanges, onDirtyChange, children, ...props }: FormProps<T>) {
+export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverErrors, warnOnUnsavedChanges, onDirtyChange, children, ...props }: FormProps<T>) {
+  const t = useLabels('form', labels)
+  const [messages, setMessages] = useState<string[]>([])
+  const revision = useRef(0)
   const [issues, setIssues] = useState<Record<string, ReactNode>>({})
   const [submitting, setSubmitting] = useState(false)
   const [dirty, setDirty] = useState(false)
   const markDirty = (d: boolean) => {
+    if (d) revision.current++
     setDirty(d)
     onDirtyChange?.(d)
   }
@@ -68,24 +74,35 @@ export function Form<T = FormValues>({ schema, onSubmit, errors: serverErrors, w
     // A second submit (Enter, double click) while validation or onSubmit is pending is ignored.
     if (busy.current) return
     busy.current = true
+    setMessages([])
+    setSubmitting(true)
     try {
       await submit(event)
+    } catch (error) {
+      setMessages([error instanceof Error && error.message ? error.message : t.error])
     } finally {
+      setSubmitting(false)
       busy.current = false
     }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
+    const submittedRevision = revision.current
     const form = event.currentTarget
     let values: unknown = readValues(form)
     if (schema) {
       const result = await schema['~standard'].validate(values)
+      // Discard validation for a value snapshot the user has since edited.
+      if (revision.current !== submittedRevision) return
       if ('issues' in result) {
         const next: Record<string, ReactNode> = {}
+        const general: string[] = []
         for (const issue of result.issues) {
           const key = firstKey(issue)
-          if (key !== undefined && !(key in next)) next[key] = issue.message
+          if (key === undefined) general.push(issue.message)
+          else if (!(key in next)) next[key] = issue.message
         }
+        setMessages(general)
         setIssues(next)
         // Wait for the errors to render (aria-invalid), then focus the first invalid control.
         requestAnimationFrame(() => {
@@ -99,13 +116,8 @@ export function Form<T = FormValues>({ schema, onSubmit, errors: serverErrors, w
       values = result.value
     }
     setIssues({})
-    setSubmitting(true)
-    try {
-      await onSubmit(values as T, event)
-      markDirty(false)
-    } finally {
-      setSubmitting(false)
-    }
+    await onSubmit(values as T, event)
+    if (revision.current === submittedRevision) markDirty(false)
   }
 
   const merged = { ...issues, ...serverErrors }
@@ -118,6 +130,7 @@ export function Form<T = FormValues>({ schema, onSubmit, errors: serverErrors, w
           onReset={(e) => {
             props.onReset?.(e)
             if (e.defaultPrevented) return
+            setMessages([])
             setIssues({})
             markDirty(false)
           }}
@@ -134,6 +147,11 @@ export function Form<T = FormValues>({ schema, onSubmit, errors: serverErrors, w
           }}
         >
           {children}
+          {messages.length > 0 && (
+            <div role="alert" className="text-sm text-tone-danger">
+              {messages.map((message, i) => <p key={`${i}-${message}`}>{message}</p>)}
+            </div>
+          )}
         </form>
       </SubmittingContext>
     </FieldErrorsContext>

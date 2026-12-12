@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 // Pill-shaped parts must use rounded-pill / rounded-button so the shape presets reach them.
 // Only things that are round by nature may hard-code rounded-full.
-const ROUND_BY_NATURE = new Set(['avatar', 'avatar-group' /* +N bubble, like Avatar */, 'stepper' /* step circles */, 'button' /* spinner */, 'progress-bar', 'slider', 'spinner', 'status-pill', 'switch'])
+const ROUND_BY_NATURE = new Set(['avatar', 'avatar-group' /* +N bubble, like Avatar */, 'avatar-upload' /* avatar trigger and overlay */, 'stepper' /* step circles */, 'button' /* spinner */, 'progress-bar', 'slider', 'spinner', 'status-pill', 'switch'])
 
 describe('shape preset coverage', () => {
   it('no other component hard-codes rounded-full', () => {

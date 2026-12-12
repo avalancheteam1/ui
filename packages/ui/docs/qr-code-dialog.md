@@ -2,7 +2,7 @@
 
 `import { QrCodeDialog, QrCodePanel } from '@avalancheteam1/ui/qr-code-dialog'`
 
-Dialog showing a QR code with light and dark modes, an optional transparent background and PNG/SVG download. Needs `qrcode`. `QrCodePanel` is the body on its own (props `value`, `filename`, `defaultMode`, `size`, `logoSrc`, `logoColor`, `labels`) for a page or another dialog; mount it only while visible.
+Dialog showing a QR code with light and dark modes, an optional transparent background, PNG/SVG download and copy as PNG (an [ImageExportButtons](image-export-buttons.md) row). Needs `qrcode`. `QrCodePanel` is the body on its own (props `value`, `filename`, `defaultMode`, `size`, `logoSrc`, `logoColor`, `labels`) for a page or another dialog; mount it only while visible.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Dialog showing a QR code with light and dark modes, an optional transparent back
 | `size` | `number` | Raster size in px |
 | `logoSrc` | `string` | Centre logo: data URI or same-origin URL. It is embedded as a `data:image/` URI; anything that does not resolve to an image falls back to the Team1 symbol |
 | `logoColor` | `string` | Top colour of the built-in symbol |
-| `labels` | `Partial<{ light, dark, transparent, loading, alt, downloadError }>` | |
+| `labels` | `Partial<{ light, dark, transparent, loading, tooLong, alt, downloadError }>` | `downloadError` defaults to `imageExportButtons.pngFailed`; the button strings come from the `imageExportButtons` namespace |
 | `children` | `ReactNode` | Extra content below the downloads, e.g. a link to a QR generator |
 
 ```tsx

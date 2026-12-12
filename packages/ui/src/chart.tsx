@@ -16,13 +16,15 @@ import {
 } from 'recharts'
 import { cn } from './utils'
 
-export type ChartTone = 'accent' | 'info' | 'success' | 'warning' | 'danger'
-const order: ChartTone[] = ['accent', 'info', 'success', 'warning', 'danger']
+export type ChartTone = 'accent' | 'info' | 'success' | 'warning' | 'danger' | `cat-${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`
+// Brand red first, then the categorical palette: nine distinct colours before the cycle repeats.
+// The status tones are left out of the automatic order so a series never reads as success or danger by accident.
+const order: ChartTone[] = ['accent', 'cat-1', 'cat-2', 'cat-3', 'cat-4', 'cat-5', 'cat-6', 'cat-7', 'cat-8']
 
 export interface ChartSeries {
   key: string
   label: string
-  /** Defaults to a fixed cycle: accent, info, success, warning, danger. */
+  /** Defaults to a fixed cycle: accent, then cat-1 to cat-8. Set it to give a series a meaning (danger for errors). */
   tone?: ChartTone
 }
 

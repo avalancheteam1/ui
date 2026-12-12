@@ -38,6 +38,53 @@ describe('theme focus ring', () => {
   })
 })
 
+describe('categorical colours', () => {
+  // The soft tint is the colour at 10% over the surface below it (color-mix with transparent).
+  const tint = (fg: string, bg: string) =>
+    '#' + [1, 3, 5].map((i) => Math.round(parseInt(fg.slice(i, i + 2), 16) * 0.1 + parseInt(bg.slice(i, i + 2), 16) * 0.9).toString(16).padStart(2, '0')).join('')
+
+  it('derives every -soft tint as 10% of its colour', () => {
+    for (let n = 1; n <= 8; n++) expect(css).toContain(`--t1-cat-${n}-soft: color-mix(in srgb, var(--t1-cat-${n}) 10%, transparent);`)
+  })
+
+  it.each([
+    ['dark', /^:root,\s*\[data-theme="dark"\]\s*\{([^}]*)\}/m],
+    ['light', /^\[data-theme="light"\]\s*\{([^}]*)\}/m],
+  ])('%s cat-1..8 text is at least 4.5:1 on bg, surfaces, surface-hover and its soft tint over them', (_, re) => {
+    const block = re.exec(css)![1]!
+    const get = (n: string) => new RegExp(`--t1-${n}:\\s*(#[0-9a-f]{6})`, 'i').exec(block)![1]!
+    for (let n = 1; n <= 8; n++) {
+      const fg = get(`cat-${n}`)
+      for (const bg of ['bg', 'surface', 'surface-2', 'surface-hover'].map(get)) {
+        expect(ratio(fg, bg), `cat-${n} on ${bg}`).toBeGreaterThanOrEqual(4.5)
+        expect(ratio(fg, tint(fg, bg)), `cat-${n} on its tint over ${bg}`).toBeGreaterThanOrEqual(4.5)
+      }
+    }
+  })
+
+  // CIE76 delta E in Lab (D65): a category must never read as a status tone or the accent, and the eight must stay apart.
+  const lab = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number]
+    const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116)
+    const [x, y, z] = [(0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b, (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883].map(f) as [number, number, number]
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
+  }
+  const deltaE = (a: string, b: string) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]!))
+
+  it.each([
+    ['dark', /^:root,\s*\[data-theme="dark"\]\s*\{([^}]*)\}/m],
+    ['light', /^\[data-theme="light"\]\s*\{([^}]*)\}/m],
+  ])('%s cat-1..8 are at least delta E 20 from every status tone and the accent, and 15 from each other', (_, re) => {
+    const block = re.exec(css)![1]!
+    const get = (n: string) => new RegExp(`--t1-${n}:\\s*(#[0-9a-f]{6})`, 'i').exec(block)![1]!
+    const cats = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => get(`cat-${n}`))
+    cats.forEach((c, i) => {
+      for (const tone of ['info', 'success', 'warning', 'danger', 'accent']) expect(deltaE(c, get(tone)), `cat-${i + 1} vs ${tone}`).toBeGreaterThanOrEqual(20)
+      cats.slice(i + 1).forEach((d, j) => expect(deltaE(c, d), `cat-${i + 1} vs cat-${i + j + 2}`).toBeGreaterThanOrEqual(15))
+    })
+  })
+})
+
 describe('useControlled', () => {
   it('follows value when controlled, local state otherwise, and always calls onChange', () => {
     const calls: (string | null)[] = []

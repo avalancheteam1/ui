@@ -8,10 +8,13 @@
 | --- | --- | --- |
 | `schema` | `StandardSchema` | Optional; validated values are passed to `onSubmit` |
 | `onSubmit` | `(values, event) => void \| Promise` | While the promise is pending the form is submitting |
+| `labels` | `LabelsOf<'form'>` | Override the fallback `error` message for a failed submission |
 | `errors` | `Record<string, ReactNode>` | Server-side errors, merged over validation errors |
-| `warnOnUnsavedChanges` | `boolean` | `beforeunload` prompt while dirty (until a successful submit) |
+| `warnOnUnsavedChanges` | `boolean` | `beforeunload` prompt while dirty (until a successful submit with no intervening edits) |
 | `onReset` | `(event) => void` | Reset clears dirty state and validation errors unless `event.preventDefault()` is called; a second submit is ignored while one is pending; an empty list field leaves a disabled input named like the field in `form.elements` |
 | `onDirtyChange` | `(dirty: boolean) => void` | E.g. to feed `<Dialog dirty>` |
+
+If the user edits a field during async validation, the form skips that submission and keeps the new values for the next save. Schema issues without a field path appear in a form-level alert. A rejected submit or validation promise shows its error message there, with a translated fallback. Resetting or retrying clears the alert.
 
 `FormSubmit` is a `Button type="submit"` that shows `loading` while submitting. `useUnsavedChangesWarning(dirty)` adds the `beforeunload` guard for pages that track dirtiness themselves.
 

@@ -28,6 +28,7 @@ import { Switch } from '@avalancheteam1/ui/switch'
 import { Textarea } from '@avalancheteam1/ui/textarea'
 import { Toaster, toast } from '@avalancheteam1/ui/toast'
 import { WorldMap } from '@avalancheteam1/ui/world-map'
+import { formatDate as formatDay } from '@avalancheteam1/ui/utils'
 import {
   Activity,
   Building2,
@@ -156,11 +157,10 @@ const STATS: { label: string; value: string; delta: string; icon: LucideIcon }[]
   { label: 'Pending invites', value: '7', delta: '2 expire this week', icon: Inbox },
 ]
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 // Start dates are calendar dates: build a local Date, never parse as UTC.
 function formatDate(iso: string) {
   const [y = 0, m = 1, d = 1] = iso.split('-').map(Number)
-  return dateFormat.format(new Date(y, m - 1, d))
+  return formatDay(new Date(y, m - 1, d))
 }
 
 // ---------- Shell ----------

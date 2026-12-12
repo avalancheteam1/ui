@@ -68,3 +68,39 @@ export function BoundsExample() {
   const today = new Date()
   return <DateRangePicker aria-label="Past period" max={today} min={new Date(today.getFullYear() - 1, 0, 1)} />
 }
+
+const namedPresets: DateRangePreset[] = [
+  {
+    id: 'last_30',
+    label: 'Last 30 days',
+    value: () => {
+      const to = today()
+      return { from: new Date(to.getFullYear(), to.getMonth(), to.getDate() - 29), to }
+    },
+  },
+  { id: 'this_month', label: 'This month', value: presets[1]!.value },
+  { id: 'all', label: 'All time', value: {} },
+]
+
+const ymd = (d?: Date) => (d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '')
+
+/** The preset id goes in the URL, so a shared link stays relative; a manual range stores its dates instead. */
+export function UrlPresetExample() {
+  const [query, setQuery] = useState('?range=last_30')
+  const id = new URLSearchParams(query).get('range')
+  return (
+    <div className="flex flex-col gap-2">
+      <DateRangePicker
+        aria-label="Period"
+        presets={namedPresets}
+        preset={id}
+        onPresetChange={(next) => next && setQuery(`?range=${next}`)}
+        // onValueChange runs first; when the change came from a preset, onPresetChange then swaps the dates for its id.
+        onValueChange={(range) => setQuery(`?from=${ymd(range.from)}&to=${ymd(range.to)}`)}
+      />
+      <code translate="no" dir="ltr" className="text-sm text-fg-muted">
+        {query}
+      </code>
+    </div>
+  )
+}

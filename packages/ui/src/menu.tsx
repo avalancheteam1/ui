@@ -2,7 +2,7 @@
 
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { Check, ChevronRight, Circle } from 'lucide-react'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { popupMotion } from './internal/motion'
 import { cn } from './utils'
 
@@ -26,13 +26,15 @@ export interface MenuContentProps extends ComponentProps<typeof BaseMenu.Popup> 
   side?: 'top' | 'right' | 'bottom' | 'left' | 'inline-start' | 'inline-end'
   align?: 'start' | 'center' | 'end'
   sideOffset?: number
+  /** Rendered under the popup, outside `role="menu"` (which may only own items): e.g. an error `role="alert"`. */
+  after?: ReactNode
 }
 
 /** The floating panel (portal, positioner and popup in one). Put MenuItem children inside. */
-export function MenuContent({ side = 'bottom', align = 'start', sideOffset = 6, className, ...props }: MenuContentProps) {
+export function MenuContent({ side = 'bottom', align = 'start', sideOffset = 6, after, className, ...props }: MenuContentProps) {
   return (
     <BaseMenu.Portal>
-      <BaseMenu.Positioner side={side} align={align} sideOffset={sideOffset} className="z-(--t1-z-overlay) outline-none">
+      <BaseMenu.Positioner side={side} align={align} sideOffset={sideOffset} className="z-(--t1-z-overlay) flex flex-col gap-1 outline-none">
         <BaseMenu.Popup
           {...props}
           className={cn(
@@ -41,6 +43,7 @@ export function MenuContent({ side = 'bottom', align = 'start', sideOffset = 6, 
             className,
           )}
         />
+        {after}
       </BaseMenu.Positioner>
     </BaseMenu.Portal>
   )

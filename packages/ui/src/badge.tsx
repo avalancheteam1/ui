@@ -13,6 +13,15 @@ export const badgeVariants = cva(
         success: 'bg-tone-success-soft text-tone-success',
         warning: 'bg-tone-warning-soft text-tone-warning',
         danger: 'bg-tone-danger-soft text-tone-danger',
+        // Categorical: categories without meaning (roles, tiers, types). Status stays on the tones above.
+        'cat-1': 'bg-tone-cat-1-soft text-tone-cat-1',
+        'cat-2': 'bg-tone-cat-2-soft text-tone-cat-2',
+        'cat-3': 'bg-tone-cat-3-soft text-tone-cat-3',
+        'cat-4': 'bg-tone-cat-4-soft text-tone-cat-4',
+        'cat-5': 'bg-tone-cat-5-soft text-tone-cat-5',
+        'cat-6': 'bg-tone-cat-6-soft text-tone-cat-6',
+        'cat-7': 'bg-tone-cat-7-soft text-tone-cat-7',
+        'cat-8': 'bg-tone-cat-8-soft text-tone-cat-8',
       },
       // Listed after tone so `cn` lets the outline background win.
       variant: {
@@ -26,7 +35,7 @@ export const badgeVariants = cva(
 
 export interface BadgeProps extends ComponentProps<'span'>, VariantProps<typeof badgeVariants> {}
 
-/** Small status label. Tone: neutral, accent, info, success, warning or danger; variant: soft (tinted fill) or outline. */
+/** Small status label. Tone: neutral, accent, info, success, warning, danger, or cat-1..cat-8 for categories; variant: soft (tinted fill) or outline. */
 export function Badge({ tone, variant, className, ...props }: BadgeProps) {
   return <span {...props} className={cn(badgeVariants({ tone, variant }), className)} />
 }

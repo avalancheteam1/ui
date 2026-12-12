@@ -35,6 +35,14 @@ describe('Field', () => {
     expect(screen.getByLabelText('Value')).toHaveValue('abc')
   })
 
+  it('CopyField puts the copy button inside the field box, next to the value', () => {
+    render(<CopyField value="abc" className="max-w-xs" />)
+    const box = screen.getByLabelText('Value').parentElement!
+    // The bordered box is the input's own wrapper, so the button sits inside the visible field.
+    expect(box).toHaveClass('max-w-xs', 'border-input')
+    expect(box).toContainElement(screen.getByRole('button', { name: 'Copy' }))
+  })
+
   it('wires a group through useFieldGroupProps', () => {
     function Group(own: { 'aria-label'?: string }) {
       const [p, inField] = useFieldGroupProps(own)

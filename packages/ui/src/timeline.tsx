@@ -1,7 +1,7 @@
 'use client'
 
 import type { ComponentProps, ReactNode } from 'react'
-import { useLocale } from './labels'
+import { useExplicitLocale } from './labels'
 import { cn, formatDateTime, toIso } from './utils'
 
 const tones = {
@@ -31,11 +31,11 @@ export interface TimelineProps extends Omit<ComponentProps<'ol'>, 'children'> {
   compact?: boolean
 }
 
-const defaultFormat = (d: Date, locale: string) => formatDateTime(d, { locale })
+const defaultFormat = (d: Date, locale?: string) => formatDateTime(d, { locale })
 
 /** Vertical feed of dated items with tinted icon tiles joined by a line. */
 export function Timeline({ items, formatAt, compact = false, className, ...props }: TimelineProps) {
-  const locale = useLocale()
+  const locale = useExplicitLocale()
   return (
     <ol {...props} className={cn('m-0 list-none p-0', className)}>
       {items.map((item, i) => {
