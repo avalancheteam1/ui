@@ -33,6 +33,7 @@ import { IconButton } from '@avalancheteam1/ui/icon-button'
 import { NavTab, NavTabs } from '@avalancheteam1/ui/nav-tabs'
 import { SkipLink } from '@avalancheteam1/ui/skip-link'
 import { TextLink } from '@avalancheteam1/ui/text-link'
+import { TranslateButton, createBrowserTranslator, type CreateTranslator } from '@avalancheteam1/ui/translate-button'
 import { Circle, Maximize2, Minimize2, Search, Sparkles, Square } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { version } from '../../../packages/ui/package.json'
@@ -431,9 +432,26 @@ function ComponentPage({ page }: { page: (typeof pages)[number] }) {
   )
 }
 
+const TRANSLATE_LANGUAGES = ['de', 'fr', 'es', 'it', 'pt', 'tr', 'ar', 'hi', 'ja', 'ko', 'zh']
+/**
+ * The pseudo-locale: accented and about a third longer, made in the page. It rewrites the DOM exactly like a real
+ * translation, so the apps can be checked in browsers without the Translator API (Brave, Firefox, Safari) too.
+ */
+const PSEUDO = 'en-XA'
+const ACCENTS: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú', c: 'ç', n: 'ñ', y: 'ý', A: 'Á', E: 'É', I: 'Í', O: 'Ó', U: 'Ú' }
+const createTranslator: CreateTranslator = async (languages) =>
+  languages.targetLanguage === PSEUDO
+    ? { translate: async (text) => text.replace(/[aeioucnyAEIOU]/g, (c) => ACCENTS[c] ?? c) + ' ·'.repeat(Math.ceil(text.length / 6)) }
+    : createBrowserTranslator(languages)
+
 function AppsPage({ slug }: { slug: string }) {
   const app = apps.find((a) => a.slug === slug) ?? apps[0]
   const [full, setFull] = useFullScreen()
+  const hasTranslator = useSyncExternalStore(
+    () => () => {},
+    () => !!(globalThis as { Translator?: unknown }).Translator,
+    () => false,
+  )
   const { value, failed, retry } = useLoaded(app?.slug ?? '', () => (app ? loadApp[app.file]!() : Promise.reject(new Error('no app'))))
   if (!app) return <NotFound route="apps" />
   return (
@@ -451,6 +469,14 @@ function AppsPage({ slug }: { slug: string }) {
             </NavTab>
           ))}
         </NavTabs>
+        {/* Translates the whole page in place, the way the browser's own page translation does: a quick robustness check for the app below. */}
+        {/* Stays mounted in full screen (the translation would be undone otherwise), so there it floats above the exit button. */}
+        <TranslateButton
+          size="sm"
+          languages={hasTranslator ? [...TRANSLATE_LANGUAGES, PSEUDO] : [PSEUDO]}
+          createTranslator={createTranslator}
+          className={full ? 'fixed right-4 bottom-16 z-45 shadow-overlay' : 'mb-1'}
+        />
         <Button size="sm" variant="outline" onClick={() => setFull(true)} className="mb-1">
           <Maximize2 aria-hidden="true" />
           Full screen

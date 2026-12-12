@@ -76,11 +76,12 @@ Translators (Chrome, Edge, Safari, Firefox) replace text nodes with `<font>` ele
 - **Text that React changes, adds or removes while it has siblings sits in its own element.** Write `<span>{count}</span>`, not a bare `{count}` next to an icon or other text.
 - **Text that swaps gets a `key`** equal to the text (`<span key={text}>{text}</span>`), so React replaces the element instead of writing into a detached node.
 - **Never branch between an element and a bare string** (`cond ? <span>…</span> : text`) and never render `{cond && 'text'}` beside siblings.
-- **Mark what must not be translated with `translate="no"`**: addresses, hashes, ids, codes, URLs, emails, handles, copied values, `<kbd>` shortcuts, `<code>`, initials, brand names.
+- **Mark what must not be translated with `translate="no"`**: addresses, hashes, ids, codes, URLs, emails, handles, copied values, `<kbd>` shortcuts, `<code>`, initials, brand names, and lone date abbreviations from `Intl` in a fixed-size box ("Thu", "Sat", "May" are mistranslated without context).
 - **Never read rendered text back from the DOM** (`textContent`, `innerText`) for logic, matching or copying. Use the value from props or state.
 - **Leave room**: translated text is often 30 to 40 percent longer. No fixed widths around text; `truncate` needs a way to read the full value.
 - **`Button` already does this for its children** with `textRuns` from `src/button.tsx` (one keyed span per run of text). Use `textRuns` for any other flex container that takes mixed children; do not wrap each string separately, that splits a sentence into flex items.
 - **Checked by** `packages/ui/test/translate.test.tsx` (add your component when it changes text next to elements) and `apps/docs/e2e/translate.spec.ts`, which simulates translation on every docs page and fails on any page error.
+- **Try it by hand** with the Translate button in the toolbar of the docs demo apps (`TranslateButton`): it rewrites the page the way a browser translator does, with the browser's own Translator API.
 
 ### Right-to-left
 

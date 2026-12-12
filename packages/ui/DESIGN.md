@@ -206,6 +206,7 @@ All components accept `className` and, unless stated, the attributes of the elem
 | [ToggleChip](docs/toggle-chip.md) | `@avalancheteam1/ui/toggle-chip` | Pill-shaped on/off filter chip. |
 | [ToggleChipGroup](docs/toggle-chip-group.md) | `@avalancheteam1/ui/toggle-chip-group` | Multi-select over a string array as wrapping toggle chips. |
 | [Tooltip](docs/tooltip.md) | `@avalancheteam1/ui/tooltip` | Short hint on hover and keyboard focus. Wrap the focusable element. |
+| [TranslateButton](docs/translate-button.md) | `@avalancheteam1/ui/translate-button` | Translates the page (or one element) with the browser's built-in Translator API. |
 | [Turnstile](docs/turnstile.md) | `@avalancheteam1/ui/turnstile` | Cloudflare Turnstile captcha. Loads Cloudflare script itself (no dependency). The examples use Cloudflare test site keys, they never verify real visitors. |
 | [utils](docs/utils.md) | `@avalancheteam1/ui/utils` | `cn(...classes)` joins class names and resolves Tailwind conflicts (clsx plus tailwind-merge). Use it to combine your own classes with library ones. |
 | [VisuallyHidden](docs/visually-hidden.md) | `@avalancheteam1/ui/visually-hidden` | Text only assistive technology gets (`sr-only`). |

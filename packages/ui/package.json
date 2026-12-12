@@ -465,6 +465,10 @@
       "types": "./dist/tooltip.d.ts",
       "default": "./dist/tooltip.js"
     },
+    "./translate-button": {
+      "types": "./dist/translate-button.d.ts",
+      "default": "./dist/translate-button.js"
+    },
     "./turnstile": {
       "types": "./dist/turnstile.d.ts",
       "default": "./dist/turnstile.js"

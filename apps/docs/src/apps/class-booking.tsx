@@ -211,6 +211,8 @@ function DateBlock({ c, className = '' }: { c: StudioClass; className?: string }
   return (
     <div
       aria-hidden="true"
+      // Lone abbreviations ("Thu", "Sat") are mistranslated by page translators, and the block has a fixed width.
+      translate="no"
       className={`flex w-16 shrink-0 flex-col items-center justify-center rounded-control border border-border bg-background py-2 ${className}`}
     >
       <span className="text-xs font-medium tracking-wide text-fg-accent uppercase">{fmt(c.start, c.tz, { month: 'short' })}</span>

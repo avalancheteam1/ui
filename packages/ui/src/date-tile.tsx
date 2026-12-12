@@ -28,6 +28,8 @@ export function DateTile({ date, size = 'md', weekday, accent, locale, className
       role={valid ? 'img' : undefined}
       aria-hidden={valid ? undefined : true}
       aria-label={fmt({ dateStyle: 'full' }) || undefined}
+      // Page translators mistranslate lone abbreviations ("Thu", "Sat", "May") and the tile has no room for longer text.
+      translate="no"
       {...props}
       className={cn('inline-flex shrink-0 flex-col items-center justify-center overflow-hidden rounded-card border border-border bg-surface-2 text-center leading-none', s.box, className)}
     >

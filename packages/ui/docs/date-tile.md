@@ -2,7 +2,7 @@
 
 `import { DateTile } from '@avalancheteam1/ui/date-tile'`
 
-Small calendar-leaf tile with month abbreviation and day number, formatted with `Intl`. Presentational; the full date is its accessible name.
+Small calendar-leaf tile with month abbreviation and day number, formatted with `Intl`. Presentational; the full date is its accessible name. The tile is marked `translate="no"`: browser page translation mistranslates lone abbreviations such as "Thu" or "Sat", so set `locale` to show it in the reader's language.
 
 | Prop | Type | Notes |
 | --- | --- | --- |

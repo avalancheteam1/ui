@@ -8,4 +8,9 @@ describe('DateTile', () => {
     const tile = screen.getByRole('img', { name: 'Thursday, June 12, 2025' })
     expect(tile.textContent).toBe('Jun12Thu')
   })
+
+  it('keeps page translators away: lone abbreviations are mistranslated and the tile has no room', () => {
+    render(<DateTile date={new Date(2025, 5, 12)} locale="en-US" />)
+    expect(screen.getByRole('img')).toHaveAttribute('translate', 'no')
+  })
 })
