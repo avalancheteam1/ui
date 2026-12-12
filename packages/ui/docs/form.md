@@ -6,7 +6,7 @@
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `schema` | `StandardSchema` | Optional; validated values are passed to `onSubmit` |
+| `schema` | `StandardSchema` | Optional; validated values are passed to `onSubmit`. Typed with readonly issues, so zod, valibot and arktype schemas are assignable without a cast |
 | `onSubmit` | `(values, event) => void \| Promise` | While the promise is pending the form is submitting |
 | `labels` | `LabelsOf<'form'>` | Override the fallback `error` message for a failed submission |
 | `errors` | `Record<string, ReactNode>` | Server-side errors, merged over validation errors |

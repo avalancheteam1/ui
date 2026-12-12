@@ -8,7 +8,7 @@ import { canonicalLocale } from './internal/locale'
 const twMerge = extendTailwindMerge({
   extend: {
     theme: {
-      spacing: ['control-sm', 'control-md', 'control-lg'],
+      spacing: ['control-xs', 'control-sm', 'control-md', 'control-lg'],
       radius: ['chip', 'control', 'button', 'pill', 'card'],
       text: ['display'],
       ease: ['t1'],

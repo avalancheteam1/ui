@@ -22,3 +22,8 @@ export function NotificationBellExample() {
 export function EmptyExample() {
   return <NotificationBell items={[]} />
 }
+
+/** `items` is only the first page of a longer list: `count` carries the real unread total. */
+export function CountExample() {
+  return <NotificationBell items={seed} count={128} />
+}

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { CommandPalette } from '../src/command-palette'
+import { CommandPalette, CommandPaletteTrigger } from '../src/command-palette'
 
 const make = () => {
   const a = vi.fn()
@@ -73,4 +73,22 @@ it('href items are links: plain click runs onSelect, Ctrl+click and Ctrl+Enter l
   await user.click(option)
   expect(onSelect).toHaveBeenCalledOnce()
   open.mockRestore()
+})
+
+describe('CommandPaletteTrigger', () => {
+  it('is a button with the label and the shortcut hint, and opens the palette on click', async () => {
+    const user = userEvent.setup()
+    const onClick = vi.fn()
+    render(<CommandPaletteTrigger onClick={onClick} />)
+    const button = screen.getByRole('button', { name: /Search/ })
+    expect(button).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K')
+    expect(screen.getByText('Ctrl K')).toHaveAttribute('translate', 'no')
+    await user.click(button)
+    expect(onClick).toHaveBeenCalled()
+  })
+
+  it('takes its text from the labels', () => {
+    render(<CommandPaletteTrigger labels={{ trigger: 'Suchen' }} shortcutKey="p" />)
+    expect(screen.getByRole('button', { name: /Suchen/ })).toHaveAttribute('aria-keyshortcuts', 'Control+P Meta+P')
+  })
 })

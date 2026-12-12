@@ -61,6 +61,8 @@ export interface WorldMapProps {
   renderTooltip?: (code: string, state: { pinned: boolean }) => ReactNode
   /** A click keeps the country's tooltip open (with a close button) until closed, Escape, or a click on empty map. */
   pinOnClick?: boolean
+  /** Tint the area (`countries`) of every marker all the time, not only on hover and selection. Countries with a `values` entry keep their value colour. */
+  fillMarkerAreas?: boolean
   /** Fit the view to these countries (ISO alpha-2), e.g. a chapter's area. Reset returns here. */
   focus?: string[]
   /** With `focus`: draw only the focused countries (a region map). */
@@ -161,9 +163,10 @@ export function countriesCentre(codes: readonly string[]): [number, number] | nu
 const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
 
 /** Base layer, one group per country so a value change recolours a single `fill`. Outlines with `shapes`, else dots. */
-const CountryLayer = memo(function CountryLayer({ values, only, shapes }: { values: Record<string, number>; only?: string; shapes?: Shapes | null }) {
+const CountryLayer = memo(function CountryLayer({ values, only, areas, shapes }: { values: Record<string, number>; only?: string; areas?: string; shapes?: Shapes | null }) {
   const max = Math.max(0, ...Object.values(values)) || 1
   const onlySet = only ? new Set(only.split(',')) : null
+  const areaSet = areas ? new Set(areas.split(',')) : null
   return (
     <g className={shapes ? 'stroke-background' : undefined} strokeWidth={shapes ? 0.5 : undefined}>
       {[...BY_CODE].map(([code, dots]) => {
@@ -175,7 +178,7 @@ const CountryLayer = memo(function CountryLayer({ values, only, shapes }: { valu
           <g
             key={code}
             data-code={code}
-            className={value === undefined ? (onlySet ? 'fill-accent' : 'fill-fg-muted/30') : undefined}
+            className={value === undefined ? (onlySet ? 'fill-accent' : areaSet?.has(code) ? 'fill-accent/40' : 'fill-fg-muted/30') : undefined}
             style={value === undefined ? undefined : { fill: `color-mix(in srgb, var(--t1-accent) ${pct}%, transparent)` }}
           >
             {shapes ? <path d={shapes[code]} vectorEffect="non-scaling-stroke" /> : dots.map((d, i) => <circle key={i} cx={d.x} cy={d.y} r={R} />)}
@@ -206,6 +209,7 @@ export function WorldMap({
   pinOnClick = false,
   focus,
   focusOnly = false,
+  fillMarkerAreas = false,
   zoomable = true,
   wheelZoom = true,
   decorative = false,
@@ -510,7 +514,7 @@ export function WorldMap({
         >
           {/* While the outlines load, the svg keeps its size and stays empty. */}
           {!loading && (
-            <CountryLayer values={values} only={focusOnly && focusKey ? focusKey : undefined} shapes={variant === 'shapes' ? shapes : null} />
+            <CountryLayer values={values} only={focusOnly && focusKey ? focusKey : undefined} areas={fillMarkerAreas ? [...markerByCountry.keys()].sort().join(',') : undefined} shapes={variant === 'shapes' ? shapes : null} />
           )}
           {[...highlight].map((code) =>
             variant === 'shapes' ? (

@@ -15,6 +15,7 @@ Dotted (or outlined) world map with value colouring, markers for areas (chapters
 | `formatValue` | `(value, code) => ReactNode` | Tooltip value line; default is the number in the locale, or `labels.noData` |
 | `renderTooltip` | `(code, { pinned }) => ReactNode` | Replaces the tooltip body, e.g. a list of projects |
 | `pinOnClick` | `boolean` | A click keeps the tooltip open with a close button (links and buttons inside work); Escape or empty map closes it |
+| `fillMarkerAreas` | `boolean` | Tints the `countries` of every marker all the time (default: only on hover and selection); countries with a `values` entry keep their value colour |
 | `focus`, `focusOnly` | `string[]`, `boolean` | Fit the view to these countries (reset returns here); `focusOnly` draws only them, e.g. a chapter hero |
 | `zoomable` | `boolean` | Default true. `false`: no zoom buttons, wheel, drag or pinch; hover and clicks stay |
 | `wheelZoom` | `boolean` | Default true: Ctrl/⌘ + wheel and trackpad pinch zoom. `false` turns that off too |

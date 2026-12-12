@@ -98,7 +98,7 @@ export function DialogPanel({
         {/* Last in DOM so initial focus lands on the first control in the content; positioned top-right. */}
         {!hideCloseButton && (
           <BaseDialog.Close
-            render={<IconButton variant="ghost" size="sm" aria-label={l.close} className="absolute top-4 end-4" />}
+            render={<IconButton variant="ghost" size="sm" aria-label={l.close} className={cn('absolute end-4', side === 'center' || side === 'bottom' ? 'top-4' : 'top-[calc(1rem+env(safe-area-inset-top,0px))]')} />}
           >
             <X aria-hidden="true" className="size-5" />
           </BaseDialog.Close>

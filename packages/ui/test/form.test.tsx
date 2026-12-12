@@ -180,3 +180,24 @@ it('keeps custom controls pristine on Strict Mode mount and tracks later changes
   await userEvent.click(screen.getByText('Tag'))
   expect(onDirtyChange).toHaveBeenLastCalledWith(true)
 })
+
+describe('Standard Schema typing and results', () => {
+  it('accepts readonly issues, as zod and valibot return them', () => {
+    const issues = [{ message: 'Bad', path: ['email'] }] as const
+    const readonlySchema = { '~standard': { validate: (): { readonly issues: typeof issues } => ({ issues }) } }
+    void (<Form schema={readonlySchema} onSubmit={() => undefined} />)
+  })
+
+  it('treats `issues: undefined` on a success result as success (valibot)', async () => {
+    const onSubmit = vi.fn()
+    const valibotLike = { '~standard': { validate: (v: unknown) => ({ value: v, issues: undefined }) } }
+    render(
+      <Form schema={valibotLike} onSubmit={onSubmit}>
+        <Input aria-label="Title" name="title" />
+        <FormSubmit>Save</FormSubmit>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+  })
+})

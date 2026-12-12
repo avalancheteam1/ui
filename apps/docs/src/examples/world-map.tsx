@@ -159,3 +159,8 @@ export function StaticExample() {
   // Display-only: hover tooltip, no zoom controls.
   return <WorldMap className="w-full" aria-label="Members per country" values={{ AT: 48, NG: 61, BR: 15, IN: 34 }} zoomable={false} />
 }
+
+/** Every marker's area stays tinted, so the chapters are visible without hovering. */
+export function FilledAreasExample() {
+  return <WorldMap className="w-full" aria-label="Chapters" markers={chapterAreas} fillMarkerAreas />
+}

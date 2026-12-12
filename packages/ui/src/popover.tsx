@@ -24,7 +24,7 @@ export function PopoverTrigger({ className, ...props }: ComponentProps<typeof Ba
 }
 
 export interface PopoverContentProps extends ComponentProps<typeof BasePopover.Popup> {
-  side?: 'top' | 'right' | 'bottom' | 'left'
+  side?: 'top' | 'right' | 'bottom' | 'left' | 'inline-start' | 'inline-end'
   align?: 'start' | 'center' | 'end'
   sideOffset?: number
   /** Position against this element instead of the trigger (an element, ref or virtual element), e.g. a text selection. */

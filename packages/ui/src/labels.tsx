@@ -15,7 +15,15 @@ import { createContext, use, useMemo, useSyncExternalStore, type ReactNode } fro
 export const defaultLabels = {
   accessDenied: { title: 'Access denied', description: 'You do not have permission to view this page.', back: 'Go back' },
   backLink: { back: 'Back' },
-  appShell: { menu: 'Menu', collapse: 'Collapse sidebar', expand: 'Expand sidebar', mainNav: 'Main' },
+  appShell: {
+    menu: 'Menu',
+    collapse: 'Collapse sidebar',
+    expand: 'Expand sidebar',
+    mainNav: 'Main',
+    /** Toggle of a nav group that is closed / open; the item's label comes in. */
+    expandItem: (label: string): string => `Expand ${label}`,
+    collapseItem: (label: string): string => `Collapse ${label}`,
+  },
   avatarGroup: { label: (names: string[], more: number): string => more > 0 ? `${names.join(', ')} and ${more} more` : new Intl.ListFormat('en').format(names) },
   avatarUpload: { change: 'Change photo', remove: 'Remove', error: 'Could not update the photo. Try again.' },
   banner: { dismiss: 'Dismiss' },
@@ -46,7 +54,7 @@ export const defaultLabels = {
     clear: 'Clear',
     open: 'Show options',
   },
-  commandPalette: { title: 'Command palette', placeholder: 'Type a command or search…', empty: 'No results found.' },
+  commandPalette: { title: 'Command palette', placeholder: 'Type a command or search…', empty: 'No results found.', trigger: 'Search' },
   commentThread: {
     placeholder: 'Write a comment…',
     replyPlaceholder: 'Write a reply…',

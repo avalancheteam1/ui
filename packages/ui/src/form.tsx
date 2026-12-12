@@ -5,8 +5,9 @@ import { Button, type ButtonProps } from './button'
 import { useLabels, type LabelsOf } from './labels'
 import { FieldErrorsContext } from './field'
 
-type Issue = { message: string; path?: (PropertyKey | { key: PropertyKey })[] }
-type Result<T> = { value: T } | { issues: Issue[] }
+// Readonly, as Standard Schema declares it: zod's and valibot's results are assignable without a cast.
+type Issue = { readonly message: string; readonly path?: readonly (PropertyKey | { readonly key: PropertyKey })[] }
+type Result<T> = { readonly value: T; readonly issues?: undefined } | { readonly issues: readonly Issue[] }
 /** Standard Schema v1 (zod, valibot, arktype), typed inline so no schema library is imported. */
 export interface StandardSchema<T = unknown> {
   '~standard': { validate(value: unknown): Result<T> | Promise<Result<T>> }
@@ -94,7 +95,8 @@ export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverE
       const result = await schema['~standard'].validate(values)
       // Discard validation for a value snapshot the user has since edited.
       if (revision.current !== submittedRevision) return
-      if ('issues' in result) {
+      // valibot's success result carries `issues: undefined`, so test the value, not the key.
+      if (result.issues) {
         const next: Record<string, ReactNode> = {}
         const general: string[] = []
         for (const issue of result.issues) {

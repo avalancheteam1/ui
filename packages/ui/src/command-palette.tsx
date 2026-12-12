@@ -2,6 +2,7 @@
 
 import { Search } from 'lucide-react'
 import { useEffect, useId, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react'
+import { Button, type ButtonProps } from './button'
 import { Dialog } from './dialog'
 import { isComposing } from './internal/is-composing'
 import { useControlled } from './internal/use-controlled'
@@ -30,6 +31,8 @@ export interface CommandPaletteLabels {
   title: string
   placeholder: string
   empty: string
+  /** Text of `CommandPaletteTrigger`. */
+  trigger: string
 }
 
 
@@ -43,6 +46,37 @@ export function useShortcutLabel(key = 'K') {
     () => false,
   )
   return apple ? `⌘${key}` : `Ctrl ${key}`
+}
+
+export interface CommandPaletteTriggerProps extends Omit<ButtonProps, 'children' | 'type'> {
+  /** Key of the shortcut shown in the hint; match `CommandPalette`'s `shortcut`. Default `K`. */
+  shortcutKey?: string
+  labels?: Partial<CommandPaletteLabels>
+}
+
+/**
+ * Search-box looking button that opens the palette (`onClick={() => setOpen(true)}`), with the Cmd/Ctrl+K hint.
+ * The hint is hidden below `sm`, where there is no keyboard to press it.
+ */
+export function CommandPaletteTrigger({ shortcutKey = 'K', labels, className, ...props }: CommandPaletteTriggerProps) {
+  const l = useLabels('commandPalette', labels)
+  const hint = useShortcutLabel(shortcutKey.toUpperCase())
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      {...props}
+      type="button"
+      aria-keyshortcuts={`Control+${shortcutKey.toUpperCase()} Meta+${shortcutKey.toUpperCase()}`}
+      className={cn('justify-start gap-2 font-normal text-fg-muted', className)}
+    >
+      <Search aria-hidden="true" className="size-4 shrink-0" />
+      <span className="min-w-0 flex-1 truncate text-start">{l.trigger}</span>
+      <kbd translate="no" className="hidden shrink-0 rounded-chip border border-border px-1.5 text-xs sm:inline">
+        {hint}
+      </kbd>
+    </Button>
+  )
 }
 
 export interface CommandPaletteProps {

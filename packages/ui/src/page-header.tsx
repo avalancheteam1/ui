@@ -9,6 +9,8 @@ export interface PageHeaderProps extends Omit<ComponentProps<'header'>, 'title'>
   back?: ReactNode
   /** Right-aligned actions, e.g. Buttons. */
   actions?: ReactNode
+  /** Badge or status next to the title, e.g. `<Badge>Draft</Badge>` or a StatusPill. */
+  badge?: ReactNode
   /** Decorative icon left of the title. */
   icon?: ReactNode
   /** Heading level. Defaults to h1; use h2 when the page already has an h1 (e.g. a sub-page inside a layout). */
@@ -16,13 +18,13 @@ export interface PageHeaderProps extends Omit<ComponentProps<'header'>, 'title'>
 }
 
 /** Page title (h1) with optional icon, description, back link and actions. */
-export function PageHeader({ title, description, back, actions, icon, as = 'h1', className, ...props }: PageHeaderProps) {
+export function PageHeader({ title, description, back, actions, icon, badge, as = 'h1', className, ...props }: PageHeaderProps) {
   return (
     <header {...props} className={cn('flex flex-col gap-3', className)}>
       {back}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {icon && (
               <span aria-hidden="true" className="flex shrink-0 text-fg-accent [&>svg]:size-7">
                 {icon}
@@ -31,6 +33,7 @@ export function PageHeader({ title, description, back, actions, icon, as = 'h1',
             <Heading as={as} className="min-w-0 break-words">
               {title}
             </Heading>
+            {badge && <span className="flex shrink-0 items-center">{badge}</span>}
           </div>
           {description && <p className="mt-1 text-fg-muted">{description}</p>}
         </div>

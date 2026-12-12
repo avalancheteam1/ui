@@ -26,16 +26,19 @@ export interface NotificationBellProps {
   onSelect?: (item: NotificationItem) => void
   /** Renders items with an `href` as links: `(item) => <a href={item.href} />` or a router link. */
   renderLink?: (item: NotificationItem) => ReactElement
+  /** Unread total for the badge and the button name. Default: the unread items in `items`; set it when `items` is only a page of a longer list. */
+  count?: number
   /** Content below the list, e.g. a "View all" link. */
   footer?: ReactNode
   labels?: Partial<Team1Labels['notificationBell']>
 }
 
 /** Bell button with an unread badge that opens a list of notifications. Polling and data stay in the app. */
-export function NotificationBell({ items, onOpenChange, onMarkAllRead, onSelect, renderLink, footer, labels: l }: NotificationBellProps) {
+export function NotificationBell({ items, onOpenChange, onMarkAllRead, onSelect, renderLink, count, footer, labels: l }: NotificationBellProps) {
   const labels = useLabels('notificationBell', l)
   const locale = useLocale()
-  const unread = items.filter((i) => !i.read).length
+  const listed = items.filter((i) => !i.read).length
+  const unread = count !== undefined && Number.isFinite(count) ? Math.max(0, Math.floor(count)) : listed
   return (
     <Popover onOpenChange={onOpenChange}>
       <span className="relative inline-flex">

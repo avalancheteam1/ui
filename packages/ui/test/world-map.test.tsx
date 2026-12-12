@@ -282,3 +282,23 @@ describe('WorldMap variant="shapes"', () => {
     expect(onSelect).toHaveBeenCalledWith({ type: 'country', id: 'AT' })
   })
 })
+
+describe('WorldMap fillMarkerAreas', () => {
+  const chapter = { id: 'dach', label: 'DACH', countries: ['AT', 'DE'] }
+
+  it('tints the countries of every marker all the time, and only with the prop', () => {
+    const { container, rerender } = render(<WorldMap markers={[chapter]} />)
+    expect(container.querySelector('[data-code="AT"]')).toHaveClass('fill-fg-muted/30')
+    rerender(<WorldMap markers={[chapter]} fillMarkerAreas />)
+    expect(container.querySelector('[data-code="AT"]')).toHaveClass('fill-accent/40')
+    expect(container.querySelector('[data-code="DE"]')).toHaveClass('fill-accent/40')
+    // Countries outside every marker stay quiet.
+    expect(container.querySelector('[data-code="FR"]')).toHaveClass('fill-fg-muted/30')
+  })
+
+  it('keeps the value colour of a country that has a value', () => {
+    const { container } = render(<WorldMap markers={[chapter]} values={{ AT: 5 }} fillMarkerAreas />)
+    expect(container.querySelector('[data-code="AT"]')).not.toHaveClass('fill-accent/40')
+    expect(container.querySelector('[data-code="DE"]')).toHaveClass('fill-accent/40')
+  })
+})

@@ -141,6 +141,7 @@
   --t1-radius-button: 8px;
   --t1-radius-pill: 4px;
   --t1-radius-card: 8px;
+  --t1-h-xs: 28px;
   --t1-h-sm: 36px;
   --t1-h-md: 44px;
   --t1-h-lg: 52px;
@@ -268,6 +269,7 @@
   --radius-pill: var(--t1-radius-pill);
   --radius-card: var(--t1-radius-card);
 
+  --spacing-control-xs: var(--t1-h-xs);
   --spacing-control-sm: var(--t1-h-sm);
   --spacing-control-md: var(--t1-h-md);
   --spacing-control-lg: var(--t1-h-lg);

@@ -1,5 +1,4 @@
-import { Button } from '@avalancheteam1/ui/button'
-import { CommandPalette, useShortcutLabel } from '@avalancheteam1/ui/command-palette'
+import { CommandPalette, CommandPaletteTrigger } from '@avalancheteam1/ui/command-palette'
 import { FilePlus, Settings, Users } from 'lucide-react'
 import { useState } from 'react'
 
@@ -12,13 +11,10 @@ export const meta = {
 export function CommandPaletteExample() {
   const [open, setOpen] = useState(false)
   const [last, setLast] = useState('')
-  const label = useShortcutLabel()
   const run = (name: string) => () => setLast(name)
   return (
     <div className="flex flex-col items-start gap-3">
-      <Button variant="secondary" onClick={() => setOpen(true)}>
-        Search commands <kbd className="text-xs text-fg-muted">{label}</kbd>
-      </Button>
+      <CommandPaletteTrigger className="w-64" onClick={() => setOpen(true)} />
       {last && <p className="text-sm text-fg-muted">Ran: {last}</p>}
       <CommandPalette
         open={open}
