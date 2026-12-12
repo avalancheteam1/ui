@@ -19,6 +19,8 @@ export interface ComboboxOption {
   keywords?: string[]
   /** Group heading; options with a group are listed under it (groups in first-appearance order). The search matches it too. */
   group?: string
+  /** Your own record for this option. `renderOption` gets the option back as you passed it, so `option.data` is there to render from. */
+  data?: unknown
 }
 
 const sizes = { sm: 'h-control-sm', md: 'h-control-md', lg: 'h-control-lg' }

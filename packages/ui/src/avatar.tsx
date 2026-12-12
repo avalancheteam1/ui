@@ -1,7 +1,7 @@
 'use client'
 
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cn } from './utils'
 
 const sizes = {
@@ -45,10 +45,12 @@ export interface AvatarProps extends Omit<BaseAvatar.Root.Props, 'children' | 'r
   /** Render a custom `<img>` (e.g. a framework image component): `render={<img loading="lazy" />}`. */
   render?: BaseAvatar.Image.Props['render']
   imageProps?: Omit<ComponentProps<'img'>, 'src' | 'alt'>
+  /** Shown instead of the initials when there is no image (an emoji, an icon). Decorative: `name` is still the accessible name. */
+  fallback?: ReactNode
 }
 
 /** Avatar with an image and an initials fallback: round for people, rounded square for organisations. */
-export function Avatar({ src, name, alt, size = 'md', shape = 'circle', render, imageProps, className, ...props }: AvatarProps) {
+export function Avatar({ src, name, alt, size = 'md', shape = 'circle', render, imageProps, fallback, className, ...props }: AvatarProps) {
   return (
     <BaseAvatar.Root
       {...props}
@@ -62,7 +64,7 @@ export function Avatar({ src, name, alt, size = 'md', shape = 'circle', render, 
       )}
     >
       {src && <BaseAvatar.Image {...imageProps} src={src} alt="" render={render} className="size-full object-cover" />}
-      <BaseAvatar.Fallback aria-hidden="true" translate="no">{initials(name)}</BaseAvatar.Fallback>
+      <BaseAvatar.Fallback aria-hidden="true" translate="no">{fallback ?? initials(name)}</BaseAvatar.Fallback>
     </BaseAvatar.Root>
   )
 }

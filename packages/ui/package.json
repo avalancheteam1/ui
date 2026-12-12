@@ -106,6 +106,14 @@
       "types": "./dist/checkbox-list.d.ts",
       "default": "./dist/checkbox-list.js"
     },
+    "./clamp-text": {
+      "types": "./dist/clamp-text.d.ts",
+      "default": "./dist/clamp-text.js"
+    },
+    "./code-block": {
+      "types": "./dist/code-block.d.ts",
+      "default": "./dist/code-block.js"
+    },
     "./collapse-toggle": {
       "types": "./dist/collapse-toggle.d.ts",
       "default": "./dist/collapse-toggle.js"

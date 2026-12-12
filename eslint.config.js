@@ -58,6 +58,11 @@ export default tseslint.config(
     rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
   },
   {
+    files: ['packages/ui/src/code-block.tsx'],
+    // A code block scrolls sideways: a scrollable region must be focusable so a keyboard user can scroll it (WCAG 2.1.1, axe scrollable-region-focusable).
+    rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },
+  },
+  {
     files: ['packages/ui/src/scroll-row.tsx'],
     // A keyboard-focusable scroll region (role="region" with a label) is correct: arrow keys scroll it.
     rules: { 'jsx-a11y/no-noninteractive-tabindex': 'off' },

@@ -12,6 +12,8 @@ This entry has no `'use client'`, so its helpers also run on the server (zod tra
 - `socialDisplay(platform, value)`: short text (`@foo`, `u/foo`, `example.com/page`).
 - `SOCIAL_PLATFORM_LABELS`: display names (`X`, `Telegram`, …).
 
+`whatsapp` and `substack` are platforms too. WhatsApp stores the number as digits (`436601234567`, from `+43 660 1234567` or a `wa.me` link) and links to `wa.me/<digits>`; Substack stores the publication name and links to `<name>.substack.com`. WhatsApp uses a generic chat icon, Substack its glyph.
+
 ```tsx
 <SocialIcon platform={detectSocialPlatform(url)} label="GitHub" />
 ```

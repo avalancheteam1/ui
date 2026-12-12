@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Button } from './button'
 import { ConfirmDialog } from './confirm-dialog'
 import { CopyField } from './copy-field'
@@ -27,12 +27,14 @@ export interface SecretLinkFieldProps {
   onCreate: () => Promise<unknown>
   onRegenerate: () => Promise<unknown>
   onDisable: () => Promise<unknown>
+  /** Text above the create button while no link exists (what the link is for, who can open it). */
+  emptyDescription?: ReactNode
   labels?: Partial<SecretLinkFieldLabels>
   className?: string
 }
 
 /** Shareable secret URL with copy, regenerate and disable (both confirmed), or a create button. */
-export function SecretLinkField({ url, onCreate, onRegenerate, onDisable, labels, className }: SecretLinkFieldProps) {
+export function SecretLinkField({ url, onCreate, onRegenerate, onDisable, emptyDescription, labels, className }: SecretLinkFieldProps) {
   const l = useLabels('secretLinkField', labels)
   const [creating, setCreating] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -53,9 +55,12 @@ export function SecretLinkField({ url, onCreate, onRegenerate, onDisable, labels
     <div className={className}>
       <div className="flex flex-col gap-3">
         {url === null ? (
+          <>
+          {emptyDescription && <p className="text-sm text-fg-muted">{emptyDescription}</p>}
           <Button variant="secondary" className="w-fit" loading={creating} onClick={() => void create()}>
             {l.create}
           </Button>
+          </>
         ) : (
           <>
             <CopyField value={url} labels={{ value: l.link, copy: l.copy }} />

@@ -27,6 +27,8 @@ All components accept `className` and, unless stated, the attributes of the elem
 | [ChartCard](docs/chart-card.md) | `@avalancheteam1/ui/chart-card` | Card with a title, optional description and actions above a body, typically a chart. Also: chart container, analytics panel, graph card. |
 | [Checkbox](docs/checkbox.md) | `@avalancheteam1/ui/checkbox` | Labelled checkbox with checked, indeterminate, disabled and error states. Also: tick box, agree to terms, opt in. |
 | [CheckboxList](docs/checkbox-list.md) | `@avalancheteam1/ui/checkbox-list` | Controlled group of labelled checkboxes: value is a string array. Also: checkbox group, multiple choice, multi checkbox. |
+| [ClampText](docs/clamp-text.md) | `@avalancheteam1/ui/clamp-text` | Text clamped to a few lines with a Read more toggle when it overflows. Also: read more, truncate, show more, expandable text, line clamp. |
+| [CodeBlock](docs/code-block.md) | `@avalancheteam1/ui/code-block` | Code block and inline code with an optional copy button. Also: snippet, command, terminal, monospace, copy code. |
 | [CollapseToggle](docs/collapse-toggle.md) | `@avalancheteam1/ui/collapse-toggle` | "Show N more" / "Show less" toggle with a useCollapsedList hook. Also: show more, read more, expand list, truncate list. |
 | [ColorDot](docs/color-dot.md) | `@avalancheteam1/ui/color-dot` | Round colour marker for a colour that comes from your data. Also: dot, status dot, colour marker, legend swatch, level indicator. |
 | [ColorPicker](docs/color-picker.md) | `@avalancheteam1/ui/color-picker` | Swatch grid with a hex input and native colour picker; reports normalised lowercase #rrggbb. Also: colour, hex input, swatches, brand colour. |

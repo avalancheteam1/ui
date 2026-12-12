@@ -18,6 +18,8 @@ Dropzone on a real `<input type="file">` (focusable, the drop area is its label)
 | `aria-label` | `string` | Names the drop zone, or is the text of the button; optional inside a `<Field>`, which names it |
 | `labels` | `{ prompt, hint, remove(name), rejected(file, reason) }` | |
 
+`uploads` lists files that are already uploaded or uploading (`FileUploadItem`: `id`, `name`, `size`, `href` for a link, `progress` 0 to 100 for a progress bar, `error` for a failed one) above the picked files. `onRemoveUpload(item)` adds a remove button to each. `labels.uploading(name)` names the progress bar.
+
 ```tsx
 <Field label="Attachment"><FileUpload accept="image/*" maxBytes={2_000_000} /></Field>
 ```

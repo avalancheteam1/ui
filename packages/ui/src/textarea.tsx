@@ -7,6 +7,8 @@ import { cn } from './utils'
 export interface TextareaProps extends ComponentProps<'textarea'> {
   /** Grows with its content (CSS `field-sizing: content`); `rows` is then the minimum height. Browsers without support keep the fixed height. */
   autoResize?: boolean
+  /** Monospace text, for code, JSON, a key. */
+  mono?: boolean
   /** Alias for `aria-invalid`. */
   invalid?: boolean
   /** Called with the new text alongside `onChange`. */
@@ -14,7 +16,7 @@ export interface TextareaProps extends ComponentProps<'textarea'> {
 }
 
 /** Multi-line text input. Inside a Field it is labelled and wired automatically; standalone it needs `aria-label`. */
-export function Textarea({ className, rows = 4, autoResize = false, invalid, onChange, onValueChange, ...props }: TextareaProps) {
+export function Textarea({ className, rows = 4, autoResize = false, mono = false, invalid, onChange, onValueChange, ...props }: TextareaProps) {
   return (
     <textarea
       {...useFieldControlProps({
@@ -26,7 +28,7 @@ export function Textarea({ className, rows = 4, autoResize = false, invalid, onC
         },
       })}
       rows={rows}
-      className={cn(controlClasses, 'min-h-control-lg px-3 py-2 text-sm', autoResize && 'field-sizing-content', className)}
+      className={cn(controlClasses, 'min-h-control-lg px-3 py-2 text-sm', autoResize && 'field-sizing-content', mono && 'font-mono', className)}
     />
   )
 }

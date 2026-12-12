@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useSyncExternalStore, type ReactElement, 
 import { Checkbox } from './checkbox'
 import { Dialog } from './dialog'
 import { ImageExportButtons } from './image-export-buttons'
+import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
 import { buildQrSvg, toDataUri, type QrMode } from './qr-code-dialog/qr'
 import { Spinner } from './spinner'
@@ -35,10 +36,17 @@ export interface QrCodeDialogProps {
   onOpenChange?: (open: boolean) => void
   /** Initial colour mode of the code. The user switches it with the tabs; it is independent of the site theme. */
   defaultMode?: QrMode
+  /** Controlled colour mode (with `onModeChange`), e.g. to keep it in the URL or share it with other controls. */
+  mode?: QrMode
+  onModeChange?: (mode: QrMode) => void
   /** Raster size in px of the SVG attributes and the PNG download. */
   size?: number
-  /** Centre logo as a data: URI or same-origin URL. Defaults to the built-in Team1 symbol. */
-  logoSrc?: string
+  /** Centre logo as a data: URI or same-origin URL, or one per colour mode (`{ light, dark }`; a missing one falls back to the symbol). Defaults to the built-in Team1 symbol. */
+  logoSrc?: string | { light?: string; dark?: string }
+  /** `false` draws no logo at all. Default `true`. */
+  logo?: boolean
+  /** `plain` puts a custom logo on a plate in the background colour instead of filling a badge in the code colour. */
+  logoStyle?: 'badge' | 'plain'
   /** Colour of the built-in symbol's top part (any SVG colour; it ends up in downloads). Defaults to the trimmed `--t1-accent`, then `red`. */
   logoColor?: string
   labels?: LabelsOf<'qrCodeDialog'>
@@ -61,8 +69,12 @@ export function QrCodeDialog({
   defaultOpen,
   onOpenChange,
   defaultMode = 'light',
+  mode,
+  onModeChange,
   size = 2000,
   logoSrc,
+  logo,
+  logoStyle,
   logoColor,
   labels,
   children,
@@ -74,8 +86,12 @@ export function QrCodeDialog({
         value={value}
         filename={filename}
         defaultMode={defaultMode}
+        mode={mode}
+        onModeChange={onModeChange}
         size={size}
         logoSrc={logoSrc}
+        logo={logo}
+        logoStyle={logoStyle}
         logoColor={logoColor}
         labels={labels}
       />
@@ -86,7 +102,7 @@ export function QrCodeDialog({
 
 export type QrCodePanelProps = Pick<
   QrCodeDialogProps,
-  'value' | 'filename' | 'defaultMode' | 'size' | 'logoSrc' | 'logoColor' | 'labels'
+  'value' | 'filename' | 'defaultMode' | 'mode' | 'onModeChange' | 'size' | 'logoSrc' | 'logo' | 'logoStyle' | 'logoColor' | 'labels'
 >
 
 /**
@@ -97,13 +113,18 @@ export function QrCodePanel({
   value,
   filename,
   defaultMode = 'light',
+  mode: modeProp,
+  onModeChange,
   size = 2000,
-  logoSrc,
+  logoSrc: logoSrcProp,
+  logo: showLogo = true,
+  logoStyle,
   logoColor,
   labels: labelOverrides,
 }: QrCodePanelProps) {
   const labels = useLabels('qrCodeDialog', labelOverrides)
-  const [mode, setMode] = useState<QrMode>(defaultMode)
+  const [mode, setMode] = useControlled(modeProp, defaultMode, onModeChange)
+  const logoSrc = showLogo ? (typeof logoSrcProp === 'object' ? logoSrcProp[mode] : logoSrcProp) : undefined
   const [transparent, setTransparent] = useState(false)
 
   // Keyed by source so a stale fetch never applies; null while pending or after a failed fetch.
@@ -128,11 +149,11 @@ export function QrCodePanel({
   const built = useMemo(() => {
     if (pending) return { svg: '', failed: false }
     try {
-      return { svg: buildQrSvg(value, { size, mode, logoImage, logoColor: color, transparent }), failed: false }
+      return { svg: buildQrSvg(value, { size, mode, logo: showLogo, logoStyle, logoImage, logoColor: color, transparent }), failed: false }
     } catch {
       return { svg: '', failed: true }
     }
-  }, [pending, value, size, mode, logoImage, color, transparent])
+  }, [pending, value, size, mode, showLogo, logoStyle, logoImage, color, transparent])
   const svg = built.svg
   const downloadName = `${filename}-${mode}${transparent ? '-transparent' : ''}`
 

@@ -10,6 +10,8 @@ export interface QrOptions {
   mode?: QrMode
   /** Draw a logo badge in the middle (default true). */
   logo?: boolean
+  /** `badge` (default): the logo fills a plate in the code colour. `plain`: a plate in the background colour with the logo fitted inside it, for a logo that has its own shape (transparent PNG, wordmark). */
+  logoStyle?: 'badge' | 'plain'
   /** Custom centre logo as a data: URI. Falls back to the Team1 symbol when omitted. */
   logoImage?: string
   /** Colour of the symbol's top part ("1"). Any SVG colour value, not a CSS variable (it ends up in downloads). */
@@ -33,7 +35,7 @@ const BADGE_FRACTION = 0.24 // badge width relative to code width; safe with EC 
  */
 export function buildQrSvg(
   value: string,
-  { size = 2000, mode = 'light', logo = true, logoImage, logoColor = 'red', transparent = false }: QrOptions = {},
+  { size = 2000, mode = 'light', logo = true, logoStyle = 'badge', logoImage, logoColor = 'red', transparent = false }: QrOptions = {},
 ): string {
   const { modules } = QRCode.create(value, { errorCorrectionLevel: 'H' })
   const n = modules.size
@@ -58,8 +60,12 @@ export function buildQrSvg(
     const bw = total * BADGE_FRACTION
     const bx = (total - bw) / 2
     const r = bw * 0.18
-    const plate = `<rect x="${bx}" y="${bx}" width="${bw}" height="${bw}" rx="${r}" fill="${fg}"/>`
-    if (safeLogoImage) {
+    const plain = logoStyle === 'plain' && !!safeLogoImage
+    const plate = `<rect x="${bx}" y="${bx}" width="${bw}" height="${bw}" rx="${r}" fill="${plain ? bg : fg}"/>`
+    if (plain) {
+      const inset = bw * 0.1
+      badge = plate + `<image x="${bx + inset}" y="${bx + inset}" width="${bw - inset * 2}" height="${bw - inset * 2}" href="${safeLogoImage}" preserveAspectRatio="xMidYMid meet"/>`
+    } else if (safeLogoImage) {
       // Custom logo fills the badge edge to edge ("slice" = cover, whatever the image's own ratio).
       badge =
         `<clipPath id="qrLogoClip"><rect x="${bx}" y="${bx}" width="${bw}" height="${bw}" rx="${r}"/></clipPath>` +

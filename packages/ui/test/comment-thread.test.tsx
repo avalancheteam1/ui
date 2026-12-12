@@ -16,7 +16,7 @@ describe('CommentThread', () => {
     await user.click(screen.getAllByRole('button', { name: 'Post' })[1]!)
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not post')
     await user.click(screen.getAllByRole('button', { name: 'Post' })[1]!)
-    await waitFor(() => expect(onReply).toHaveBeenLastCalledWith('1', 'Thanks'))
+    await waitFor(() => expect(onReply).toHaveBeenLastCalledWith('1', 'Thanks', { internal: false }))
     await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Write a reply…' })).not.toBeInTheDocument())
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     await user.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Delete' }))

@@ -26,6 +26,8 @@ Searchable select on Base UI Combobox, single or multi (`multiple`, chips). `Com
 | `onCreate`, `createLabel` | `(text) => void`, `(text) => ReactNode` | Adds an `Add “text”` row when the text matches no label or keyword; you add the option and select it |
 | `labels` | `LabelsOf<'combobox'>` | Per-instance strings (keys `empty`, `loading`, `create`, `remove`, `clear`, `open`). |
 
+`ComboboxOption.data` carries your own record. `renderOption` (on Combobox, SearchSelect and the pickers built on them) receives the option as you passed it, so `option.data` is there to render from.
+
 ```tsx
 <Combobox aria-label="Chapter" options={chapters} value={value} onValueChange={setValue} />
 <Combobox aria-label="Member" options={results} filter={false} onSearchChange={setQuery} searchDelay={250} loading={isLoading} />

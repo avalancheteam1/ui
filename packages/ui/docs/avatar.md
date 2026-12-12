@@ -12,6 +12,8 @@
 | `render` | `ReactElement` | Custom `<img>` (framework image component) |
 | `imageProps` | `ComponentProps<'img'>` | Extra `<img>` attributes |
 
+`fallback` (a node, e.g. an emoji or an icon) replaces the initials when there is no image. It is decorative: `name` stays the accessible name.
+
 ```tsx
 <Avatar name="Ada Lovelace" src={user.image} />
 <Avatar name="Lumen Labs" src={org.logo} shape="square" />

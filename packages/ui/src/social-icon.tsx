@@ -1,4 +1,4 @@
-import { Globe, Hammer, Podcast, Rss, Swords, type LucideIcon } from 'lucide-react'
+import { Globe, Hammer, MessageCircle, Podcast, Rss, Swords, type LucideIcon } from 'lucide-react'
 import {
   BLUESKY_PATH,
   DISCORD_PATH,
@@ -10,6 +10,7 @@ import {
   LINKTREE_PATH,
   MEDIUM_PATH,
   REDDIT_PATH,
+  SUBSTACK_PATH,
   TELEGRAM_PATH,
   TIKTOK_PATH,
   TWITCH_PATH,
@@ -47,6 +48,7 @@ const BRAND_PATH: Partial<Record<SocialPlatform, string>> = {
   facebook: FACEBOOK_PATH,
   bluesky: BLUESKY_PATH,
   google: GOOGLE_PATH,
+  substack: SUBSTACK_PATH,
 }
 
 // Platforms without a brand glyph (no simple-icons entry or not a brand) fall back to lucide.
@@ -56,6 +58,8 @@ const FALLBACK: Partial<Record<SocialPlatform, LucideIcon>> = {
   blog: Rss,
   website: Globe,
   buildersHub: Hammer,
+  // No brand glyph for WhatsApp in this set: a generic chat bubble, named by the text beside it.
+  whatsapp: MessageCircle,
 }
 
 export interface SocialIconProps {

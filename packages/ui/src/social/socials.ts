@@ -18,6 +18,8 @@ export type SocialPlatform =
   | 'google'
   | 'podcast'
   | 'blog'
+  | 'whatsapp'
+  | 'substack'
   | 'website'
   | 'buildersHub'
   | 'arena'
@@ -40,6 +42,8 @@ const HOSTS: [SocialPlatform, string[]][] = [
   ['linktree', ['linktr.ee']],
   ['twitch', ['twitch.tv']],
   ['arena', ['arena.social']],
+  ['whatsapp', ['wa.me', 'whatsapp.com']],
+  ['substack', ['substack.com']],
 ]
 
 /** Platform of a link from its host (scheme optional, any subdomain), or null when it is not a known social site. */
@@ -78,6 +82,8 @@ export const SOCIAL_PLATFORM_LABELS: Record<SocialPlatform, string> = {
   website: 'Website',
   buildersHub: 'Builders Hub',
   arena: 'Arena',
+  whatsapp: 'WhatsApp',
+  substack: 'Substack',
 }
 
 // Canonical stored values, ported from member.team1.network src/lib/socials.ts (the one place this is decided).
@@ -181,6 +187,21 @@ export function normalizeSocialValue(platform: SocialPlatform, raw: string | nul
       const h = stripAt(path.split('/')[0] ?? '')
       return h ? `https://linktr.ee/${h}` : ensureUrlScheme(s)
     }
+    case 'whatsapp': {
+      // A number ("+43 660 1234567") or a wa.me link: stored as digits only, the international form wa.me uses.
+      const path = pathOn(s, ['wa.me', 'whatsapp.com'])
+      if (path === null) return ensureUrlScheme(s)
+      const digits = (path.split('/')[0] ?? '').replace(/\D/g, '')
+      return digits.length >= 6 ? digits : s
+    }
+    case 'substack': {
+      // `name.substack.com`, `substack.com/@name` or a bare name; a custom domain stays the link it is.
+      const m = /^(?:https?:\/\/)?(?:www\.)?([a-z0-9-]+)\.substack\.com(?:\/|$)/i.exec(s)
+      if (m && m[1]!.toLowerCase() !== 'www') return m[1]!.toLowerCase()
+      const path = pathOn(s, ['substack.com'])
+      if (path === null) return ensureUrlScheme(s)
+      return stripAt(path.split('/')[0] ?? '') || s
+    }
     case 'buildersHub':
       return s // an email address for build.avax.network
     default:
@@ -220,6 +241,10 @@ export function socialUrl(platform: SocialPlatform, value: string | null | undef
       return `https://youtube.com/${v}`
     case 'bluesky':
       return `https://bsky.app/profile/${v}`
+    case 'whatsapp':
+      return /^\d{6,}$/.test(v) ? `https://wa.me/${v}` : null
+    case 'substack':
+      return `https://${v}.substack.com`
     case 'discord':
       return /^\d{17,20}$/.test(v) ? `https://discord.com/users/${v}` : null // only a numeric user id has a profile URL
     default:
@@ -232,6 +257,7 @@ export function socialDisplay(platform: SocialPlatform, value: string | null | u
   const v = normalizeSocialValue(platform, value)
   if (!v || SCHEME.test(v)) return v && bare(v)
   if (platform === 'reddit') return `u/${v}`
+  if (platform === 'whatsapp' && /^\d+$/.test(v)) return `+${v}`
   return v
 }
 
@@ -255,6 +281,10 @@ export function socialPlaceholder(platform: SocialPlatform): string {
       return 'username or discord.gg/invite'
     case 'buildersHub':
       return 'email@example.com'
+    case 'whatsapp':
+      return '+43 660 1234567 or wa.me/436601234567'
+    case 'substack':
+      return 'name.substack.com'
     case 'linktree':
       return 'linktr.ee/name'
     default:

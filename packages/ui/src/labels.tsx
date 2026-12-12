@@ -50,6 +50,8 @@ export const defaultLabels = {
     close: undefined as string | undefined,
   },
   checkboxList: { empty: 'No options', search: 'Search', selected: (n: number) => `${n} selected` },
+  clampText: { more: 'Read more', less: 'Show less' },
+  codeBlock: { copy: 'Copy code' },
   collapseToggle: { more: (n: number) => `Show ${n} more`, less: 'Show less' },
   colorPicker: { hex: 'Hex colour', pick: 'Pick a colour', swatches: 'Colours' },
   combobox: {
@@ -64,6 +66,11 @@ export const defaultLabels = {
   commentThread: {
     placeholder: 'Write a comment…',
     replyPlaceholder: 'Write a reply…',
+    edit: 'Edit',
+    save: 'Save',
+    edited: 'edited',
+    internal: 'Internal note',
+    internalHint: 'Only your team can see this.',
     post: 'Post',
     reply: 'Reply',
     cancel: 'Cancel',
@@ -145,6 +152,7 @@ export const defaultLabels = {
     prompt: 'Choose a file or drop it here',
     hint: 'Drag and drop, or click to browse',
     remove: (name: string) => `Remove ${name}`,
+    uploading: (name: string) => `Uploading ${name}`,
     rejected: (file: string, reason: 'type' | 'size' | 'count') =>
       reason === 'type' ? `${file} is not an accepted file type.` : reason === 'size' ? `${file} is too large.` : `${file} was not added: too many files.`,
   },

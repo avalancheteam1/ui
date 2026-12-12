@@ -15,6 +15,8 @@ Square image with an initial-letter fallback when there is no `src` or it fails 
 
 `busy` dims the tile and shows a spinner (announced as loading, `aria-busy`) while an upload runs; the upload button is disabled meanwhile.
 
+`fit` is `cover` (default, crops to fill) or `contain` (shows all of the image with a little padding, for logos).
+
 ```tsx
 <ImageTile name="Acme Labs" src={logoUrl} size="lg" onUpload={(file) => upload(file)} />
 ```

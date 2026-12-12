@@ -11,6 +11,8 @@ Shows a shareable secret URL (read-only with a copy button) with Regenerate and 
 | `labels` | `Partial<SecretLinkFieldLabels>` (all visible and accessible texts) | English labels |
 | `className` | `string` | none |
 
+`emptyDescription` is text above the create button while no link exists (what the link is for, who can open it).
+
 ```tsx
 <SecretLinkField url={url} onCreate={create} onRegenerate={regenerate} onDisable={disable} />
 ```

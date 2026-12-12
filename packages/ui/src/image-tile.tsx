@@ -20,6 +20,8 @@ export interface ImageTileProps extends Omit<ComponentProps<'div'>, 'children'> 
   src?: string | null
   name: string
   size?: keyof typeof sizes
+  /** `cover` (default) crops the image to fill the tile; `contain` shows all of it, for a logo, on the tile's background. */
+  fit?: 'cover' | 'contain'
   /** Shows an upload button over the tile; receives the picked image file. */
   onUpload?: (file: File) => void
   /** Dims the tile and shows a spinner (announced as loading) while an upload runs; the upload button is disabled. */
@@ -31,7 +33,7 @@ export interface ImageTileProps extends Omit<ComponentProps<'div'>, 'children'> 
 }
 
 /** Square image with an initial-letter fallback and an optional upload overlay. Use `Avatar` for round people images. */
-export function ImageTile({ src, name, size = 'md', onUpload, busy = false, uploadLabel, labels: labelOverrides, className, ...props }: ImageTileProps) {
+export function ImageTile({ src, name, size = 'md', fit = 'cover', onUpload, busy = false, uploadLabel, labels: labelOverrides, className, ...props }: ImageTileProps) {
   const upload = useLabels('imageTile', labelOverrides, { upload: uploadLabel }).upload
   const [failed, setFailed] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
@@ -47,7 +49,7 @@ export function ImageTile({ src, name, size = 'md', onUpload, busy = false, uplo
       )}
     >
       {showImage ? (
-        <img src={src} alt={name} onError={() => setFailed(src)} className="size-full object-cover" />
+        <img src={src} alt={name} onError={() => setFailed(src)} className={cn('size-full', fit === 'contain' ? 'object-contain p-1' : 'object-cover')} />
       ) : (
         <span role="img" aria-label={name} translate="no">
           {Array.from(name.trim())[0]?.toUpperCase()}

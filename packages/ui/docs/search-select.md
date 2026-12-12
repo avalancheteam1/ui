@@ -6,6 +6,8 @@ Select button that opens a popup with its own search box (use for long lists). S
 
 `value` / `defaultValue` (`string | null`, default `null`): controlled or initial selection.
 
+`ComboboxOption.data` carries your own record; `renderOption` gets the option back with it.
+
 ```tsx
 <SearchSelect aria-label="Timezone" options={zones} value={zone} onValueChange={setZone} />
 ```

@@ -10,8 +10,8 @@ import { Tooltip } from './tooltip'
 import { cn } from './utils'
 
 
-export type SegmentedOption = {
-  value: string
+export type SegmentedOption<T extends string = string> = {
+  value: T
   /** Leading icon (decorative). */
   icon?: ReactNode
   disabled?: boolean
@@ -23,11 +23,11 @@ export type SegmentedOption = {
 
 const sizes = { sm: 'h-control-sm', md: 'h-control-md' }
 
-export interface SegmentedControlProps {
-  options: readonly SegmentedOption[]
-  value?: string
-  defaultValue?: string
-  onValueChange?: (value: string) => void
+export interface SegmentedControlProps<T extends string = string> {
+  options: readonly SegmentedOption<T>[]
+  value?: T
+  defaultValue?: T
+  onValueChange?: (value: T) => void
   /** Names the group. Optional inside a Field, which names it. */
   'aria-label'?: string
   size?: keyof typeof sizes
@@ -38,7 +38,7 @@ export interface SegmentedControlProps {
 }
 
 /** Single-choice switch between a few views or modes. One segment is always selected. */
-export function SegmentedControl({
+export function SegmentedControl<T extends string = string>({
   options,
   value,
   defaultValue,
@@ -48,8 +48,8 @@ export function SegmentedControl({
   name,
   className,
   ...rest
-}: SegmentedControlProps) {
-  const [current, setCurrent] = useControlled(value, defaultValue ?? options[0]?.value ?? '', onValueChange)
+}: SegmentedControlProps<T>) {
+  const [current, setCurrent] = useControlled<T>(value, defaultValue ?? (options[0]?.value as T), onValueChange)
   const [wired] = useFieldGroupProps({
     'aria-label': rest['aria-label'],
     disabled,
@@ -68,7 +68,7 @@ export function SegmentedControl({
       // A pressed segment cannot be un-pressed: ignore the empty result.
       onValueChange={(next) => {
         const picked = next[0]
-        if (picked !== undefined) setCurrent(picked)
+        if (picked !== undefined) setCurrent(picked as T)
       }}
       className={cn('inline-flex gap-1 rounded-button border border-border bg-surface-2 p-1', className)}
     >

@@ -1,6 +1,6 @@
 'use client'
 
-import { Reply, Trash2 } from 'lucide-react'
+import { Lock, Pencil, Reply, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Avatar } from './avatar'
 import { Button } from './button'
@@ -9,6 +9,7 @@ import { IconButton } from './icon-button'
 import { useExplicitLocale, useLabels, type Team1Labels } from './labels'
 import { formatDate, formatDateTime, toIso } from './utils'
 import { Textarea } from './textarea'
+import { Checkbox } from './checkbox'
 
 export interface Comment {
   id: string
@@ -18,12 +19,36 @@ export interface Comment {
   parentId?: string
   /** Shows the delete button (the server stays the authority). */
   canDelete?: boolean
+  /** Shows the edit button. Needs `text`, the plain text the editor starts with, and `onEdit` on the thread. */
+  canEdit?: boolean
+  /** The comment as plain text (or markdown), the starting value of the editor. */
+  text?: string
+  /** `false` hides the reply button for this comment (a locked thread, a deleted parent). Default true. */
+  canReply?: boolean
+  /** An internal note: marked with an icon and a label, so it is never mistaken for a public comment. */
+  internal?: boolean
+  /** Set when the comment was changed after posting; shows "edited" next to the time. */
+  editedAt?: Date
+}
+
+/** What a custom editor receives (a rich-text editor, a mention input). */
+export interface CommentEditorProps {
+  value: string
+  onValueChange: (value: string) => void
+  placeholder: string
+  disabled: boolean
 }
 
 export interface CommentThreadProps {
   comments: Comment[]
   /** Posts a comment (`parentId` null for top level). Reject to show the error; resolve to clear the composer. */
-  onReply: (parentId: string | null, text: string) => Promise<unknown>
+  onReply: (parentId: string | null, text: string, options: { internal: boolean }) => Promise<unknown>
+  /** Saves an edited comment. Reject to show the error; resolve to close the editor. */
+  onEdit?: (id: string, text: string) => Promise<unknown>
+  /** Shows an "Internal note" checkbox in the composers; the choice arrives as `options.internal` in `onReply`. */
+  allowInternal?: boolean
+  /** Replaces the text area of the composers and the editor (a rich-text editor). It owns the text as a string, so `onReply` and `onEdit` stay plain. */
+  renderEditor?: (props: CommentEditorProps) => ReactNode
   onDelete?: (id: string) => void | Promise<unknown>
   /** Shows the composers. */
   canPost?: boolean
@@ -39,13 +64,22 @@ function Composer({
   labels,
   onSubmit,
   onCancel,
+  initial = '',
+  submitLabel,
+  allowInternal = false,
+  renderEditor,
 }: {
   placeholder: string
   labels: Labels
-  onSubmit: (text: string) => Promise<unknown>
+  onSubmit: (text: string, options: { internal: boolean }) => Promise<unknown>
   onCancel?: () => void
+  initial?: string
+  submitLabel?: string
+  allowInternal?: boolean
+  renderEditor?: (props: CommentEditorProps) => ReactNode
 }) {
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initial)
+  const [internal, setInternal] = useState(false)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -53,8 +87,9 @@ function Composer({
     setPending(true)
     setFailed(false)
     try {
-      await onSubmit(text.trim())
-      setText('')
+      await onSubmit(text.trim(), { internal })
+      if (!initial) setText('')
+      setInternal(false)
       onCancel?.()
     } catch {
       setFailed(true)
@@ -71,7 +106,12 @@ function Composer({
         if (text.trim() && !pending) void submit()
       }}
     >
-      <Textarea aria-label={placeholder} placeholder={placeholder} rows={2} autoResize readOnly={pending} value={text} onChange={(e) => setText(e.target.value)} />
+      {renderEditor ? (
+        renderEditor({ value: text, onValueChange: setText, placeholder, disabled: pending })
+      ) : (
+        <Textarea aria-label={placeholder} placeholder={placeholder} rows={2} autoResize readOnly={pending} value={text} onChange={(e) => setText(e.target.value)} />
+      )}
+      {allowInternal && <Checkbox checked={internal} onCheckedChange={setInternal} label={labels.internal} description={labels.internalHint} disabled={pending} />}
       {failed && (
           <p role="alert" className="text-sm text-tone-danger">
             {labels.error}
@@ -84,7 +124,7 @@ function Composer({
           </Button>
         )}
         <Button type="submit" size="sm" loading={pending} disabled={!text.trim()}>
-          {labels.post}
+          {submitLabel ?? labels.post}
         </Button>
       </div>
     </form>
@@ -106,10 +146,11 @@ function relative(date: Date, locale?: string) {
 }
 
 /** Threaded comments with a composer, inline replies and confirmed delete. Data and posting stay in the app. */
-export function CommentThread({ comments, onReply, onDelete, canPost = true, maxDepth = 1, labels: l }: CommentThreadProps) {
+export function CommentThread({ comments, onReply, onEdit, allowInternal, renderEditor, onDelete, canPost = true, maxDepth = 1, labels: l }: CommentThreadProps) {
   const labels = useLabels('commentThread', l)
   const locale = useExplicitLocale()
   const [replyTo, setReplyTo] = useState<string | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
 
   function render(parentId: string | undefined, depth: number): ReactNode {
     const items = comments.filter((c) => c.parentId === parentId)
@@ -125,13 +166,38 @@ export function CommentThread({ comments, onReply, onDelete, canPost = true, max
                 <time dateTime={toIso(c.createdAt)} title={formatDateTime(c.createdAt, { locale }) || undefined} suppressHydrationWarning className="text-fg-muted">
                   {toIso(c.createdAt) ? relative(c.createdAt, locale) : ''}
                 </time>
+                {c.editedAt && <span className="text-fg-muted">{`(${labels.edited})`}</span>}
+                {c.internal && (
+                  <span className="inline-flex items-center gap-1 rounded-pill bg-tone-warning-soft px-2 py-0.5 text-xs font-medium text-tone-warning">
+                    <Lock aria-hidden="true" className="size-3" />
+                    <span>{labels.internal}</span>
+                  </span>
+                )}
               </div>
-              <div className="text-sm break-words text-fg">{c.body}</div>
+              {editing === c.id && onEdit && c.text !== undefined ? (
+                <Composer
+                  placeholder={labels.placeholder}
+                  labels={labels}
+                  initial={c.text}
+                  submitLabel={labels.save}
+                  renderEditor={renderEditor}
+                  onSubmit={(text) => onEdit(c.id, text)}
+                  onCancel={() => setEditing((current) => (current === c.id ? null : current))}
+                />
+              ) : (
+                <div className="text-sm break-words text-fg">{c.body}</div>
+              )}
               <div className="flex items-center gap-1">
-                {canPost && depth < maxDepth && (
+                {canPost && depth < maxDepth && c.canReply !== false && (
                   <Button variant="ghost" size="sm" onClick={() => setReplyTo(c.id)}>
                     <Reply aria-hidden="true" className="size-4" />
                     {labels.reply}
+                  </Button>
+                )}
+                {c.canEdit && onEdit && c.text !== undefined && editing !== c.id && (
+                  <Button variant="ghost" size="sm" onClick={() => setEditing(c.id)}>
+                    <Pencil aria-hidden="true" className="size-4" />
+                    {labels.edit}
                   </Button>
                 )}
                 {c.canDelete && onDelete && (
@@ -149,7 +215,9 @@ export function CommentThread({ comments, onReply, onDelete, canPost = true, max
                 <Composer
                   placeholder={labels.replyPlaceholder}
                   labels={labels}
-                  onSubmit={(text) => onReply(c.id, text)}
+                  allowInternal={allowInternal}
+                  renderEditor={renderEditor}
+                  onSubmit={(text, options) => onReply(c.id, text, options)}
                   onCancel={() => setReplyTo((current) => current === c.id ? null : current)}
                 />
               )}
@@ -163,7 +231,7 @@ export function CommentThread({ comments, onReply, onDelete, canPost = true, max
 
   return (
     <div className="flex flex-col gap-6">
-      {canPost && <Composer placeholder={labels.placeholder} labels={labels} onSubmit={(text) => onReply(null, text)} />}
+      {canPost && <Composer placeholder={labels.placeholder} labels={labels} allowInternal={allowInternal} renderEditor={renderEditor} onSubmit={(text, options) => onReply(null, text, options)} />}
       {render(undefined, 0)}
     </div>
   )

@@ -9,6 +9,19 @@ import { useControlled } from './internal/use-controlled'
 import { useLabels } from './labels'
 import { cn } from './utils'
 
+/** A file that is already on the server, or on its way there. */
+export interface FileUploadItem {
+  id: string
+  name: string
+  size?: number
+  /** Makes the name a link (a download or preview). */
+  href?: string
+  /** 0 to 100 while it uploads (shows a progress bar); leave out when done. */
+  progress?: number
+  /** Shown in red under the name when its upload failed. */
+  error?: string
+}
+
 export type FileRejection = { file: File; reason: 'type' | 'size' | 'count' }
 
 export interface FileUploadProps {
@@ -31,7 +44,12 @@ export interface FileUploadProps {
   buttonProps?: Pick<ButtonProps, 'variant' | 'size'>
   /** List the chosen files below. Default: yes for `dropzone`, no for `button` (the app usually consumes the file at once). */
   showFiles?: boolean
+  /** Files that are already uploaded or uploading, listed above the picked ones with a link, a progress bar or an error each. */
+  uploads?: FileUploadItem[]
+  /** Called with the item when its remove button is pressed; without it the list has no remove buttons. */
+  onRemoveUpload?: (item: FileUploadItem) => void
   labels?: Partial<{
+    uploading: (name: string) => string
     prompt: string
     hint: string
     remove: (name: string) => string
@@ -76,6 +94,8 @@ export function FileUpload({
   variant = 'dropzone',
   buttonProps,
   showFiles,
+  uploads,
+  onRemoveUpload,
   labels: labelOverrides,
   ...props
 }: FileUploadProps) {
@@ -193,6 +213,37 @@ export function FileUpload({
         <span className="text-fg-muted">{labels.hint}</span>
         {hiddenInput}
       </label>
+      )}
+      {uploads && uploads.length > 0 && (
+        <ul className="flex flex-col gap-1">
+          {uploads.map((item) => (
+            <li key={item.id} className="flex flex-col gap-1 rounded-control border border-input px-3 py-1.5 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                {item.href ? (
+                  <a href={item.href} className="min-w-0 truncate text-fg-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+                    {item.name}
+                  </a>
+                ) : (
+                  <span className="min-w-0 truncate text-fg-strong">{item.name}</span>
+                )}
+                {item.size !== undefined && <span className="shrink-0 text-fg-muted tabular-nums">{formatBytes(item.size)}</span>}
+                {onRemoveUpload && (
+                  <IconButton size="xs" variant="ghost" aria-label={labels.remove(item.name)} disabled={f.disabled} onClick={() => onRemoveUpload(item)}>
+                    <X aria-hidden="true" />
+                  </IconButton>
+                )}
+              </div>
+              {item.progress !== undefined && (
+                <progress value={Math.min(100, Math.max(0, item.progress))} max={100} aria-label={labels.uploading(item.name)} className="h-1.5 w-full overflow-hidden rounded-pill accent-[var(--t1-accent)] motion-reduce:transition-none" />
+              )}
+              {item.error && (
+                <p role="alert" className="text-xs text-tone-danger">
+                  {item.error}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
       {listFiles && files.length > 0 && (
         <ul className="flex flex-col gap-1">
