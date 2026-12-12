@@ -42,6 +42,9 @@ function useClaim(field: FieldState | null) {
 }
 
 /** Shared look of Input, Textarea and Select. */
+/** Surface and edge of a Button-based trigger (filter pill, picker trigger) so it matches the Input and Select next to it. */
+export const triggerSurface = 'border-input bg-surface-2'
+
 export const controlClasses =
   'w-full rounded-control border border-input bg-surface-2 text-fg-strong placeholder:text-fg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-tone-danger'
 

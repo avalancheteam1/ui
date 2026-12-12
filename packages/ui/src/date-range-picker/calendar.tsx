@@ -4,7 +4,7 @@ import { canonicalLocale } from '../internal/locale'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { Button } from '../button'
-import { controlClasses, useFieldGroupProps, useNameCheck } from '../field'
+import { controlClasses, triggerSurface, useFieldGroupProps, useNameCheck } from '../field'
 import { HiddenInput } from '../internal/hidden-input'
 import { IconButton } from '../icon-button'
 import { useLocale } from '../labels'
@@ -329,7 +329,7 @@ export function PickerShell({ open, onOpenChange, text, spokenText, hasValue, di
               className={cn(controlClasses, 'flex h-control-md cursor-pointer items-center justify-between gap-2 px-3 text-start text-sm', invalidClasses, !hasValue && 'text-fg-muted', className)}
             />
           ) : (
-            <Button variant="outline" style={style} className={cn('justify-start font-normal', invalidClasses, !hasValue && 'text-fg-muted', className)} />
+            <Button variant="outline" style={style} className={cn('justify-start font-normal', triggerSurface, invalidClasses, !hasValue && 'text-fg-muted', className)} />
           )
         }
       >

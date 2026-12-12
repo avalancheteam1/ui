@@ -8,7 +8,7 @@ import type { ComboboxOption } from './combobox'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { SearchInput } from './search-input'
 import { SectionLabel } from './section-label'
-import { controlClasses, useFieldGroupProps } from './field'
+import { controlClasses, triggerSurface, useFieldGroupProps } from './field'
 import { HiddenInput } from './internal/hidden-input'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
@@ -119,7 +119,7 @@ export function MultiSelectFilter({
                 size === 'sm' ? 'h-control-sm' : 'h-control-md',
                 className,
               )
-            : cn('font-normal', active && 'border-accent bg-accent-soft', className)
+            : cn('font-normal', triggerSurface, active && 'border-accent bg-accent-soft', className)
         }
       >
         <span className={cn(inField && 'truncate')}>{display ?? preset?.label ?? (active ? `${label} (${current.length})` : label)}</span>
@@ -158,6 +158,8 @@ export function MultiSelectFilter({
               )}
               <CheckboxList
                 aria-label={group ?? label}
+                // This filter has its own search box above; the list's automatic one (8+ options) would be a second.
+                searchable={false}
                 // The group keeps values it does not render, so each list can take the whole selection.
                 value={current}
                 onValueChange={(next) => set(next)}

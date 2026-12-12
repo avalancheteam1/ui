@@ -53,6 +53,31 @@ describe('MultiSelectFilter', () => {
   })
 })
 
+describe('MultiSelectFilter search and surface', () => {
+  const many = Array.from({ length: 10 }, (_, i) => ({ value: `c${i}`, label: `Chapter ${i}` }))
+
+  it('shows one search box even with 8 or more options', async () => {
+    const user = userEvent.setup()
+    render(<MultiSelectFilter label="Chapters" options={many} searchable />)
+    await user.click(screen.getByRole('button', { name: 'Chapters' }))
+    expect(await screen.findAllByRole('searchbox')).toHaveLength(1)
+  })
+
+  it('has no search box without `searchable`, however many options', async () => {
+    const user = userEvent.setup()
+    render(<MultiSelectFilter label="Chapters" options={many} />)
+    await user.click(screen.getByRole('button', { name: 'Chapters' }))
+    await screen.findByRole('group', { name: 'Chapters' })
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument()
+  })
+
+  it('draws its trigger on the same surface and edge as Input and Select', () => {
+    render(<MultiSelectFilter label="Chapters" options={many} />)
+    expect(screen.getByRole('button', { name: 'Chapters' })).toHaveClass('bg-surface-2', 'border-input')
+    expect(screen.getByRole('button', { name: 'Chapters' })).not.toHaveClass('bg-surface-subtle')
+  })
+})
+
 describe('ToggleChipGroup', () => {
   it('toggles values and keeps unlisted ones removable', async () => {
     const user = userEvent.setup()
