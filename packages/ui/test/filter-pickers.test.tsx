@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { MultiSelectFilter } from '../src/multi-select-filter'
 import { canonicalTimeZone, TimezoneSelect, timezoneOptions, utcOffset } from '../src/timezone-select'
+import { ToggleChip } from '../src/toggle-chip'
 import { ToggleChipGroup } from '../src/toggle-chip-group'
 
 const options = [
@@ -95,5 +96,19 @@ describe('TimezoneSelect', () => {
     const html = renderToString(<TimezoneSelect aria-label="Timezone" defaultValue="Asia/Calcutta" />)
     expect(html).toContain('Asia/Kolkata')
     expect(html).not.toContain('UTC+')
+  })
+})
+
+describe('ToggleChip', () => {
+  it('keeps an icon child on the same line as its text, not inside the label span', () => {
+    render(
+      <ToggleChip>
+        <svg data-testid="icon" aria-hidden="true" />
+        Productivity
+      </ToggleChip>,
+    )
+    const chip = screen.getByRole('button', { name: 'Productivity' })
+    // A block svg inside one wrapping span breaks the line, so the icon must be a flex item of its own.
+    expect(screen.getByTestId('icon').parentElement).toBe(chip)
   })
 })

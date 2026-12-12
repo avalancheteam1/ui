@@ -24,7 +24,7 @@
 - `packages/ui/src/<name>/` and `packages/ui/src/internal/`: helpers. They are **inlined into every entry that imports them**, so never put `createContext` or a module-level singleton there; shared state belongs in a top-level entry.
 - `packages/ui/src/labels.tsx`: `defaultLabels` (every default string), `LabelsProvider`, `useLabels`, `useLocale`.
 - `packages/ui/src/field.tsx`: `Field` and the wiring hooks `useFieldControlProps` / `useFieldGroupProps` that give a control its label, description, error, `name`, `required` and `disabled`.
-- `packages/ui/src/theme.css`: tokens and their Tailwind mapping. Dark is the default, `data-theme="light"` switches, `data-shape="sharp"` is the dense preset.
+- `packages/ui/src/theme.css`: tokens and their Tailwind mapping. Dark is the default, `data-theme="light"` switches, `data-shape="round"` is the rounder preset (sharp is the default).
 - `packages/ui/DESIGN.md` and `packages/ui/docs/<name>.md`: shipped in the package. `test/coverage.test.ts` and `test/docs-props.test.ts` check them against the source.
 - `apps/docs/src/examples/<name>.tsx`: the demo page of a component; every export ending in `Example` is rendered with its source.
 - **New component**: `pnpm --filter @avalancheteam1/ui new-component <kebab-name> "<description>"` creates source, docs page, example and test and adds the `exports` entry and the DESIGN.md row.

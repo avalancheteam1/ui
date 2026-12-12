@@ -34,8 +34,8 @@ import { NavTab, NavTabs } from '@avalancheteam1/ui/nav-tabs'
 import { SkipLink } from '@avalancheteam1/ui/skip-link'
 import { TextLink } from '@avalancheteam1/ui/text-link'
 import { TranslateButton, createBrowserTranslator, type CreateTranslator } from '@avalancheteam1/ui/translate-button'
-import { Circle, Maximize2, Minimize2, Search, Sparkles, Square } from 'lucide-react'
-import { useEffect, useState, useSyncExternalStore, type ComponentType } from 'react'
+import { Circle, Maximize2, MousePointerClick, Minimize2, Search, Sparkles, Square } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from 'react'
 import { version } from '../../../packages/ui/package.json'
 import { apps as demoAppMetas, examples as exampleMetas } from 'virtual:docs-meta'
 import { Example } from './example'
@@ -59,6 +59,7 @@ const loadModule = import.meta.glob<ExampleModule>('./examples/*.tsx')
 const loadSource = import.meta.glob<string>('./examples/*.tsx', { query: '?raw', import: 'default' })
 const loadApp = import.meta.glob<AppModule>('./apps/*.tsx')
 const loadDoc = import.meta.glob<string>('../../../packages/ui/docs/*.md', { query: '?raw', import: 'default' })
+const Inspector = lazy(() => import('./inspector'))
 const loadDesign = () => import('../../../packages/ui/DESIGN.md?raw').then((m) => m.default)
 
 const slugOf = (file: string) => file.replace(/^\.\/\w+\/|\.tsx$/g, '')
@@ -145,13 +146,13 @@ const SHAPE_KEY = 't1-docs-shape'
 
 export function readShape(): Shape {
   try {
-    return localStorage.getItem(SHAPE_KEY) === 'sharp' ? 'sharp' : 'round'
+    return localStorage.getItem(SHAPE_KEY) === 'round' ? 'round' : 'sharp'
   } catch {
-    return 'round'
+    return 'sharp'
   }
 }
 
-/** Toggles the data-shape preset on <html>: round (pill buttons, 16px cards) or sharp (12px). */
+/** Toggles the data-shape preset on <html>: sharp (default, 8px) or round (pill buttons, 16px cards). */
 function ShapeSwitch() {
   const [shape, setShape] = useState<Shape>(readShape)
   useEffect(() => {
@@ -162,10 +163,10 @@ function ShapeSwitch() {
       // Storage unavailable: the shape still applies for this visit.
     }
   }, [shape])
-  const next = shape === 'round' ? 'sharp' : 'round'
+  const next = shape === 'sharp' ? 'round' : 'sharp'
   return (
     <IconButton size="sm" variant="ghost" aria-label={`Switch to ${next} shapes`} onClick={() => setShape(next)}>
-      {shape === 'round' ? <Square /> : <Circle />}
+      {shape === 'sharp' ? <Circle /> : <Square />}
     </IconButton>
   )
 }
@@ -447,11 +448,13 @@ const createTranslator: CreateTranslator = async (languages) =>
 function AppsPage({ slug }: { slug: string }) {
   const app = apps.find((a) => a.slug === slug) ?? apps[0]
   const [full, setFull] = useFullScreen()
+  const [inspect, setInspect] = useState(false)
   const hasTranslator = useSyncExternalStore(
     () => () => {},
     () => !!(globalThis as { Translator?: unknown }).Translator,
     () => false,
   )
+  const frame = useRef<HTMLDivElement>(null)
   const { value, failed, retry } = useLoaded(app?.slug ?? '', () => (app ? loadApp[app.file]!() : Promise.reject(new Error('no app'))))
   if (!app) return <NotFound route="apps" />
   return (
@@ -469,6 +472,10 @@ function AppsPage({ slug }: { slug: string }) {
             </NavTab>
           ))}
         </NavTabs>
+        <Button size="sm" variant="outline" aria-pressed={inspect} onClick={() => setInspect(!inspect)} className="mb-1">
+          <MousePointerClick aria-hidden="true" />
+          Show components
+        </Button>
         {/* Translates the whole page in place, the way the browser's own page translation does: a quick robustness check for the app below. */}
         {/* Stays mounted in full screen (the translation would be undone otherwise), so there it floats above the exit button. */}
         <TranslateButton
@@ -482,7 +489,13 @@ function AppsPage({ slug }: { slug: string }) {
           Full screen
         </Button>
       </div>
+      {inspect && (
+        <Suspense>
+          <Inspector frame={frame} />
+        </Suspense>
+      )}
       <div
+        ref={frame}
         className={
           full
             ? 'fixed inset-0 z-40 overflow-auto bg-background'

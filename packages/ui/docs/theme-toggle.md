@@ -6,9 +6,9 @@ Light, dark or "System" (follows the OS setting live). The choice is stored in l
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `variant` | `'menu' \| 'segmented'` | `menu` (default): icon button opening Light / Dark / System. `segmented`: three icon buttons side by side |
+| `variant` | `'switch' \| 'menu' \| 'segmented'` | `switch` (default): one click flips light and dark (a pressed "Dark mode" button); with no stored choice it starts from the OS setting. `menu`: icon button opening Light / Dark / System. `segmented`: three icon buttons side by side. Use `menu` or `segmented` when users should be able to go back to System |
 | `storageKey` | `string` | localStorage key, default `t1-theme`; use the same key for `ThemeScript` and `useTheme` |
-| `labels` | `Partial<{ theme, light, dark, system }>` | |
+| `labels` | `Partial<{ theme, darkMode, light, dark, system }>` | |
 
 `useTheme(storageKey?)` returns `{ preference: 'light' \| 'dark' \| 'system', resolved: 'light' \| 'dark', setPreference }` for custom controls. `ThemeScript` takes `storageKey` and a CSP `nonce`; `themeScript(storageKey)` returns the same code as a string.
 

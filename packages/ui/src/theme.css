@@ -116,11 +116,11 @@
   --t1-font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
   --t1-font-heading: Kanit, ui-sans-serif, system-ui, sans-serif;
   --t1-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --t1-radius-chip: 6px;
-  --t1-radius-control: 12px;
-  --t1-radius-button: 9999px;
-  --t1-radius-pill: 9999px;
-  --t1-radius-card: 16px;
+  --t1-radius-chip: 4px;
+  --t1-radius-control: 8px;
+  --t1-radius-button: 8px;
+  --t1-radius-pill: 4px;
+  --t1-radius-card: 8px;
   --t1-h-sm: 36px;
   --t1-h-md: 44px;
   --t1-h-lg: 52px;
@@ -136,15 +136,17 @@
 }
 
 /*
- * Shape preset. Round (default) is the website look: pill buttons, badges and chips, 16px cards.
+ * Shape preset. Sharp (default) is the edgy look: 8px buttons, controls and cards, 4px badges and chips.
  * Things that are round by nature (avatar, switch, slider, spinner, progress, status dot) stay round.
- * data-shape="sharp" on <html> (or any wrapper) is the edgier look for dense apps.
+ * data-shape="round" on <html> (or any wrapper) is the website look: pill buttons, badges and chips, 16px cards.
  * Pick one per app; do not mix them on one screen.
  */
-[data-shape="sharp"] {
-  --t1-radius-button: 12px;
-  --t1-radius-pill: 6px;
-  --t1-radius-card: 12px;
+[data-shape="round"] {
+  --t1-radius-chip: 6px;
+  --t1-radius-control: 12px;
+  --t1-radius-button: 9999px;
+  --t1-radius-pill: 9999px;
+  --t1-radius-card: 16px;
 }
 
 /*

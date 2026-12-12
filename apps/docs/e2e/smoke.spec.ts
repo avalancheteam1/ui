@@ -100,16 +100,17 @@ test('shape switch toggles round and sharp buttons', async ({ page }) => {
   await openDocs(page, 'dark', 'button')
   const primary = page.getByRole('button', { name: 'Primary', exact: true }).first()
   const radius = () => primary.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)
-  expect(await radius()).not.toBe('12px')
-  await page.getByRole('button', { name: 'Switch to sharp shapes' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-shape', 'sharp')
-  expect(await radius()).toBe('12px')
-  // Badges and chips follow the preset too (6px instead of pill).
-  await page.goto('/#/badge')
-  const badge = page.locator('main span.inline-flex.rounded-pill').first()
-  expect(await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('6px')
+  expect(await radius()).toBe('8px')
   await page.getByRole('button', { name: 'Switch to round shapes' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-shape', 'round')
+  expect(await radius()).not.toBe('8px')
+  // Badges and chips follow the preset too (4px by default, pill when round).
+  await page.goto('/#/badge')
+  const badge = page.locator('main span.inline-flex.rounded-pill').first()
+  expect(await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).not.toBe('4px')
+  await page.getByRole('button', { name: 'Switch to sharp shapes' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-shape', 'sharp')
+  expect(await badge.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe('4px')
 })
 
 test('import line has a copy button', async ({ page, context }) => {

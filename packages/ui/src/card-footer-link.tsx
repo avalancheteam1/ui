@@ -2,6 +2,7 @@
 
 import { useRender } from '@base-ui/react/use-render'
 import { ArrowRight } from 'lucide-react'
+import { textRuns } from './button'
 import { cn } from './utils'
 
 /** "See all" row at the bottom of a card. Renders `<a>`; pass `render={<RouterLink to="..." />}` for routing. Sized for a default Card (p-6): it bleeds to the card edges. */
@@ -18,7 +19,7 @@ export function CardFooterLink({ render, className, children = 'See all', ref, .
       ),
       children: (
         <>
-          <span>{children}</span>
+          <span className="inline-flex items-center gap-2">{textRuns(children)}</span>
           <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover/footer-link:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover/footer-link:-translate-x-0.5 motion-reduce:transition-none" />
         </>
       ),

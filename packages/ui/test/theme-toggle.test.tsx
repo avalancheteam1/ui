@@ -49,10 +49,28 @@ describe('ThemeToggle', () => {
     expect(html.dataset.theme).toBe('dark')
   })
 
+  it('switch variant flips light and dark in one click, starting from the OS', async () => {
+    const user = userEvent.setup()
+    osDark = false
+    render(<ThemeToggle />)
+    const button = screen.getByRole('button', { name: 'Dark mode' })
+    expect(button).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+
+    await user.click(button)
+    expect(localStorage.getItem('t1-theme')).toBe('dark')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(button).toHaveAttribute('aria-pressed', 'true')
+
+    await user.keyboard('{Enter}')
+    expect(localStorage.getItem('t1-theme')).toBe('light')
+    expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
   it('menu variant offers the three choices', async () => {
     const user = userEvent.setup()
     localStorage.setItem('t1-theme', 'light')
-    render(<ThemeToggle />)
+    render(<ThemeToggle variant="menu" />)
     await user.click(screen.getByRole('button', { name: 'Theme' }))
     expect(await screen.findByRole('menuitemradio', { name: 'Light' })).toHaveAttribute('aria-checked', 'true')
     await user.click(screen.getByRole('menuitemradio', { name: 'System' }))

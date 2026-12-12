@@ -32,7 +32,7 @@ The library needs Tailwind CSS 4 in the consuming app. In your global stylesheet
 
 - `theme.css` defines every `--t1-*` custom property (dark by default, `[data-theme="light"]` on `<html>` for light) and maps them to Tailwind utilities (`bg-surface`, `text-fg-muted`, `rounded-control`, `h-control-md`, `text-tone-danger`, `bg-accent`, `font-heading`, ...).
 - `@source` makes Tailwind scan the built components so their classes are generated. Adjust the relative path to where `node_modules` sits from your stylesheet; in a monorepo point it at `packages/ui/src` instead.
-- Shape: round is the default (pill buttons, 16px cards). Set `data-shape="sharp"` on `<html>` (or a wrapper) for the edgier preset (12px buttons and cards, 6px badges and chips) in dense apps. Avatars, switches, sliders, spinners and progress bars stay round in both. One shape per app, never mixed on a screen.
+- Shape: sharp is the default (8px buttons, controls and cards, 4px badges and chips). Set `data-shape="round"` on `<html>` (or a wrapper) for the rounder website look (pill buttons, 16px cards). Avatars, switches, sliders, spinners and progress bars stay round in both. One shape per app, never mixed on a screen.
 - Dark is the default; `theme.css` itself has no `prefers-color-scheme` handling. Switch themes by setting `data-theme="light"` or `data-theme="dark"` on `<html>` (or on any wrapper element). For a Light / Dark / System switch use [ThemeToggle](docs/theme-toggle.md) (`useTheme` resolves System from the OS and sets `data-theme`; `ThemeScript` in `<head>` prevents a flash).
 - Base styles: `theme.css` also sets the `body` background and text colour from the theme, and `touch-action: manipulation` with no tap highlight on interactive elements.
 - Fonts: Inter for text, Kanit for headings (`font-heading`), JetBrains Mono for code. Add `import '@avalancheteam1/ui/fonts.css'` once (needs the optional peers `@fontsource/inter`, `@fontsource/kanit` and `@fontsource/jetbrains-mono`) instead of repeating `@fontsource` imports, or load the weights yourself (Inter 400/500/600, Kanit 300/500) with `next/font`; the library does not bundle fonts.
@@ -40,7 +40,7 @@ The library needs Tailwind CSS 4 in the consuming app. In your global stylesheet
 
 ## Theming
 
-Every colour, radius, font, control height and shadow is a `--t1-*` custom property in `theme.css`. Dark is the default, `data-theme="light"` switches; `data-shape="sharp"` switches to the edgier shape preset. To restyle, override the properties in your own CSS, never edit components. Full list of properties: [`docs/theming.md`](docs/theming.md).
+Every colour, radius, font, control height and shadow is a `--t1-*` custom property in `theme.css`. Dark is the default, `data-theme="light"` switches; `data-shape="round"` switches to the rounder shape preset. To restyle, override the properties in your own CSS, never edit components. Full list of properties: [`docs/theming.md`](docs/theming.md).
 
 ## Vocabulary
 

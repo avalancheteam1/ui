@@ -70,7 +70,7 @@ export function SegmentedControl({
         const picked = next[0]
         if (picked !== undefined) setCurrent(picked)
       }}
-      className={cn('inline-flex gap-1 rounded-pill border border-border bg-surface-2 p-1', className)}
+      className={cn('inline-flex gap-1 rounded-button border border-border bg-surface-2 p-1', className)}
     >
       {options.map((option) => {
         const toggle = (

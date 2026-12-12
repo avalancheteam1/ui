@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-// Pill-shaped parts must use rounded-pill / rounded-button so the sharp preset reaches them.
+// Pill-shaped parts must use rounded-pill / rounded-button so the shape presets reach them.
 // Only things that are round by nature may hard-code rounded-full.
 const ROUND_BY_NATURE = new Set(['avatar', 'avatar-group' /* +N bubble, like Avatar */, 'stepper' /* step circles */, 'button' /* spinner */, 'progress-bar', 'slider', 'spinner', 'status-pill', 'switch'])
 

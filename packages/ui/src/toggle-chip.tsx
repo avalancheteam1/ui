@@ -2,6 +2,7 @@
 
 import { Toggle, type ToggleProps } from '@base-ui/react/toggle'
 import { Check } from 'lucide-react'
+import { textRuns } from './button'
 import { cn } from './utils'
 
 export type ToggleChipProps = Omit<ToggleProps<string>, 'render'> & {
@@ -20,7 +21,7 @@ export function ToggleChip({ className, indicator = true, children, ...props }: 
       )}
     >
       {indicator && <Check aria-hidden="true" className="-ms-0.5 hidden size-3.5 shrink-0 group-data-pressed:block" />}
-      <span>{children}</span>
+      {textRuns(children)}
     </Toggle>
   )
 }

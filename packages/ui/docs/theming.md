@@ -42,8 +42,8 @@ A redesign is a change to `theme.css` (or an override of these properties in you
 | `--t1-font-mono` | Monospace font stack |
 | `--t1-radius-chip` | Radius of chips and small tags |
 | `--t1-radius-control` | Radius of inputs, menus and other controls |
-| `--t1-radius-button` | Radius of buttons and icon buttons (pill by default) |
-| `--t1-radius-pill` | Badges, chips, segmented controls (pill by default, 6px in the sharp preset) |
+| `--t1-radius-button` | Radius of buttons and icon buttons (8px by default, pill in the round preset) |
+| `--t1-radius-pill` | Badges, chips, segmented controls (4px by default, pill in the round preset) |
 | `--t1-radius-card` | Radius of cards and dialogs |
 | `--t1-text-display` | Fluid display heading size (`text-display`) |
 | `--t1-h-sm` | Control height `sm` |

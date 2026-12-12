@@ -253,7 +253,7 @@ export const defaultLabels = {
   team1Logo: { title: 'team1' },
   stepper: { completed: 'Completed', current: 'Current', upcoming: 'Upcoming' },
   textLink: { newTab: '(opens in a new tab)' },
-  themeToggle: { theme: 'Theme', light: 'Light', dark: 'Dark', system: 'System' },
+  themeToggle: { theme: 'Theme', darkMode: 'Dark mode', light: 'Light', dark: 'Dark', system: 'System' },
   translateButton: {
     translate: 'Translate',
     original: 'Show original',

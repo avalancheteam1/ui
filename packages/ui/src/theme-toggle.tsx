@@ -92,6 +92,8 @@ export function useTheme(storageKey = DEFAULT_KEY) {
 export interface ThemeToggleLabels {
   /** Accessible name of the trigger / group. */
   theme: string
+  /** Accessible name of the `switch` variant (a pressed button while dark is on). */
+  darkMode: string
   light: string
   dark: string
   system: string
@@ -99,8 +101,11 @@ export interface ThemeToggleLabels {
 
 
 export interface ThemeToggleProps {
-  /** `menu` (default): an icon button that opens Light / Dark / System. `segmented`: the three options side by side. */
-  variant?: 'menu' | 'segmented'
+  /**
+   * `switch` (default): one click flips light and dark; with no stored choice it starts from the OS setting.
+   * `menu`: an icon button that opens Light / Dark / System. `segmented`: the three options side by side.
+   */
+  variant?: 'switch' | 'menu' | 'segmented'
   /** localStorage key, shared with ThemeScript and useTheme. */
   storageKey?: string
   labels?: Partial<ThemeToggleLabels>
@@ -111,7 +116,7 @@ const icons = { light: Sun, dark: Moon, system: Monitor }
 const order: ThemePreference[] = ['light', 'dark', 'system']
 
 /** Switches between light, dark and the OS setting (see useTheme). */
-export function ThemeToggle({ variant = 'menu', storageKey, labels, className }: ThemeToggleProps) {
+export function ThemeToggle({ variant = 'switch', storageKey, labels, className }: ThemeToggleProps) {
   const { preference, resolved, setPreference } = useTheme(storageKey)
   const t = useLabels('themeToggle', labels)
 
@@ -133,6 +138,20 @@ export function ThemeToggle({ variant = 'menu', storageKey, labels, className }:
 
   // The trigger shows what is on screen; the menu shows the stored choice.
   const Current = icons[resolved]
+  if (variant === 'switch') {
+    return (
+      <IconButton
+        variant="ghost"
+        size="sm"
+        aria-label={t.darkMode}
+        aria-pressed={resolved === 'dark'}
+        className={className}
+        onClick={() => setPreference(resolved === 'dark' ? 'light' : 'dark')}
+      >
+        <Current aria-hidden="true" className="size-4" />
+      </IconButton>
+    )
+  }
   return (
     <Menu>
       <MenuTrigger render={<IconButton variant="ghost" size="sm" aria-label={t.theme} className={className} />}>

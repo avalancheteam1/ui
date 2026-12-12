@@ -42,7 +42,7 @@ test('MonthCalendar day buttons name their events at phone width', async ({ page
 test('a nested data-theme="dark" keeps the sharp shape preset', async ({ page, errors }) => {
   await openDocs(page, 'light')
   const radius = await page.evaluate(() => {
-    document.documentElement.dataset.shape = 'sharp'
+    document.documentElement.dataset.shape = 'round'
     const el = document.createElement('div')
     el.dataset.theme = 'dark'
     document.body.append(el)
@@ -50,6 +50,6 @@ test('a nested data-theme="dark" keeps the sharp shape preset', async ({ page, e
     const root = getComputedStyle(document.documentElement).getPropertyValue('--t1-radius-button').trim()
     return { sharp, root }
   })
-  expect(radius).toEqual({ sharp: '12px', root: '12px' })
+  expect(radius).toEqual({ sharp: '9999px', root: '9999px' })
   expect(errors).toEqual([])
 })
