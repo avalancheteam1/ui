@@ -106,9 +106,9 @@ export function Timeline({ items, formatAt, compact = false, groupByMonth = fals
                   {state !== 'done' && <span className="sr-only">{`${state === 'active' ? l.active : l.upcoming}: `}</span>}
                   <span>{item.title}</span>
                 </div>
-                {at && toIso(at) ? (
+                {at ? (
                   <time dateTime={toIso(at)} suppressHydrationWarning className="text-xs text-fg-muted">
-                    {formatAt ? formatAt(at) : defaultFormat(at, locale)}
+                    {toIso(at) ? (formatAt ? formatAt(at) : defaultFormat(at, locale)) : ''}
                   </time>
                 ) : null}
               </div>
