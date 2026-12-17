@@ -213,7 +213,7 @@ export function MonthCalendar({
           <Button variant="ghost" size="sm" aria-label={labels.previousMonth} onClick={() => nav(-1)}>
             <span aria-hidden="true">‹</span>
           </Button>
-          <Button variant="outline" size="sm" onClick={() => goTo(new Date())}>
+          <Button variant="secondary" size="sm" onClick={() => goTo(new Date())}>
             {labels.today}
           </Button>
           <Button variant="ghost" size="sm" aria-label={labels.nextMonth} onClick={() => nav(1)}>
@@ -320,7 +320,7 @@ export function MonthCalendar({
         <section aria-label={fmt.full.format(openedDay.date)} className="flex flex-col gap-1 sm:hidden">
           <p key={fmt.full.format(openedDay.date)} className="font-medium">{fmt.full.format(openedDay.date)}</p>
           {mobileEvents.map((event) => (
-            <Button key={event.id} variant="outline" className="min-h-11 h-auto justify-start whitespace-normal text-start" onClick={() => onSelectEvent(event)}>
+            <Button key={event.id} variant="secondary" className="min-h-11 h-auto justify-start whitespace-normal text-start" onClick={() => onSelectEvent(event)}>
               {event.allDay === false && <span key={fmt.time.format(event.date)}>{fmt.time.format(event.date)}</span>}
               {event.label}
             </Button>

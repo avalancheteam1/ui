@@ -329,7 +329,7 @@ export function PickerShell({ open, onOpenChange, text, spokenText, hasValue, di
               className={cn(controlClasses, 'flex h-control-md cursor-pointer items-center justify-between gap-2 px-3 text-start text-sm', invalidClasses, !hasValue && 'text-fg-muted', className)}
             />
           ) : (
-            <Button variant="outline" style={style} className={cn('justify-start font-normal', triggerSurface, invalidClasses, !hasValue && 'text-fg-muted', className)} />
+            <Button variant="secondary" style={style} className={cn('justify-start font-normal', triggerSurface, invalidClasses, !hasValue && 'text-fg-muted', className)} />
           )
         }
       >

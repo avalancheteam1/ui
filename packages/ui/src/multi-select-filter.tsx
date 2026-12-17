@@ -110,7 +110,7 @@ export function MultiSelectFilter({
           'aria-describedby': wired['aria-describedby'],
           'aria-invalid': wired['aria-invalid'],
         })}
-        render={inField ? <button type="button" /> : <Button variant="outline" size={size ?? 'sm'} />}
+        render={inField ? <button type="button" /> : <Button variant="secondary" size={size ?? 'sm'} />}
         className={
           inField
             ? cn(

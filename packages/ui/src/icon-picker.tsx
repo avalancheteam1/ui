@@ -151,7 +151,7 @@ export function IconPicker({
       title={title ?? l.title}
       trigger={
         trigger === undefined ? (
-          <Button variant="outline">
+          <Button variant="secondary">
             {current && (
               <span aria-hidden="true" className="flex size-4 items-center justify-center">
                 {current}

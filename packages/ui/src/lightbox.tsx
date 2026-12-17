@@ -133,7 +133,7 @@ export function Lightbox({
             </p>
             {/* Stays rendered (aria-disabled) on a broken image so focus does not fall out of the dialog. */}
             <IconButton
-              variant="outline"
+              variant="secondary"
               aria-label={l.zoom}
               aria-pressed={zoomed}
               aria-disabled={broken || undefined}
@@ -141,7 +141,7 @@ export function Lightbox({
             >
               {zoomed ? <ZoomOut aria-hidden="true" className="size-5" /> : <ZoomIn aria-hidden="true" className="size-5" />}
             </IconButton>
-            <BaseDialog.Close render={<IconButton variant="outline" aria-label={l.close} />}>
+            <BaseDialog.Close render={<IconButton variant="secondary" aria-label={l.close} />}>
               <X aria-hidden="true" className="size-5" />
             </BaseDialog.Close>
           </div>
@@ -194,10 +194,10 @@ export function Lightbox({
             </div>
             {many && (
               <>
-                <IconButton variant="outline" aria-label={l.previous} onClick={() => go(index - 1)} className="absolute top-1/2 start-2 -translate-y-1/2">
+                <IconButton variant="secondary" aria-label={l.previous} onClick={() => go(index - 1)} className="absolute top-1/2 start-2 -translate-y-1/2">
                   <ChevronLeft aria-hidden="true" className="size-5 rtl:-scale-x-100" />
                 </IconButton>
-                <IconButton variant="outline" aria-label={l.next} onClick={() => go(index + 1)} className="absolute top-1/2 end-2 -translate-y-1/2">
+                <IconButton variant="secondary" aria-label={l.next} onClick={() => go(index + 1)} className="absolute top-1/2 end-2 -translate-y-1/2">
                   <ChevronRight aria-hidden="true" className="size-5 rtl:-scale-x-100" />
                 </IconButton>
               </>

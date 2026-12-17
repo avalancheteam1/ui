@@ -24,7 +24,7 @@ It changes the page the same way the browser's own "Translate this page" does: e
 | `createTranslator` | `({ sourceLanguage, targetLanguage }) => Promise<{ translate(text): Promise<string>; destroy?(): void }>` | Replaces the browser API, for example with a call to your own server. Makes the button work in every browser |
 | `onError` | `(error: unknown) => void` | The reason a translation failed (unsupported language pair, download failed), for logging |
 | `labels` | `Partial<{ translate; original; translating; translated: (language) => string; failed; error; unavailable: (language) => string; unsupported }>` | |
-| `variant`, `size`, `className`, `ref`, ... | | Passed to the trigger `Button`. `variant` defaults to `outline` |
+| `variant`, `size`, `className`, `ref`, ... | | Passed to the trigger `Button`. `variant` defaults to `secondary` |
 
 `usePageTranslation({ language, sourceLanguage?, root?, createTranslator?, onError? })` is the same behaviour without the button, for a custom language picker. It returns `{ status: 'idle' | 'translating' | 'translated' | 'error', error: unknown, supported: boolean }`. `createBrowserTranslator` is the default `createTranslator`; call it from your own to fall back to the browser:
 

@@ -29,7 +29,7 @@ export function MediaQueryExample() {
 export function CopyExample() {
   const { copy, status } = useCopy()
   return (
-    <Button variant="outline" onClick={() => void copy('hello@team1.network')}>
+    <Button variant="secondary" onClick={() => void copy('hello@team1.network')}>
       {status === 'copied' ? 'Copied' : status === 'failed' ? 'Copy failed' : 'Copy email'}
     </Button>
   )

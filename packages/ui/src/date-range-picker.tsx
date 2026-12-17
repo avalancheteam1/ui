@@ -176,7 +176,7 @@ export function DateRangePicker({
           {presets.map((preset) => (
             <Button
               key={preset.id ?? preset.label}
-              variant="outline"
+              variant="secondary"
               size="sm"
               aria-pressed={preset.id === undefined ? undefined : preset === active}
               onClick={() => {

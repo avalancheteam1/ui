@@ -52,7 +52,7 @@ The library needs Tailwind CSS 4 in the consuming app. In your global stylesheet
 - Dark is the default; `theme.css` itself has no `prefers-color-scheme` handling. Switch themes by setting `data-theme="light"` or `data-theme="dark"` on `<html>` (or on any wrapper element). For a Light / Dark / System switch use [ThemeToggle](docs/theme-toggle.md) (`useTheme` resolves System from the OS and sets `data-theme`; `ThemeScript` in `<head>` prevents a flash).
 - Base styles: `theme.css` also sets the `body` background and text colour from the theme, and `touch-action: manipulation` with no tap highlight on interactive elements.
 - Fonts: Inter for text, Kanit for headings (`font-heading`), JetBrains Mono for code. Add `import '@avalancheteam1/ui/fonts.css'` once (needs the optional peers `@fontsource/inter`, `@fontsource/kanit` and `@fontsource/jetbrains-mono`) instead of repeating `@fontsource` imports, or load the weights yourself (Inter 400/500/600, Kanit 300/500) with `next/font`; the library does not bundle fonts.
-- Look: the team1-network redesign. Black canvas, `#161617` surfaces, white hairlines at 8 %, Ava Red `#E6212F` as the only accent (errors use the danger tone, never Ava Red), pill buttons, 12px inputs, 16px cards, pill badges.
+- Look: the team1-network redesign. Black canvas, `#0c0c0d` surfaces, white hairlines at 8 %, Ava Red `#E6212F` as the only accent (errors use the danger tone, never Ava Red), pill buttons, 12px inputs, 16px cards, pill badges.
 
 ## Theming
 
@@ -62,7 +62,7 @@ Every colour, radius, font, control height and shadow is a `--t1-*` custom prope
 
 - **Tones**: `neutral`, `info`, `success`, `warning`, `danger`. Used by Badge (`tone`, plus `accent`), ProgressBar (`tone`, plus `accent`), MenuItem (`default` | `danger`), ConfirmDialog (`default` | `danger`) and Toast (`info`, `success`, `warning`, `error`). Tone colours are `text-tone-*` and `bg-tone-*-soft` utilities.
 - **Categorical colours**: `cat-1` to `cat-8`, eight distinct hues with no meaning (no red, and kept apart from every status tone and the accent so none reads as a status), AA as text on their soft tint in both themes. For categories such as roles, tiers, types and chart series, never for status. Used by Badge (`tone`), BarList (`tone`) and the charts (automatic series order: `accent`, then `cat-1` to `cat-8`). Your app owns the mapping from category to colour; keep it fixed and always show the category as text too. Utilities `text-tone-cat-N` and `bg-tone-cat-N-soft`.
-- **Button variants**: `primary` (default, the accent fill, one per view), `secondary` (red outline), `outline` (neutral, for picker triggers and view controls), `inverse`, `ghost`, `danger`, `success`, `warning`, `link`.
+- **Button variants**: `primary` (default, the accent fill, one per view), `secondary` (translucent light fill, also for picker triggers and view controls), `outline` (red border and text, transparent), `inverse`, `ghost`, `danger`, `success`, `warning`, `link`.
 - **Button sizes**: `sm`, `md` (default), `lg`. The same sizes apply to Input, Select, IconButton and Combobox (SegmentedControl has `sm` and `md`).
 - **Surfaces**: `bg-background`, `bg-surface`, `bg-surface-2`; text `text-fg`, `text-fg-strong`, `text-fg-muted`, `text-fg-accent`.
 

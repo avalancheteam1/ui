@@ -180,7 +180,7 @@ export function FileUpload({
       {asButton ? (
         <div className="flex">
           <Button
-            variant={buttonProps?.variant ?? 'outline'}
+            variant={buttonProps?.variant ?? 'secondary'}
             size={buttonProps?.size}
             disabled={f.disabled}
             aria-invalid={f['aria-invalid']}

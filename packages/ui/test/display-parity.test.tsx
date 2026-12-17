@@ -94,4 +94,16 @@ describe('CopyButton', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
     expect(rowClick).not.toHaveBeenCalled()
   })
+
+  it('keeps every text in place and only shows the current one, so the width does not change', async () => {
+    render(<CopyButton value="x" writeText={() => Promise.resolve()}>pnpm add x</CopyButton>)
+    const button = screen.getByRole('button', { name: 'pnpm add x' })
+    const copied = screen.getByText('Copied')
+    expect(copied).toHaveClass('invisible')
+    fireEvent.click(button)
+    expect(await screen.findByRole('button', { name: 'Copied' })).toBe(button)
+    expect(copied).not.toHaveClass('invisible')
+    expect(screen.getByText('pnpm add x')).toHaveClass('invisible')
+    expect(button.querySelector('.lucide-check')).not.toBeNull()
+  })
 })

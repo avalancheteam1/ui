@@ -26,7 +26,7 @@ export function SplitView({ editor, preview, open: openProp, defaultOpen = true,
   return (
     <div {...props} className={cn('@container', className)}>
       <div className="mb-3 flex justify-end">
-        <Button variant="outline" size="sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        <Button variant="secondary" size="sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
           {open ? <EyeOff aria-hidden="true" className="size-4" /> : <Eye aria-hidden="true" className="size-4" />}
           {open ? l.hide : l.show}
         </Button>

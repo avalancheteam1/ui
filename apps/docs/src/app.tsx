@@ -186,28 +186,6 @@ function Dot() {
   return <span className="text-accent">.</span>
 }
 
-function useCopy() {
-  const [status, setStatus] = useState('')
-  async function copy(text: string) {
-    try {
-      await navigator.clipboard.writeText(text)
-      setStatus('Copied')
-    } catch {
-      setStatus('Copy failed')
-    }
-    setTimeout(() => setStatus(''), 2000)
-  }
-  return [status, copy] as const
-}
-
-function Live({ status }: { status: string }) {
-  return (
-    <span className="sr-only" aria-live="polite">
-      {status}
-    </span>
-  )
-}
-
 function Header({ section }: { section: string }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
@@ -321,7 +299,6 @@ function MobileJump({ current }: { current?: string }) {
 }
 
 function Overview({ onSearch }: { onSearch: () => void }) {
-  const [status, copy] = useCopy()
   return (
     <>
       <h1 className="font-heading text-4xl font-medium text-fg-strong sm:text-5xl">
@@ -334,10 +311,9 @@ function Overview({ onSearch }: { onSearch: () => void }) {
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         {apps[0] && <Button render={<a href={`#/apps/${apps[0].slug}`} />}>See the demo apps</Button>}
-        <Button variant="secondary" onClick={() => copy('pnpm add @avalancheteam1/ui @base-ui/react')}>
-          {status || 'pnpm add @avalancheteam1/ui'}
-        </Button>
-        <Live status={status} />
+        <CopyButton variant="secondary" value="pnpm add @avalancheteam1/ui @base-ui/react">
+          <span translate="no">pnpm add @avalancheteam1/ui</span>
+        </CopyButton>
       </div>
 
       {/* The sidebar holds the search trigger from lg up; below that it sits here. */}
@@ -478,7 +454,7 @@ function AppsPage({ slug }: { slug: string }) {
             </NavTab>
           ))}
         </NavTabs>
-        <Button size="sm" variant="outline" aria-pressed={inspect} onClick={() => setInspect(!inspect)} className="mb-1">
+        <Button size="sm" variant="secondary" aria-pressed={inspect} onClick={() => setInspect(!inspect)} className="mb-1">
           <MousePointerClick aria-hidden="true" />
           Show components
         </Button>
@@ -490,7 +466,7 @@ function AppsPage({ slug }: { slug: string }) {
           createTranslator={createTranslator}
           className={full ? 'fixed right-4 bottom-16 z-45 bg-background shadow-overlay' : 'mb-1'}
         />
-        <Button size="sm" variant="outline" onClick={() => setFull(true)} className="mb-1">
+        <Button size="sm" variant="secondary" onClick={() => setFull(true)} className="mb-1">
           <Maximize2 aria-hidden="true" />
           Full screen
         </Button>
@@ -521,7 +497,7 @@ function AppsPage({ slug }: { slug: string }) {
       {full && (
         <Button
           size="sm"
-          variant="outline"
+          variant="secondary"
           onClick={() => setFull(false)}
           className="fixed right-4 bottom-4 z-40 bg-background shadow-overlay"
         >
@@ -575,8 +551,6 @@ const loadAgentBlock = () =>
   })
 
 function AiPage() {
-  const [status, copy] = useCopy()
-  const [allStatus, copyAll] = useCopy()
   const { value: block, failed, retry } = useLoaded('agent-block', loadAgentBlock)
   if (failed) return <LoadError onRetry={retry} className="mx-auto max-w-4xl" />
   if (block === undefined) return <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6"><Loading label="Loading" /></div>
@@ -603,8 +577,9 @@ function AiPage() {
         {block}
       </pre>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Button onClick={() => copy(block)}>{status || 'Copy block'}</Button>
-        <Live status={status} />
+        <CopyButton variant="primary" value={block}>
+          Copy block
+        </CopyButton>
       </div>
       <p className="mt-8 text-fg-muted">
         Also spread the ESLint preset into your config (<code className="font-mono text-sm">import t1 from &apos;@avalancheteam1/ui/eslint&apos;</code>
@@ -615,10 +590,13 @@ function AiPage() {
         instead, or use the &quot;Copy for AI&quot; button on a component page for one component.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <Button variant="secondary" onClick={() => loadFullReference().then(copyAll)}>
-          {allStatus || 'Copy everything (DESIGN.md, index and all components)'}
-        </Button>
-        <Live status={allStatus} />
+        <CopyButton
+          variant="secondary"
+          value=""
+          writeText={() => loadFullReference().then((text) => navigator.clipboard.writeText(text))}
+        >
+          Copy everything (DESIGN.md, index and all components)
+        </CopyButton>
       </div>
     </div>
   )

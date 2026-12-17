@@ -90,13 +90,26 @@ export function CopyButton({
         className={cn('size-4', status === 'copied' && 'text-tone-success', status === 'failed' && 'text-tone-danger')}
       />
     )
-  const text = status === 'copied' ? l.copied : status === 'failed' ? l.failed : children
+  // All three texts share one grid cell and only the current one is visible, so the button keeps
+  // the width of the longest and does not jump when it switches. `invisible` also drops the others
+  // from the accessible name. Nothing is inserted or removed, so a translated page keeps working.
+  const texts: [Status, ReactNode][] = [['idle', children], ['copied', l.copied], ['failed', l.failed]]
   return (
     <>
       {children ? (
         <Button {...rest} variant={variant} size={size === 'xs' ? 'sm' : size} className={className} onClick={copy}>
           {icon}
-          {text}
+          <span className="grid justify-items-center">
+            {texts.map(([s, text]) => (
+              <span
+                key={s}
+                aria-hidden={s !== status || undefined}
+                className={cn('col-start-1 row-start-1', s !== status && 'invisible')}
+              >
+                {text}
+              </span>
+            ))}
+          </span>
         </Button>
       ) : (
         <IconButton {...rest} variant={variant} size={size} className={className} aria-label={l.copy} onClick={copy}>

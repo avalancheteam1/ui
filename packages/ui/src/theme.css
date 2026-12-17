@@ -22,7 +22,7 @@
 
   /* Surfaces */
   --t1-bg: #000000;
-  --t1-surface: #161617;
+  --t1-surface: #0c0c0d; /* cards on team1.network; #161617 is only its navbar and a few tiles */
   --t1-surface-2: #1a1b1c;
   --t1-surface-subtle: rgba(255, 255, 255, 0.03);
   --t1-surface-hover: #2a2b2c;
@@ -38,7 +38,7 @@
   --t1-fg-secondary: rgba(255, 255, 255, 0.72); /* between fg and muted: supporting copy */
   --t1-fg-muted: rgba(255, 255, 255, 0.55);
   --t1-fg-faint: rgba(255, 255, 255, 0.4); /* icons, separators, disabled hints: 3:1+ non-text, not for body text */
-  --t1-fg-accent: #f54a56; /* red text: #e6212f is 4.0:1 on #161617; nearest red with AA on surfaces and soft tints. Fills keep #e6212f */
+  --t1-fg-accent: #f54a56; /* red text: #e6212f is 4.3:1 on #0c0c0d; nearest red with AA on surfaces and soft tints. Fills keep #e6212f */
 
   /* Accent red (the only accent) */
   --t1-accent: #e6212f;

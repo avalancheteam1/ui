@@ -11,11 +11,12 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary: 'bg-accent text-accent-fg hover:bg-accent-hover active:bg-accent-active',
-        // Red outline: the second action next to a primary. Border and text share the text red
-        // (fg-accent), which has AA on every surface; the fill red (accent) does not as text.
-        secondary: 'border border-fg-accent text-fg-accent hover:bg-accent-soft',
-        // Neutral outline for controls that show a value or steer a view (picker triggers, zoom), not actions.
-        outline: 'border border-border-strong bg-surface-subtle text-fg-strong hover:bg-surface-hover',
+        // The second action next to a primary, and neutral controls that show a value or steer a view
+        // (picker triggers, zoom): translucent light fill, as .btn-secondary on team1.network.
+        secondary: 'border border-border-strong bg-fg-strong/6 text-fg-strong hover:border-fg-strong/25 hover:bg-fg-strong/10',
+        // Red outline: a transparent accent action. Border and text share the text red (fg-accent),
+        // which has AA on every surface; the fill red (accent) does not as text.
+        outline: 'border border-fg-accent text-fg-accent hover:bg-accent-soft',
         // High-contrast call to action on dark imagery: white on dark, dark on light.
         inverse: 'bg-fg-strong text-background hover:opacity-90',
         ghost: 'text-fg hover:bg-surface-hover',

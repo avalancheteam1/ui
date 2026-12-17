@@ -63,7 +63,7 @@ export function CommandPaletteTrigger({ shortcutKey = 'K', labels, className, ..
   const hint = useShortcutLabel(shortcutKey.toUpperCase())
   return (
     <Button
-      variant="outline"
+      variant="secondary"
       size="sm"
       {...props}
       type="button"

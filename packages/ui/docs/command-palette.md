@@ -12,7 +12,7 @@ Cmd/Ctrl+K dialog to search and run commands, built on Dialog. Items are filtere
 | `placeholder` | `string` | Search field placeholder and name. |
 | `labels` | `{ title, placeholder, empty, trigger }` | English defaults. |
 
-`CommandPaletteTrigger` is the search-box button that opens the palette: a `Button` (all its props, `variant` default `outline`) with a search icon, the `labels.trigger` text and the `⌘K` / `Ctrl K` hint (hidden below `sm`, `aria-keyshortcuts` set). `shortcutKey` (default `K`) must match the palette's `shortcut`.
+`CommandPaletteTrigger` is the search-box button that opens the palette: a `Button` (all its props, `variant` default `secondary`) with a search icon, the `labels.trigger` text and the `⌘K` / `Ctrl K` hint (hidden below `sm`, `aria-keyshortcuts` set). `shortcutKey` (default `K`) must match the palette's `shortcut`.
 
 ```tsx
 <CommandPaletteTrigger onClick={() => setOpen(true)} />

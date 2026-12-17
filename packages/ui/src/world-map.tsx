@@ -685,7 +685,7 @@ export function WorldMap({
       {canZoom && (
         <div className="absolute top-2 end-2 flex flex-col gap-1">
           <IconButton
-            variant="outline"
+            variant="secondary"
             size="sm"
             aria-label={t.zoomIn}
             disabled={z >= ZOOM_MAX}
@@ -694,7 +694,7 @@ export function WorldMap({
             <Plus aria-hidden="true" className="size-4" />
           </IconButton>
           <IconButton
-            variant="outline"
+            variant="secondary"
             size="sm"
             aria-label={t.zoomOut}
             disabled={z <= 1}
@@ -703,7 +703,7 @@ export function WorldMap({
             <Minus aria-hidden="true" className="size-4" />
           </IconButton>
           {!atHome && (
-            <IconButton variant="outline" size="sm" aria-label={t.reset} onClick={() => setView(home)}>
+            <IconButton variant="secondary" size="sm" aria-label={t.reset} onClick={() => setView(home)}>
               <RotateCcw aria-hidden="true" className="size-4" />
             </IconButton>
           )}

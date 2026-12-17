@@ -206,7 +206,7 @@ export function TranslateButton({
   createTranslator,
   onError,
   labels,
-  variant = 'outline',
+  variant = 'secondary',
   ...props
 }: TranslateButtonProps) {
   const t = useLabels('translateButton', labels)

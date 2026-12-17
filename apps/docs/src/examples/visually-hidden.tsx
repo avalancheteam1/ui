@@ -5,7 +5,7 @@ export const meta = { group: 'Display', name: 'VisuallyHidden', description: 'Te
 
 export function BasicExample() {
   return (
-    <Button variant="outline" size="sm">
+    <Button variant="secondary" size="sm">
       x<VisuallyHidden> Close</VisuallyHidden>
     </Button>
   )
