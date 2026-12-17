@@ -7,7 +7,7 @@ import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
 
 const tones = {
-  accent: { box: 'border-accent bg-accent-soft', icon: 'text-fg-accent', Icon: Info },
+  accent: { box: 'border-accent bg-accent-soft', icon: 'text-accent', Icon: Info },
   neutral: { box: 'border-tone-neutral bg-tone-neutral-soft', icon: 'text-tone-neutral', Icon: Info },
   info: { box: 'border-tone-info bg-tone-info-soft', icon: 'text-tone-info', Icon: Info },
   success: { box: 'border-tone-success bg-tone-success-soft', icon: 'text-tone-success', Icon: CheckCircle2 },

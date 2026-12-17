@@ -23,6 +23,21 @@ export interface QrCodeDialogLabels {
   downloadError?: string
 }
 
+/** One tab of the code: a colour mode with its own logo, e.g. "Light", "Light red", "Dark red" or a brand icon set. */
+export interface QrCodeVariant {
+  /** Tab value and download suffix (`invite-dark-red.png`). */
+  id: string
+  /** Tab text. */
+  label: string
+  /** Background of this variant. */
+  mode: QrMode
+  /** Centre logo of this variant; falls back to the symbol. */
+  logoSrc?: string
+  /** Top colour of the built-in symbol in this variant. */
+  logoColor?: string
+  logoStyle?: 'badge' | 'plain'
+}
+
 export interface QrCodeDialogProps {
   /** Encoded content. Must be non-empty. */
   value: string
@@ -49,6 +64,13 @@ export interface QrCodeDialogProps {
   logoStyle?: 'badge' | 'plain'
   /** Colour of the built-in symbol's top part (any SVG colour; it ends up in downloads). Defaults to the trimmed `--t1-accent`, then `red`. */
   logoColor?: string
+  /** Tabs of your own instead of Light / Dark: each picks a mode and its own logo. Replaces `mode`, `logoSrc`, `logoColor` and `logoStyle`. */
+  variants?: QrCodeVariant[]
+  /** Initial variant id; default the first. */
+  defaultVariant?: string
+  /** Controlled variant id (with `onVariantChange`). */
+  variant?: string
+  onVariantChange?: (id: string) => void
   labels?: LabelsOf<'qrCodeDialog'>
   /** Extra content below the downloads, e.g. a link to a full QR generator. */
   children?: ReactNode
@@ -76,6 +98,10 @@ export function QrCodeDialog({
   logo,
   logoStyle,
   logoColor,
+  variants,
+  defaultVariant,
+  variant,
+  onVariantChange,
   labels,
   children,
 }: QrCodeDialogProps) {
@@ -93,6 +119,10 @@ export function QrCodeDialog({
         logo={logo}
         logoStyle={logoStyle}
         logoColor={logoColor}
+        variants={variants}
+        defaultVariant={defaultVariant}
+        variant={variant}
+        onVariantChange={onVariantChange}
         labels={labels}
       />
       {children}
@@ -102,7 +132,7 @@ export function QrCodeDialog({
 
 export type QrCodePanelProps = Pick<
   QrCodeDialogProps,
-  'value' | 'filename' | 'defaultMode' | 'mode' | 'onModeChange' | 'size' | 'logoSrc' | 'logo' | 'logoStyle' | 'logoColor' | 'labels'
+  'value' | 'filename' | 'defaultMode' | 'mode' | 'onModeChange' | 'size' | 'logoSrc' | 'logo' | 'logoStyle' | 'logoColor' | 'variants' | 'defaultVariant' | 'variant' | 'onVariantChange' | 'labels'
 >
 
 /**
@@ -118,13 +148,23 @@ export function QrCodePanel({
   size = 2000,
   logoSrc: logoSrcProp,
   logo: showLogo = true,
-  logoStyle,
+  logoStyle: logoStyleProp,
   logoColor,
+  variants,
+  defaultVariant,
+  variant: variantProp,
+  onVariantChange,
   labels: labelOverrides,
 }: QrCodePanelProps) {
   const labels = useLabels('qrCodeDialog', labelOverrides)
-  const [mode, setMode] = useControlled(modeProp, defaultMode, onModeChange)
-  const logoSrc = showLogo ? (typeof logoSrcProp === 'object' ? logoSrcProp[mode] : logoSrcProp) : undefined
+  const [modeState, setMode] = useControlled(modeProp, defaultMode, onModeChange)
+  const [variantId, setVariant] = useControlled(variantProp, defaultVariant ?? variants?.[0]?.id ?? '', onVariantChange)
+  // An unknown id falls back to the first variant; no variants: the Light / Dark tabs.
+  const active = variants?.find((v) => v.id === variantId) ?? variants?.[0]
+  const mode = active?.mode ?? modeState
+  const logoStyle = active ? active.logoStyle : logoStyleProp
+  const logoSrc = showLogo ? (active ? active.logoSrc : typeof logoSrcProp === 'object' ? logoSrcProp[mode] : logoSrcProp) : undefined
+  const tabs = active ? variants!.map((v) => ({ value: v.id, label: v.label })) : MODES.map((m) => ({ value: m, label: labels[m] }))
   const [transparent, setTransparent] = useState(false)
 
   // Keyed by source so a stale fetch never applies; null while pending or after a failed fetch.
@@ -144,7 +184,7 @@ export function QrCodePanel({
 
   // Read outside render: the server snapshot is 'red', the client's the theme accent.
   const accent = useSyncExternalStore(noSubscribe, themeAccent, () => 'red')
-  const color = logoColor ?? accent
+  const color = (active ? active.logoColor : logoColor) ?? accent
   // Empty or over-capacity content makes the encoder throw: show an error instead of crashing the page.
   const built = useMemo(() => {
     if (pending) return { svg: '', failed: false }
@@ -155,7 +195,7 @@ export function QrCodePanel({
     }
   }, [pending, value, size, mode, showLogo, logoStyle, logoImage, color, transparent])
   const svg = built.svg
-  const downloadName = `${filename}-${mode}${transparent ? '-transparent' : ''}`
+  const downloadName = `${filename}-${active?.id ?? mode}${transparent ? '-transparent' : ''}`
 
   const preview = svg ? (
     <img
@@ -183,16 +223,16 @@ export function QrCodePanel({
 
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={mode} onValueChange={(next) => setMode(next as QrMode)}>
+      <Tabs value={active?.id ?? mode} onValueChange={(next) => (active ? setVariant(next as string) : setMode(next as QrMode))}>
         <TabsList>
-          {MODES.map((m) => (
-            <TabsTab key={m} value={m}>
-              {labels[m]}
+          {tabs.map((t) => (
+            <TabsTab key={t.value} value={t.value}>
+              {t.label}
             </TabsTab>
           ))}
         </TabsList>
-        {MODES.map((m) => (
-          <TabsPanel key={m} value={m}>
+        {tabs.map((t) => (
+          <TabsPanel key={t.value} value={t.value}>
             {preview}
           </TabsPanel>
         ))}

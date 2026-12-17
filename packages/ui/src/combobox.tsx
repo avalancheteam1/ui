@@ -217,7 +217,7 @@ export function ComboboxPopup({
     if (value === CREATE)
       return (
         <BaseCombobox.Item key={value} value={value} className={itemClasses}>
-          <Plus aria-hidden="true" className="size-4 shrink-0 text-fg-accent" />
+          <Plus aria-hidden="true" className="size-4 shrink-0 text-accent" />
           <span className="truncate">{(createLabel ?? l.create)(query)}</span>
         </BaseCombobox.Item>
       )
@@ -226,7 +226,7 @@ export function ComboboxPopup({
       <BaseCombobox.Item key={value} value={value} disabled={option.disabled} className={itemClasses}>
         <span className="flex size-4 shrink-0 items-center justify-center">
           <BaseCombobox.ItemIndicator>
-            <Check aria-hidden="true" className="size-4 text-fg-accent" />
+            <Check aria-hidden="true" className="size-4 text-accent" />
           </BaseCombobox.ItemIndicator>
         </span>
         <span className="flex min-w-0 items-center gap-2 truncate">{renderOption ? renderOption(option) : option.label}</span>

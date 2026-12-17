@@ -24,8 +24,10 @@ export interface InlineEditProps {
   /** Per-instance strings; override the defaults and the `LabelsProvider`. */
   labels?: LabelsOf<'inlineEdit'>
   value: string
-  /** Called with the new value. While the promise is pending the controls are disabled; a rejection keeps edit mode open and shows its message. */
-  onSave: (value: string) => void | Promise<unknown>
+  /** Called with the new value. While the promise is pending the controls are disabled; a rejection, or a returned (or resolved) non-empty string, keeps edit mode open and shows that message. */
+  onSave: (value: string) => void | string | null | Promise<unknown>
+  /** Input type of the default editor: `number` or `date` (the value stays a string, `YYYY-MM-DD` for a date; format it with `display`). Ignored with `multiline` or `renderInput`. */
+  type?: 'text' | 'number' | 'date'
   /** Shown when `value` is empty. */
   placeholder?: string
   /** Names the edit button and the input, e.g. "Project name". */
@@ -67,6 +69,7 @@ export function InlineEdit({
   renderInput,
   display,
   multiline,
+  type = 'text',
   saveOnBlur,
   editLabel,
   saveLabel,
@@ -93,8 +96,10 @@ export function InlineEdit({
     setPending(true)
     setError(null)
     try {
-      await onSave(draft)
-      setEditing(false)
+      const result = await onSave(draft)
+      // A returned string is a validation message: stay in edit mode and show it.
+      if (typeof result === 'string' && result) setError(result)
+      else setEditing(false)
     } catch (e) {
       // A thrown string is the message too (`throw 'Name is taken'`, a rejected promise with a plain string).
       setError(typeof e === 'string' && e ? e : e instanceof Error && e.message ? e.message : l.error)
@@ -162,6 +167,7 @@ export function InlineEdit({
         ) : (
           <Input
             {...inputProps}
+            type={type}
             className="min-w-0 flex-1"
           />
         )}

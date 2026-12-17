@@ -121,7 +121,7 @@ export interface DataTableProps<T> {
   /** Makes rows real links (open in new tab works): the first visible cell's content links to this URL, stretched over the row. Replaces `onRowClick` for those rows. */
   rowHref?: (item: T) => string | undefined
   /** Render the row link with your router's Link; default a plain `<a>`. */
-  renderRowLink?: (item: T, props: { href: string; className: string; 'aria-label': string; children: ReactNode }) => ReactElement
+  renderRowLink?: (item: T, props: { href: string; className: string; 'aria-label': string; 'data-row-link': ''; children: ReactNode }) => ReactElement
   rowClassName?: (item: T) => string | undefined
   /** Classes for the header row, e.g. a background for `stickyHeader`. */
   headerClassName?: string
@@ -232,7 +232,8 @@ const isHideable = <T,>(c: Column<T>) => c.hideable !== false && typeof c.label 
 // Pads the 20px checkbox to a ~44px touch target without moving the layout.
 // Keeps interactive content above a row link's stretched ::after.
 const HIDE_BELOW = { sm: 'max-sm:hidden', md: 'max-md:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' }
-const RAISE = '[&_:is(a,button,input,select,[role=checkbox])]:relative'
+// The row link itself is excluded: made relative, its ::after would be the size of the empty link, not the row.
+const RAISE = '[&_:is(a,button,input,select,[role=checkbox]):not([data-row-link])]:relative'
 const ROW_LINK = "after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
 const HIT = "relative after:absolute after:-inset-3 after:content-['']"
 
@@ -755,7 +756,7 @@ export function DataTable<T extends object>({
                   )}
                   {visible.map((c, ci) => {
                     const content = c.render ? c.render(item) : (cellValue(item, c.key) as ReactNode)
-                    const linkProps = { href: href ?? '', className: ROW_LINK, 'aria-label': rowName(item, i), children: null as ReactNode }
+                    const linkProps = { href: href ?? '', className: ROW_LINK, 'aria-label': rowName(item, i), 'data-row-link': '' as const, children: null as ReactNode }
                     return (
                       <td
                         key={c.key}

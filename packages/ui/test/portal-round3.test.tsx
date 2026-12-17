@@ -57,7 +57,7 @@ describe('DataTable rowHref', () => {
     expect(link).toHaveAttribute('href', '/p/a')
     expect(link.querySelector('button')).toBeNull()
     expect(container.querySelector('a button')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Copy Carol' }).closest('td')).toHaveClass('[&_:is(a,button,input,select,[role=checkbox])]:relative')
+    expect(screen.getByRole('button', { name: 'Copy Carol' }).closest('td')).toHaveClass('[&_:is(a,button,input,select,[role=checkbox]):not([data-row-link])]:relative')
   })
 })
 

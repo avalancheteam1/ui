@@ -54,7 +54,7 @@ export function NotificationBell({ items, open, onOpenChange, onMarkAllRead, onS
         {unread > 0 && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-1 -end-1 min-w-4 rounded-pill bg-accent px-1 text-center text-[10px] leading-4 font-semibold text-accent-fg"
+            className="pointer-events-none absolute top-1 end-1 min-w-4 rounded-pill bg-accent px-1 text-center text-[10px] leading-4 font-semibold text-accent-fg"
           >
             {unread > 99 ? '99+' : unread}
           </span>

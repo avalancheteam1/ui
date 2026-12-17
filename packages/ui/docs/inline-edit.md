@@ -2,12 +2,13 @@
 
 `import { InlineEdit, type InlineEditInputProps } from '@avalancheteam1/ui/inline-edit'`
 
-Click-to-edit text: the value (or a placeholder) with a pencil button that shows on hover and focus (always visible on small screens). Edit mode shows an input with Save and Cancel buttons; Enter saves, Escape cancels. While `onSave` is pending the controls are disabled; a rejection keeps edit mode open and shows the error in a `role="alert"` line (the message of an `Error`, or the rejection itself when it is a plain string).
+Click-to-edit text: the value (or a placeholder) with a pencil button that shows on hover and focus (always visible on small screens). Edit mode shows an input with Save and Cancel buttons; Enter saves, Escape cancels. While `onSave` is pending the controls are disabled; a rejection keeps edit mode open and shows the error in a `role="alert"` line (the message of an `Error`, or the rejection itself when it is a plain string). `onSave` may also return (or resolve to) a non-empty string instead of throwing: it is shown the same way, e.g. `(v) => (v.trim() ? save(v) : 'Name is required')`.
 
 | Prop | Type | Default |
 | --- | --- | --- |
 | `value` | `string` | required |
-| `onSave` | `(value: string) => void \| Promise<unknown>` | required |
+| `onSave` | `(value: string) => void \| string \| null \| Promise<unknown>` | required; a returned string is an error message |
+| `type` | `'text' \| 'number' \| 'date'` | `text`; input type of the default editor, the value stays a string (`YYYY-MM-DD` for a date). Ignored with `multiline` or `renderInput` |
 | `label` | `string` (names the edit button and input) | required |
 | `placeholder` | `string` | `Empty` |
 | `display` | `(value) => ReactNode` | Shown instead of the raw text while not editing (a formatted date, a link); an empty value still shows the placeholder |

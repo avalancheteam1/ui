@@ -77,6 +77,7 @@ export const defaultLabels = {
     delete: 'Delete',
     deleteTitle: 'Delete this comment?',
     error: 'Could not post your comment. Try again.',
+    closed: 'Discussion is closed',
   },
   // `close` has no default: only forwarded to the dialog, so a provider's `dialog.close` still applies when unset.
   confirmDialog: { confirm: 'Confirm', cancel: 'Cancel', close: undefined as string | undefined },
@@ -211,6 +212,7 @@ export const defaultLabels = {
     empty: 'No items',
     moveTo: 'Move to…',
   },
+  progressRing: { empty: '–' },
   timeline: { active: 'Current', upcoming: 'Upcoming' },
   listState: {
     emptyTitle: 'Nothing here yet',
@@ -278,6 +280,7 @@ export const defaultLabels = {
     yearly: 'Yearly',
     every: 'Repeat every',
     onDay: 'On day',
+    startDay: 'Start day',
     ends: 'Ends',
     endsNever: 'Ends: Never',
     endsAfter: 'Ends: After',
@@ -287,11 +290,11 @@ export const defaultLabels = {
     /** Unit next to the interval input, e.g. "week(s)". */
     unit: (freq: 'daily' | 'weekly' | 'monthly' | 'yearly', _interval: number) => `${{ daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' }[freq]}(s)`,
     /** The summary sentence. `days` are localised weekday names, `until` is `YYYY-MM-DD`. */
-    summary: (r: { freq: 'daily' | 'weekly' | 'monthly' | 'yearly'; interval: number; days: string[]; monthDay: number; count?: number; until?: string }): string => {
+    summary: (r: { freq: 'daily' | 'weekly' | 'monthly' | 'yearly'; interval: number; days: string[]; monthDay?: number; count?: number; until?: string }): string => {
       const unit = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' }[r.freq]
       let text = r.interval === 1 ? `Every ${unit}` : `Every ${r.interval} ${unit}s`
       if (r.days.length) text += ` on ${r.days.join(', ')}`
-      if (r.freq === 'monthly') text += ` on day ${r.monthDay}`
+      if (r.freq === 'monthly' && r.monthDay) text += ` on day ${r.monthDay}`
       if (r.count) text += `, ${r.count} ${r.count === 1 ? 'time' : 'times'}`
       else if (r.until) text += `, until ${r.until}`
       return text

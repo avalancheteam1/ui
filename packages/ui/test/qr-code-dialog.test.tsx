@@ -41,3 +41,37 @@ describe('QrCodePanel downloads', () => {
     expect(screen.getByRole('button', { name: 'Download PNG' })).toBeDisabled()
   })
 })
+
+describe('QrCodePanel variants', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('shows one tab per variant with its own mode, logo colour and download name', async () => {
+    const names: string[] = []
+    vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:x'), revokeObjectURL: vi.fn() }))
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download)
+    })
+    const onVariantChange = vi.fn()
+    render(
+      <QrCodePanel
+        value="https://team1.network"
+        filename="invite"
+        onVariantChange={onVariantChange}
+        variants={[
+          { id: 'light', label: 'Light', mode: 'light' },
+          { id: 'dark-red', label: 'Dark red', mode: 'dark', logoColor: '#123456' },
+        ]}
+      />,
+    )
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Light', 'Dark red'])
+    await userEvent.click(screen.getByRole('tab', { name: 'Dark red' }))
+    expect(onVariantChange).toHaveBeenCalledWith('dark-red')
+    const svg = decodeURIComponent((await screen.findByRole('img')).getAttribute('src')!)
+    expect(svg).toContain('#123456')
+    await userEvent.click(screen.getByRole('button', { name: 'Download SVG' }))
+    expect(names).toEqual(['invite-dark-red.svg'])
+  })
+})

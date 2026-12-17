@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { DonutChart, LineChart } from '../src/chart'
-import { formatRRule, parseRRule, RecurrenceField } from '../src/recurrence-field'
+import { formatRRule, parseRRule, RecurrenceField, summarizeRRule } from '../src/recurrence-field'
 import { ImageExportButtons } from '../src/image-export-buttons'
 import { MonthCalendar } from '../src/month-calendar'
 import { WorldMap } from '../src/world-map'
@@ -25,6 +25,34 @@ describe('RRULE UNTIL in UTC form', () => {
     const date = screen.getByLabelText('End date')
     fireEvent.change(date, { target: { value: '2026-07-01' } })
     expect(onValueChange.mock.calls.at(-1)![0]).toMatch(/UNTIL=\d{8}T\d{6}Z$/)
+  })
+  it('end-of-day-utc writes the picked date at 23:59:59 UTC and reads back the same date', async () => {
+    const rule = formatRRule({ freq: 'daily', interval: 1, byDay: [], until: '20261231' }, { until: 'end-of-day-utc' })!
+    expect(rule).toBe('FREQ=DAILY;INTERVAL=1;UNTIL=20261231T235959Z')
+    expect(parseRRule(rule).until).toBe('20261231')
+    const onValueChange = vi.fn()
+    render(<RecurrenceField value="FREQ=DAILY;INTERVAL=1;UNTIL=20260601T235959Z" untilFormat="end-of-day-utc" onValueChange={onValueChange} />)
+    const date = screen.getByLabelText('End date')
+    expect(date).toHaveValue('2026-06-01')
+    fireEvent.change(date, { target: { value: '2026-07-01' } })
+    expect(onValueChange).toHaveBeenLastCalledWith('FREQ=DAILY;INTERVAL=1;UNTIL=20260701T235959Z')
+  })
+})
+
+describe('RRULE monthly without BYMONTHDAY', () => {
+  it('keeps a monthly rule without a day of month, so the day comes from DTSTART', () => {
+    expect(parseRRule('FREQ=MONTHLY;INTERVAL=1').monthDay).toBeUndefined()
+    expect(formatRRule(parseRRule('FREQ=MONTHLY;INTERVAL=1'))).toBe('FREQ=MONTHLY;INTERVAL=1')
+    expect(summarizeRRule('FREQ=MONTHLY;INTERVAL=1')).toBe('Every month')
+  })
+  it('switching to monthly adds no BYMONTHDAY, and clearing the day removes it', async () => {
+    const onValueChange = vi.fn()
+    const { rerender } = render(<RecurrenceField value="FREQ=WEEKLY;INTERVAL=1" onValueChange={onValueChange} />)
+    fireEvent.change(screen.getByRole('combobox', { name: 'Repeat' }), { target: { value: 'monthly' } })
+    expect(onValueChange).toHaveBeenLastCalledWith('FREQ=MONTHLY;INTERVAL=1')
+    rerender(<RecurrenceField value="FREQ=MONTHLY;INTERVAL=1;BYMONTHDAY=5" onValueChange={onValueChange} />)
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'On day' }), { target: { value: '' } })
+    expect(onValueChange).toHaveBeenLastCalledWith('FREQ=MONTHLY;INTERVAL=1')
   })
 })
 

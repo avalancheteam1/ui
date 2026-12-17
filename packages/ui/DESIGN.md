@@ -64,7 +64,7 @@ Every colour, radius, font, control height and shadow is a `--t1-*` custom prope
 - **Categorical colours**: `cat-1` to `cat-8`, eight distinct hues with no meaning (no red, and kept apart from every status tone and the accent so none reads as a status), AA as text on their soft tint in both themes. For categories such as roles, tiers, types and chart series, never for status. Used by Badge (`tone`), BarList (`tone`) and the charts (automatic series order: `accent`, then `cat-1` to `cat-8`). Your app owns the mapping from category to colour; keep it fixed and always show the category as text too. Utilities `text-tone-cat-N` and `bg-tone-cat-N-soft`.
 - **Button variants**: `primary` (default, the accent fill, one per view), `secondary` (translucent light fill, also for picker triggers and view controls), `outline` (red border and text, transparent), `inverse`, `ghost`, `danger`, `success`, `warning`, `link`.
 - **Button sizes**: `sm`, `md` (default), `lg`. The same sizes apply to Input, Select, IconButton and Combobox (SegmentedControl has `sm` and `md`).
-- **Surfaces**: `bg-background`, `bg-surface`, `bg-surface-2`; text `text-fg`, `text-fg-strong`, `text-fg-muted`, `text-fg-accent`.
+- **Surfaces**: `bg-background`, `bg-surface`, `bg-surface-2`; text `text-fg`, `text-fg-strong`, `text-fg-muted`, `text-fg-accent` (red body-size text and links). Red icons and large or display text use `text-accent` (3:1 is enough there, WCAG 1.4.11).
 
 ## Rules
 

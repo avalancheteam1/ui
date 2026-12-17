@@ -119,6 +119,14 @@ describe('Stepper onStepClick', () => {
     expect(onStepClick).toHaveBeenCalledWith(1)
     expect(screen.queryByRole('button', { name: /Pay/ })).not.toBeInTheDocument()
   })
+  it('clickable="all" makes every step but the current one a button', async () => {
+    const onStepClick = vi.fn()
+    render(<Stepper current={1} clickable="all" onStepClick={onStepClick} steps={[{ label: 'Lead' }, { label: 'Proposal' }, { label: 'Won' }]} />)
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+    await userEvent.click(screen.getByRole('button', { name: /Won/ }))
+    expect(onStepClick).toHaveBeenCalledWith(2)
+    expect(screen.queryByRole('button', { name: /Proposal/ })).not.toBeInTheDocument()
+  })
 })
 
 describe('Accordion actions', () => {

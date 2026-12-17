@@ -26,7 +26,7 @@ export function PageHeader({ title, description, back, actions, icon, badge, as 
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {icon && (
-              <span aria-hidden="true" className="flex shrink-0 text-fg-accent [&>svg]:size-7">
+              <span aria-hidden="true" className="flex shrink-0 text-accent [&>svg]:size-7">
                 {icon}
               </span>
             )}

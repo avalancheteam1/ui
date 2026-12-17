@@ -6,12 +6,13 @@ Threaded comments with a composer (Textarea and Button with pending and error st
 
 | Prop | Type | Notes |
 |---|---|---|
-| `comments` | `Comment[]` | `{ id, author: { name, avatarSrc? }, body, createdAt, parentId?, canDelete? }` |
+| `comments` | `Comment[]` | `{ id, author: { name, avatarSrc? }, badge?, body, createdAt, parentId?, canDelete? }`. `body` is a `ReactNode` (plain text, or rich text the app renders); `badge` is shown after the author's name (`<Badge>Team</Badge>`) |
 | `onReply` | `(parentId \| null, text) => Promise` | Reject to show the error, resolve to clear the composer |
 | `onDelete` | `(id) => void \| Promise` | Called after the confirm dialog |
 | `canPost` | `boolean` | Shows the composers, default true |
+| `closed` | `boolean` | A closed discussion: no composer, no reply buttons, a "Discussion is closed" line (`labels.closed`) |
 | `maxDepth` | `number` | Reply levels, default 1 |
-| `labels` | `Partial<...>` | `placeholder`, `replyPlaceholder`, `post`, `reply`, `cancel`, `delete`, `deleteTitle`, `error` |
+| `labels` | `Partial<...>` | `placeholder`, `replyPlaceholder`, `post`, `reply`, `cancel`, `delete`, `deleteTitle`, `error`, `closed` |
 
 `Comment` also takes `text` (the plain text the editor starts with), `canEdit`, `canReply` (`false` hides Reply), `internal` (an "Internal note" mark with a lock icon) and `editedAt` (shows "(edited)"). On the thread, `onEdit(id, text)` saves an edit (reject to show the error), `allowInternal` adds an "Internal note" checkbox to the composers (the choice is the third argument of `onReply`, `{ internal }`) and `renderEditor({ value, onValueChange, placeholder, disabled })` swaps the text area for your own editor, such as a rich-text one, which keeps the value a string. `CommentEditorProps` is its type. `labels` gains `edit`, `save`, `edited`, `internal`, `internalHint`.
 

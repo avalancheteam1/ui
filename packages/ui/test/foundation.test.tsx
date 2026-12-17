@@ -36,6 +36,14 @@ describe('theme focus ring', () => {
     expect(block).toMatch(/--t1-focus:\s*var\(--t1-fg-accent\)/)
     for (const bg of ['bg', 'surface', 'surface-2']) expect(ratio(get('fg-accent'), get(bg))).toBeGreaterThanOrEqual(3)
   })
+  it.each([
+    ['dark', /^:root,\s*\[data-theme="dark"\]\s*\{([^}]*)\}/m],
+    ['light', /^\[data-theme="light"\]\s*\{([^}]*)\}/m],
+  ])('%s accent (icons, large text) is at least 3:1 on bg, surface and surface-2', (_, re) => {
+    const block = re.exec(css)![1]!
+    const get = (n: string) => new RegExp(`--t1-${n}:\\s*(#[0-9a-f]{6})`, 'i').exec(block)![1]!
+    for (const bg of ['bg', 'surface', 'surface-2']) expect(ratio(get('accent'), get(bg))).toBeGreaterThanOrEqual(3)
+  })
 })
 
 describe('categorical colours', () => {

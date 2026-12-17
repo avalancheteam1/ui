@@ -14,6 +14,9 @@ import { Checkbox } from './checkbox'
 export interface Comment {
   id: string
   author: { name: string; avatarSrc?: string }
+  /** Shown after the author's name, e.g. `<Badge>Team</Badge>`. */
+  badge?: ReactNode
+  /** Rendered as given: plain text, or rich text the app renders. */
   body: ReactNode
   createdAt: Date
   parentId?: string
@@ -52,6 +55,8 @@ export interface CommentThreadProps {
   onDelete?: (id: string) => void | Promise<unknown>
   /** Shows the composers. */
   canPost?: boolean
+  /** A closed discussion: no composer and no reply buttons, a "Discussion is closed" line (`labels.closed`) instead. */
+  closed?: boolean
   /** Reply levels below a top-level comment. Default 1. */
   maxDepth?: number
   labels?: Partial<Team1Labels['commentThread']>
@@ -146,7 +151,8 @@ function relative(date: Date, locale?: string) {
 }
 
 /** Threaded comments with a composer, inline replies and confirmed delete. Data and posting stay in the app. */
-export function CommentThread({ comments, onReply, onEdit, allowInternal, renderEditor, onDelete, canPost = true, maxDepth = 1, labels: l }: CommentThreadProps) {
+export function CommentThread({ comments, onReply, onEdit, allowInternal, renderEditor, onDelete, canPost: canPostProp = true, closed, maxDepth = 1, labels: l }: CommentThreadProps) {
+  const canPost = canPostProp && !closed
   const labels = useLabels('commentThread', l)
   const locale = useExplicitLocale()
   const [replyTo, setReplyTo] = useState<string | null>(null)
@@ -163,6 +169,7 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex items-center gap-2 text-sm">
                 <span className="font-semibold text-fg-strong">{c.author.name}</span>
+                {c.badge}
                 <time dateTime={toIso(c.createdAt)} title={formatDateTime(c.createdAt, { locale }) || undefined} suppressHydrationWarning className="text-fg-muted">
                   {toIso(c.createdAt) ? relative(c.createdAt, locale) : ''}
                 </time>
@@ -231,6 +238,12 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
 
   return (
     <div className="flex flex-col gap-6">
+      {closed && (
+        <p className="flex items-center gap-2 text-sm text-fg-muted">
+          <Lock aria-hidden="true" className="size-4" />
+          <span>{labels.closed}</span>
+        </p>
+      )}
       {canPost && <Composer placeholder={labels.placeholder} labels={labels} allowInternal={allowInternal} renderEditor={renderEditor} onSubmit={(text, options) => onReply(null, text, options)} />}
       {render(undefined, 0)}
     </div>

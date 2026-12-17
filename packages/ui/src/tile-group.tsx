@@ -79,7 +79,7 @@ export function TileGroup({
             )}
           >
             {option.icon && (
-              <span aria-hidden="true" className={cn('shrink-0', compact ? 'text-fg-strong' : 'mt-0.5 text-fg-accent')}>
+              <span aria-hidden="true" className={cn('shrink-0', compact ? 'text-fg-strong' : 'mt-0.5 text-accent')}>
                 {option.icon}
               </span>
             )}

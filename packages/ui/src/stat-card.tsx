@@ -11,7 +11,7 @@ import { Sparkline } from './sparkline'
 import { cn } from './utils'
 
 const TONE = {
-  accent: { bg: 'bg-accent-soft', fg: 'text-fg-accent' },
+  accent: { bg: 'bg-accent-soft', fg: 'text-accent' },
   neutral: { bg: 'bg-tone-neutral-soft', fg: 'text-tone-neutral' },
   info: { bg: 'bg-tone-info-soft', fg: 'text-tone-info' },
   success: { bg: 'bg-tone-success-soft', fg: 'text-tone-success' },

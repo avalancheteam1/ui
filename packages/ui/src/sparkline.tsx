@@ -45,7 +45,7 @@ export function Sparkline({ data, width = 120, height = 36, fillOpacity = 0.15, 
       role={labelled ? 'img' : undefined}
       aria-hidden={labelled ? undefined : true}
       {...props}
-      className={cn('shrink-0 overflow-visible text-fg-accent', className)}
+      className={cn('shrink-0 overflow-visible text-accent', className)}
     >
       {line && (
         <>

@@ -48,7 +48,7 @@ export function Heading({ as: Tag = 'h2', size, stop = true, muted, display = fa
         </>
       )}
       {stop && !punctuated && (
-        <span aria-hidden="true" className="text-fg-accent">
+        <span aria-hidden="true" className="text-accent">
           .
         </span>
       )}

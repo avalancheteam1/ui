@@ -37,3 +37,18 @@ it('keeps the posted draft read-only until posting finishes', async () => {
   await userEvent.type(input, 'Second')
   expect(input).toHaveValue('Second')
 })
+
+describe('CommentThread badge and closed', () => {
+  it('shows a badge after the author and rich body nodes', () => {
+    render(<CommentThread comments={[{ id: '1', author: { name: 'Ada' }, badge: <span>Team</span>, body: <strong>Bold</strong>, createdAt: new Date() }]} onReply={vi.fn()} />)
+    expect(screen.getByText('Team')).toBeInTheDocument()
+    expect(screen.getByText('Bold').tagName).toBe('STRONG')
+  })
+
+  it('closed hides the composer and reply buttons and says so', () => {
+    render(<CommentThread closed comments={comments} onReply={vi.fn()} />)
+    expect(screen.getByText('Discussion is closed')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Reply' })).not.toBeInTheDocument()
+  })
+})

@@ -13,6 +13,7 @@ Dropzone on a real `<input type="file">` (focusable, the drop area is its label)
 | `onReject` | `(rejections: FileRejection[]) => void` | `{ file, reason: 'type' \| 'size' \| 'count' }` |
 | `variant` | `'dropzone' \| 'button'` | `button` renders one Button that opens the file dialog ("Import CSV"); no drop area |
 | `buttonProps` | `{ variant?, size? }` | Look of the button in `button` mode (default `secondary`, `md`) |
+| `loading` | `boolean` | `button` mode: spinner on the trigger, `aria-busy`, disabled (e.g. while the picked CSV uploads) |
 | `showFiles` | `boolean` | List the chosen files below; default yes for `dropzone`, no for `button` |
 | `disabled`, `invalid`, `name` | | |
 | `aria-label` | `string` | Names the drop zone, or is the text of the button; optional inside a `<Field>`, which names it |

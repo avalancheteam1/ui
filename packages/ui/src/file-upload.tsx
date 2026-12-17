@@ -40,6 +40,8 @@ export interface FileUploadProps {
   className?: string
   /** `dropzone` (default): a drop area with the file list. `button`: one Button that opens the file dialog, for actions such as "Import CSV". */
   variant?: 'dropzone' | 'button'
+  /** `button` mode: shows a spinner on the trigger, sets `aria-busy` and disables it, e.g. while the picked CSV uploads. */
+  loading?: boolean
   /** Look of the trigger in `button` mode (`outline`, `md` by default). */
   buttonProps?: Pick<ButtonProps, 'variant' | 'size'>
   /** List the chosen files below. Default: yes for `dropzone`, no for `button` (the app usually consumes the file at once). */
@@ -93,6 +95,7 @@ export function FileUpload({
   className,
   variant = 'dropzone',
   buttonProps,
+  loading,
   showFiles,
   uploads,
   onRemoveUpload,
@@ -183,11 +186,12 @@ export function FileUpload({
             variant={buttonProps?.variant ?? 'secondary'}
             size={buttonProps?.size}
             disabled={f.disabled}
+            loading={loading}
             aria-invalid={f['aria-invalid']}
             aria-describedby={f['aria-describedby']}
             onClick={() => input.current?.click()}
           >
-            <Upload aria-hidden="true" className="size-4" />
+            {!loading && <Upload aria-hidden="true" className="size-4" />}
             {f['aria-label'] ?? labels.prompt}
           </Button>
           {hiddenInput}

@@ -66,7 +66,7 @@ export function CardHeader({ title, description, icon, action, as: Tag = 'h2', c
     <div {...props} className={cn('mb-4 flex flex-wrap items-start justify-between gap-3', className)}>
       <div className="flex min-w-0 items-start gap-2.5">
         {icon && (
-          <span aria-hidden="true" className="mt-0.5 flex shrink-0 text-fg-accent [&>svg]:size-5">
+          <span aria-hidden="true" className="mt-0.5 flex shrink-0 text-accent [&>svg]:size-5">
             {icon}
           </span>
         )}

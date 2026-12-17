@@ -19,13 +19,15 @@ export interface StepperProps extends ComponentProps<'ol'> {
   /** Index of the current step (0-based); earlier steps are complete. */
   current: number
   orientation?: 'horizontal' | 'vertical'
-  /** Makes completed steps buttons that call this with their index (wizards that let you go back). The current and later steps stay text. */
+  /** Makes steps buttons that call this with their index (wizards that let you go back). The current step stays text. */
   onStepClick?: (index: number) => void
+  /** Which steps `onStepClick` reaches: `completed` (default, a wizard going back) or `all` (a stage picker that moves forward or back). */
+  clickable?: 'completed' | 'all'
   labels?: LabelsOf<'stepper'>
 }
 
 /** Progress through a multi-step flow; read-only, or with `onStepClick` completed steps lead back. */
-export function Stepper({ steps, current, orientation = 'horizontal', onStepClick, labels: override, className, ...props }: StepperProps) {
+export function Stepper({ steps, current, orientation = 'horizontal', onStepClick, clickable = 'completed', labels: override, className, ...props }: StepperProps) {
   const labels = useLabels('stepper', override)
   const vertical = orientation === 'vertical'
   return (
@@ -34,6 +36,7 @@ export function Stepper({ steps, current, orientation = 'horizontal', onStepClic
         const done = i < current
         const active = i === current
         const tone = stepTones[step.tone ?? 'accent']
+        const state = done ? labels.completed : active ? labels.current : labels.upcoming
         return (
           <li key={i} aria-current={active ? 'step' : undefined} className={cn('flex items-start gap-3', !vertical && 'flex-1')}>
             <span
@@ -48,18 +51,21 @@ export function Stepper({ steps, current, orientation = 'horizontal', onStepClic
               {done ? <Check className="size-4" /> : i + 1}
             </span>
             <span className="flex min-w-0 flex-col pt-1 text-sm">
-              {done && onStepClick ? (
+              {onStepClick && !active && (done || clickable === 'all') ? (
                 <button
                   type="button"
                   onClick={() => onStepClick(i)}
-                  className="relative cursor-pointer rounded-chip text-start font-medium text-fg-strong underline-offset-2 after:absolute after:-inset-2 after:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className={cn(
+                    "relative cursor-pointer rounded-chip text-start font-medium underline-offset-2 after:absolute after:-inset-2 after:content-[''] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus",
+                    done ? 'text-fg-strong' : 'text-fg-muted hover:text-fg-strong',
+                  )}
                 >
-                  <span className="sr-only">{`${labels.completed}: `}</span>
+                  <span className="sr-only">{`${state}: `}</span>
                   <span>{step.label}</span>
                 </button>
               ) : (
                 <span className={cn('font-medium', active || done ? 'text-fg-strong' : 'text-fg-muted')}>
-                  <span className="sr-only">{`${done ? labels.completed : active ? labels.current : labels.upcoming}: `}</span>
+                  <span className="sr-only">{`${state}: `}</span>
                   <span>{step.label}</span>
                 </span>
               )}

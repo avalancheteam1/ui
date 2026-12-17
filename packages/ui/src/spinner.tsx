@@ -19,7 +19,7 @@ export interface SpinnerProps extends ComponentProps<'span'> {
 export function Spinner({ size = 'md', label, labels: labelOverrides, className, ...props }: SpinnerProps) {
   const l = useLabels('spinner', labelOverrides, { loading: label })
   return (
-    <span role="status" {...props} className={cn('inline-flex text-fg-accent', sizes[size], className)}>
+    <span role="status" {...props} className={cn('inline-flex text-accent', sizes[size], className)}>
       <span
         aria-hidden="true"
         className={cn('size-full animate-spin rounded-full border-current border-t-transparent motion-reduce:animate-none', borders[size])}

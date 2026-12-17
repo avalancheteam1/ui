@@ -36,3 +36,24 @@ export function FailingSaveExample() {
     />
   )
 }
+
+/** A number editor whose `onSave` returns a message instead of throwing. */
+export function NumberValidationExample() {
+  const [seats, setSeats] = useState('12')
+  return (
+    <InlineEdit
+      label="Seats"
+      type="number"
+      value={seats}
+      onSave={(next) => {
+        if (Number(next) < 1) return 'Enter at least 1 seat'
+        setSeats(next)
+      }}
+    />
+  )
+}
+
+export function DateExample() {
+  const [due, setDue] = useState('2026-05-01')
+  return <InlineEdit label="Due date" type="date" value={due} onSave={setDue} />
+}

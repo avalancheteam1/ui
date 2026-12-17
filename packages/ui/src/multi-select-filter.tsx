@@ -143,7 +143,7 @@ export function MultiSelectFilter({
                   className="-mx-2 flex cursor-pointer items-center justify-between gap-2 rounded-chip px-2 py-1.5 text-start hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   {p.label}
-                  {p === preset && <Check aria-hidden="true" className="size-4 text-fg-accent" />}
+                  {p === preset && <Check aria-hidden="true" className="size-4 text-accent" />}
                 </button>
               ))}
             </div>

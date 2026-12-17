@@ -1,3 +1,4 @@
+import { Badge } from '@avalancheteam1/ui/badge'
 import { useState } from 'react'
 import { CommentThread, type Comment } from '@avalancheteam1/ui/comment-thread'
 
@@ -21,5 +22,18 @@ export function CommentThreadExample() {
         onDelete={(id) => setComments((c) => c.filter((x) => x.id !== id && x.parentId !== id))}
       />
     </div>
+  )
+}
+
+/** A closed discussion with a team badge: no composer, no reply buttons. */
+export function ClosedExample() {
+  return (
+    <CommentThread
+      closed
+      onReply={async () => {}}
+      comments={[
+        { id: '1', author: { name: 'Ada Lovelace' }, badge: <Badge>Team</Badge>, body: 'Thanks everyone, this is decided.', createdAt: new Date(now - 3600e3) },
+      ]}
+    />
   )
 }

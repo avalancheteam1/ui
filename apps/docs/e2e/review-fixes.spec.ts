@@ -74,3 +74,19 @@ test('FormDialog preserves a newer draft when the previous save finishes', async
   await expect(dialog).toBeHidden()
   await expect(page.getByRole('status').filter({ hasText: 'Created Updated draft' })).toBeVisible()
 })
+
+test('DataTable rowHref link overlay covers the whole row', async ({ page, errors }) => {
+  await openDocs(page, 'light', 'data-table')
+  const link = page.locator('a[data-row-link]').first()
+  await expect(link).toBeAttached()
+  const boxes = await link.evaluate((el) => {
+    const row = el.closest('tr')!.getBoundingClientRect()
+    const s = getComputedStyle(el, '::after')
+    return { link: getComputedStyle(el).position, w: parseFloat(s.width), h: parseFloat(s.height), rowW: row.width, rowH: row.height }
+  })
+  // The ::after's containing block is the row, not the empty link.
+  expect(boxes.link).toBe('static')
+  expect(boxes.w).toBeCloseTo(boxes.rowW, 0)
+  expect(boxes.h).toBeCloseTo(boxes.rowH, 0)
+  expect(errors).toEqual([])
+})

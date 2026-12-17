@@ -361,6 +361,7 @@ describe('DataTable additions', () => {
   it('turns the first cell into a row link', () => {
     render(<DataTable columns={columns} data={people} rowKey={rowKey} rowHref={(p) => `/p/${p.id}`} />)
     expect(screen.getByRole('link', { name: 'Carol' })).toHaveAttribute('href', '/p/a')
+    expect(screen.getByRole('link', { name: 'Carol' })).toHaveAttribute('data-row-link')
   })
 
   it('resizes a column with the arrow keys', async () => {

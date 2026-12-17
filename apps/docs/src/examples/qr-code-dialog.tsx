@@ -75,3 +75,19 @@ export function InlinePanelExample() {
     </div>
   )
 }
+
+/** Variants: several logos per mode, each its own tab and download name. */
+export function VariantsExample() {
+  return (
+    <QrCodePanel
+      value="https://team1.network"
+      filename="team1"
+      variants={[
+        { id: 'light', label: 'Light', mode: 'light' },
+        { id: 'light-black', label: 'Light black', mode: 'light', logoColor: 'black' },
+        { id: 'dark', label: 'Dark', mode: 'dark' },
+        { id: 'dark-white', label: 'Dark white', mode: 'dark', logoColor: 'white' },
+      ]}
+    />
+  )
+}

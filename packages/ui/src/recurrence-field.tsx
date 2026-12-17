@@ -16,8 +16,8 @@ export interface Recurrence {
   interval: number
   /** Two-letter RFC 5545 weekdays (MO..SU), weekly only. */
   byDay: string[]
-  /** Day of month, monthly only. */
-  monthDay: number
+  /** Day of month, monthly only. Unset: no BYMONTHDAY, so the day comes from the event start (DTSTART). */
+  monthDay?: number
   /** Number of occurrences; takes precedence over `until`. */
   count?: number
   /** Local end date as YYYYMMDD. */
@@ -26,7 +26,7 @@ export interface Recurrence {
 
 const days = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU']
 const freqs: Record<string, RecurrenceFreq> = { DAILY: 'daily', WEEKLY: 'weekly', MONTHLY: 'monthly', YEARLY: 'yearly' }
-const none: Recurrence = { freq: 'none', interval: 1, byDay: [], monthDay: 1 }
+const none: Recurrence = { freq: 'none', interval: 1, byDay: [] }
 
 /** Parses e.g. `FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,WE`. `null`, empty or unsupported rules give "does not repeat". */
 export function parseRRule(rule: string | null | undefined): Recurrence {
@@ -44,7 +44,7 @@ export function parseRRule(rule: string | null | undefined): Recurrence {
     freq,
     interval: int(parts.INTERVAL) ?? 1,
     byDay: freq === 'weekly' ? (parts.BYDAY ?? '').split(',').filter((d) => days.includes(d)) : [],
-    monthDay: int(parts.BYMONTHDAY) ?? 1,
+    monthDay: int(parts.BYMONTHDAY),
     count: int(parts.COUNT),
     until: int(parts.COUNT) ? undefined : until,
   }
@@ -57,7 +57,8 @@ export function parseRRule(rule: string | null | undefined): Recurrence {
 function untilDate(value: string | undefined): string | undefined {
   const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?$/i.exec(value ?? '')
   if (!m) return undefined
-  if (!m[7]) return `${m[1]}${m[2]}${m[3]}`
+  // ponytail: 23:59:59Z is read as that date (what `end-of-day-utc` writes); `utc` only writes it in a UTC time zone, where both readings agree.
+  if (!m[7] || `${m[4]}${m[5]}${m[6]}` === '235959') return `${m[1]}${m[2]}${m[3]}`
   const d = new Date(Date.UTC(+m[1]!, +m[2]! - 1, +m[3]!, +m[4]!, +m[5]!, +m[6]!))
   if (Number.isNaN(d.getTime())) return undefined
   return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
@@ -70,9 +71,11 @@ function untilUtc(date: string): string {
   return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
 }
 
+export type UntilFormat = 'date' | 'utc' | 'end-of-day-utc'
+
 export interface FormatRRuleOptions {
-  /** `date` (default) writes `UNTIL=20261231`; `utc` writes the end of that local day as `UNTIL=20261231T225959Z`, which RFC 5545 requires when the event start has a time. */
-  until?: 'date' | 'utc'
+  /** `date` (default) writes `UNTIL=20261231`; `utc` writes the end of that local day as `UNTIL=20261231T225959Z`, which RFC 5545 requires when the event start has a time; `end-of-day-utc` writes the date at 23:59:59 UTC (`UNTIL=20261231T235959Z`) in every time zone. */
+  until?: UntilFormat
 }
 
 /** Builds the RRULE string, or `null` for "does not repeat". Weekdays are written in Monday-first order. */
@@ -80,9 +83,9 @@ export function formatRRule(r: Recurrence, { until = 'date' }: FormatRRuleOption
   if (r.freq === 'none') return null
   const out = [`FREQ=${r.freq.toUpperCase()}`, `INTERVAL=${Math.max(1, r.interval)}`]
   if (r.freq === 'weekly' && r.byDay.length) out.push(`BYDAY=${days.filter((d) => r.byDay.includes(d)).join(',')}`)
-  if (r.freq === 'monthly') out.push(`BYMONTHDAY=${r.monthDay}`)
+  if (r.freq === 'monthly' && r.monthDay) out.push(`BYMONTHDAY=${r.monthDay}`)
   if (r.count) out.push(`COUNT=${r.count}`)
-  else if (r.until) out.push(`UNTIL=${until === 'utc' ? untilUtc(r.until) : r.until}`)
+  else if (r.until) out.push(`UNTIL=${until === 'utc' ? untilUtc(r.until) : until === 'end-of-day-utc' ? `${r.until}T235959Z` : r.until}`)
   return out.join(';')
 }
 
@@ -113,6 +116,8 @@ export interface RecurrenceFieldLabels {
   yearly: string
   every: string
   onDay: string
+  /** Placeholder of the empty day-of-month input: the day comes from the event start. */
+  startDay: string
   ends: string
   never: string
   after: string
@@ -122,13 +127,13 @@ export interface RecurrenceFieldLabels {
   /** Unit next to the interval input, e.g. "week(s)". */
   unit: (freq: Exclude<RecurrenceFreq, 'none'>) => string
   /** The summary sentence; `days` are localised weekday names, `until` is `YYYY-MM-DD`. */
-  summary: (rule: { freq: Exclude<RecurrenceFreq, 'none'>; interval: number; days: string[]; monthDay: number; count?: number; until?: string }) => string
+  summary: (rule: { freq: Exclude<RecurrenceFreq, 'none'>; interval: number; days: string[]; monthDay?: number; count?: number; until?: string }) => string
 }
 
 
 export interface RecurrenceFieldProps {
-  /** How the end date is written: `date` (default, `UNTIL=20261231`) or `utc` (`UNTIL=20261231T225959Z`, what RFC 5545 asks for when the event start has a time). Both are read back. */
-  untilFormat?: 'date' | 'utc'
+  /** How the end date is written: `date` (default, `UNTIL=20261231`), `utc` (`UNTIL=20261231T225959Z`, the end of the local day, what RFC 5545 asks for when the event start has a time) or `end-of-day-utc` (`UNTIL=20261231T235959Z`). All are read back. */
+  untilFormat?: UntilFormat
   /** RFC 5545 RRULE (e.g. `FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE`) or `null` for "does not repeat". */
   value: string | null
   onValueChange: (value: string | null) => void
@@ -139,7 +144,7 @@ export interface RecurrenceFieldProps {
 }
 
 /** Number input that lets the field be empty while typing: commits a valid number at once, restores the committed one on blur. */
-function NumberDraft({ value, onCommit, max, ...props }: { value: number; onCommit: (n: number) => void; max?: number } & Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'type'>) {
+function NumberDraft({ value, onCommit, onClear, max, ...props }: { value: number | undefined; onCommit: (n: number) => void; onClear?: () => void; max?: number } & Omit<ComponentProps<typeof Input>, 'value' | 'onChange' | 'type'>) {
   const [draft, setDraft] = useState<string | null>(null)
   return (
     <Input
@@ -147,11 +152,12 @@ function NumberDraft({ value, onCommit, max, ...props }: { value: number; onComm
       type="number"
       min={1}
       max={max}
-      value={draft ?? value}
+      value={draft ?? value ?? ''}
       onChange={(e) => {
         setDraft(e.target.value)
         const n = Math.floor(Number(e.target.value))
-        if (e.target.value !== '' && n >= 1) onCommit(Math.min(max ?? Infinity, n))
+        if (e.target.value === '') onClear?.()
+        else if (n >= 1) onCommit(Math.min(max ?? Infinity, n))
       }}
       onBlur={(e) => {
         setDraft(null)
@@ -202,7 +208,16 @@ export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'd
           {r.freq === 'monthly' && (
             <div className="flex items-center gap-2 text-sm text-fg-muted">
               <span>{labels.onDay}</span>
-              <NumberDraft aria-label={labels.onDay} className="w-20" max={31} value={r.monthDay} onCommit={(monthDay) => set({ monthDay })} />
+              <NumberDraft
+                aria-label={labels.onDay}
+                placeholder={labels.startDay}
+                className="w-28"
+                max={31}
+                value={r.monthDay}
+                onCommit={(monthDay) => set({ monthDay })}
+                // Cleared: no BYMONTHDAY, the day comes from the event start.
+                onClear={() => set({ monthDay: undefined })}
+              />
             </div>
           )}
           <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
