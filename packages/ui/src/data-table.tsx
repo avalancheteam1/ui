@@ -185,7 +185,8 @@ function writeLayout(key: string, layout: Layout) {
 }
 function parseLayout(raw: string | null): Layout {
   try {
-    return raw ? (JSON.parse(raw) as Layout) : {}
+    const layout: unknown = raw ? JSON.parse(raw) : null
+    return layout && typeof layout === 'object' ? layout : {}
   } catch {
     return {}
   }

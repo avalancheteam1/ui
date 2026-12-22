@@ -51,6 +51,27 @@ export function SecretLinkField({ url, onCreate, onRegenerate, onDisable, emptyD
     }
   }
 
+  const error = failed && (
+    <span role="alert" className="block text-tone-danger">
+      {l.error}
+    </span>
+  )
+  // The error belongs in the dialog: the page behind it is covered and hidden from assistive technology.
+  const confirmProps = (description: string, action: () => Promise<unknown>) => ({
+    description: (
+      <>
+        <span className="block">{description}</span>
+        {error}
+      </>
+    ),
+    onOpenChange: () => setFailed(false),
+    onConfirm: () => {
+      setFailed(false)
+      return action()
+    },
+    onError: () => setFailed(true),
+  })
+
   return (
     <div className={className}>
       <div className="flex flex-col gap-3">
@@ -67,30 +88,24 @@ export function SecretLinkField({ url, onCreate, onRegenerate, onDisable, emptyD
             <div className="flex flex-wrap gap-2">
               <ConfirmDialog
                 title={l.regenerateTitle}
-                description={l.regenerateDescription}
+                {...confirmProps(l.regenerateDescription, onRegenerate)}
                 confirmLabel={l.regenerate}
                 cancelLabel={l.cancel}
-                onConfirm={onRegenerate}
-                onError={() => setFailed(true)}
-                onCancel={() => setFailed(false)}
                 trigger={<Button variant="secondary" size="sm">{l.regenerate}</Button>}
               />
               <ConfirmDialog
                 tone="danger"
                 title={l.disableTitle}
-                description={l.disableDescription}
+                {...confirmProps(l.disableDescription, onDisable)}
                 confirmLabel={l.disable}
                 cancelLabel={l.cancel}
-                onConfirm={onDisable}
-                onError={() => setFailed(true)}
-                onCancel={() => setFailed(false)}
                 trigger={<Button variant="danger" size="sm">{l.disable}</Button>}
               />
             </div>
           </>
         )}
         <p role="alert" className="text-sm text-tone-danger empty:hidden">
-          {failed ? l.error : null}
+          {failed && url === null ? l.error : null}
         </p>
       </div>
     </div>

@@ -55,6 +55,16 @@ function readValues(form: HTMLFormElement): FormValues {
   return values
 }
 
+/**
+ * True for an event that is not an edit of this form. React bubbles events through portals, so a nested dialog's own
+ * <form> and the search box of an open picker arrive here too.
+ */
+function isForeign(event: { target: EventTarget; currentTarget: HTMLFormElement }): boolean {
+  const target = event.target as HTMLElement
+  const owner = target.closest('form')
+  return owner ? owner !== event.currentTarget : target.matches('[role="combobox"], [type="search"]')
+}
+
 /** Path segments of an issue as strings (`['links', '0', 'url']`). */
 function pathOf(issue: Issue): string[] {
   return (issue.path ?? []).map((seg) => String(typeof seg === 'object' ? seg.key : seg))
@@ -145,7 +155,7 @@ export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverE
           noValidate
           onReset={(e) => {
             props.onReset?.(e)
-            if (e.defaultPrevented) return
+            if (e.defaultPrevented || isForeign(e)) return
             setMessages([])
             setIssues({})
             markDirty(false)
@@ -153,13 +163,14 @@ export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverE
           onSubmit={handleSubmit}
           onInput={(e) => {
             props.onInput?.(e)
+            if (isForeign(e)) return
             markDirty(true)
             const name = (e.target as HTMLInputElement).name
             if (name && name in issues) setIssues(({ [name]: _, ...rest }) => rest)
           }}
           onChange={(e) => {
             props.onChange?.(e)
-            markDirty(true)
+            if (!isForeign(e)) markDirty(true)
           }}
         >
           {children}

@@ -1,7 +1,7 @@
 'use client'
 
 import { Check, Pencil, X } from 'lucide-react'
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { IconButton } from './icon-button'
 import { Input } from './input'
 import { Textarea } from './textarea'
@@ -84,8 +84,19 @@ export function InlineEdit({
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const errorId = useId()
+  const root = useRef<HTMLDivElement>(null)
+  // True while the focus belongs to this component: false once the user left the editor (`saveOnBlur`).
+  const ownsFocus = useRef(false)
+
+  // Closing unmounts the focused control and saving disables it; both drop the focus to <body>.
+  useEffect(() => {
+    if (pending || !ownsFocus.current) return
+    if (document.activeElement === document.body) root.current?.querySelector<HTMLElement>(editing ? 'input, textarea, select, [contenteditable="true"]' : '[data-edit]')?.focus()
+    if (!editing) ownsFocus.current = false
+  }, [editing, pending])
 
   function open() {
+    ownsFocus.current = true
     setDraft(value)
     setError(null)
     setEditing(true)
@@ -124,14 +135,15 @@ export function InlineEdit({
 
   if (!editing) {
     return (
-      <div className={cn('group inline-flex max-w-full items-center gap-1', className)}>
+      <div ref={root} className={cn('group inline-flex max-w-full items-center gap-1', className)}>
         <span className={cn('min-w-0', !display && 'truncate', !value && 'text-fg-muted')}>{value ? (display ? display(value) : value) : l.placeholder}</span>
         <IconButton
           variant="ghost"
           size="sm"
           aria-label={`${l.edit} ${label}`}
           onClick={open}
-          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:opacity-100"
+          data-edit=""
+          className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 max-sm:opacity-100"
         >
           <Pencil aria-hidden="true" className="size-4" />
         </IconButton>
@@ -152,9 +164,11 @@ export function InlineEdit({
 
   return (
     <div
+      ref={root}
       className={cn('flex flex-col gap-1', className)}
       onBlur={(event) => {
         if (!saveOnBlur || pending || event.currentTarget.contains(event.relatedTarget as Node | null)) return
+        ownsFocus.current = false
         if (draft === value) setEditing(false)
         else void save()
       }}

@@ -78,6 +78,7 @@ export function NotificationBell({ items, open, onOpenChange, onMarkAllRead, onS
                 <>
                   <span className="flex items-center gap-2">
                     {!item.read && <span aria-hidden="true" className="size-2 shrink-0 rounded-pill bg-accent" />}
+                    {!item.read && <span className="sr-only">{`${labels.unread}: `}</span>}
                     <span className={item.read ? 'text-fg' : 'font-semibold text-fg-strong'}>{item.title}</span>
                   </span>
                   {item.body && <span className="text-fg-muted">{item.body}</span>}

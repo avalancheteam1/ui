@@ -77,6 +77,7 @@ export const defaultLabels = {
     delete: 'Delete',
     deleteTitle: 'Delete this comment?',
     error: 'Could not post your comment. Try again.',
+    deleteError: 'Could not delete the comment. Try again.',
     closed: 'Discussion is closed',
   },
   // `close` has no default: only forwarded to the dialog, so a provider's `dialog.close` still applies when unset.
@@ -245,7 +246,7 @@ export const defaultLabels = {
     confirm: 'Almost done: check your inbox and confirm your subscription.',
   },
   notFound: { title: 'Page not found', description: 'The page you are looking for does not exist or has moved.', back: 'Go back' },
-  notificationBell: { bell: 'Notifications', title: 'Notifications', markAllRead: 'Mark all as read', empty: 'You are all caught up' },
+  notificationBell: { bell: 'Notifications', title: 'Notifications', markAllRead: 'Mark all as read', empty: 'You are all caught up', unread: 'Unread' },
   numberInput: { decrease: 'Decrease', increase: 'Increase' },
   pageLoader: { loading: 'Loading' },
   pagination: {

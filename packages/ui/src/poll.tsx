@@ -45,7 +45,14 @@ export function Poll(props: PollProps) {
   const l = useLabels('poll', labels)
   const locale = useLocale()
   const group = useId()
-  const [wired] = useFieldGroupProps({ name, disabled: rest.disabled })
+  const legendId = useId()
+  const [wired, inField] = useFieldGroupProps({
+    id: rest.id,
+    name,
+    disabled: rest.disabled,
+    'aria-describedby': rest['aria-describedby'],
+    'aria-invalid': rest['aria-invalid'],
+  })
   const [selected, setSelected] = useControlled<string[]>(
     props.multiple ? props.value : props.value === undefined ? undefined : props.value === null ? [] : [props.value],
     props.multiple ? (props.defaultValue ?? []) : props.defaultValue ? [props.defaultValue] : [],
@@ -55,8 +62,17 @@ export function Poll(props: PollProps) {
   const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 })
 
   return (
-    <fieldset {...rest} disabled={wired.disabled} className={cn('flex min-w-0 flex-col gap-2 border-0 p-0', className)}>
-      <legend className="mb-1 text-sm font-medium text-fg-strong">{legend}</legend>
+    <fieldset
+      {...rest}
+      id={wired.id}
+      // In a Field: its label, then the question.
+      aria-labelledby={inField ? `${wired['aria-labelledby']} ${legendId}` : rest['aria-labelledby']}
+      aria-describedby={wired['aria-describedby']}
+      aria-invalid={wired['aria-invalid']}
+      disabled={wired.disabled}
+      className={cn('group flex min-w-0 flex-col gap-2 border-0 p-0', className)}
+    >
+      <legend id={legendId} className="mb-1 text-sm font-medium text-fg-strong">{legend}</legend>
       {options.map((o) => {
         const votes = count(o.votes)
         const share = total ? votes / total : 0
@@ -66,13 +82,16 @@ export function Poll(props: PollProps) {
             key={o.id}
             className={cn(
               'relative flex cursor-pointer flex-col gap-1 overflow-hidden rounded-control border px-3 py-2 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60',
-              checked ? 'border-accent bg-accent-soft' : 'border-input bg-surface-2',
+              checked ? 'border-accent bg-accent-soft' : 'border-input bg-surface-2 group-aria-invalid:border-tone-danger',
             )}
           >
             <span className="flex items-center gap-2">
               <input
                 type={multiple ? 'checkbox' : 'radio'}
-                name={wired.name ?? group}
+                // Radios need a shared name for the arrow keys. Without a form name it must not be submitted:
+                // `form` pointing at no form detaches them from the surrounding one.
+                name={wired.name ?? (multiple ? undefined : group)}
+                form={wired.name || multiple ? undefined : group}
                 value={o.id}
                 checked={checked}
                 disabled={o.disabled}

@@ -4,6 +4,7 @@ import { CheckboxGroup } from '@base-ui/react/checkbox-group'
 import { useId, useState, type ReactNode } from 'react'
 import { Checkbox } from './checkbox'
 import { FieldReset, useFieldGroupProps, useNameCheck } from './field'
+import { HiddenInput } from './internal/hidden-input'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
 import { SearchInput } from './search-input'
@@ -102,6 +103,8 @@ export function CheckboxList({
       style={maxHeight === undefined ? undefined : { maxHeight }}
       className={cn('flex flex-col gap-3', maxHeight !== undefined && 'overflow-y-auto p-1', !searchable && className)}
     >
+      {/* Not the checkboxes' own names: options hidden by the search are unmounted but stay selected. */}
+      <HiddenInput name={wired.name} value={options.filter((o) => !o.disabled && current.includes(o.value)).map((o) => o.value)} disabled={wired.disabled} />
       {visible.length === 0 && <p className="text-sm text-fg-muted">{emptyNode}</p>}
       {visible.map((option) => (
         <FieldReset key={option.value}>
@@ -109,7 +112,6 @@ export function CheckboxList({
           value={option.value}
           label={option.label}
           disabled={option.disabled}
-          name={wired.name}
           invalid={invalid || !!error || !!wired['aria-invalid']}
         />
         </FieldReset>
@@ -119,7 +121,11 @@ export function CheckboxList({
   if (!error && !searchable && !showCount) return list
   return (
     <div className={cn(searchable && 'flex flex-col gap-3', searchable && className)}>
-      {searchable && <SearchInput size="sm" value={query} onValueChange={setQuery} placeholder={l.search} disabled={wired.disabled} />}
+      {searchable && (
+        <FieldReset>
+          <SearchInput size="sm" value={query} onValueChange={setQuery} placeholder={l.search} disabled={wired.disabled} />
+        </FieldReset>
+      )}
       {list}
       {showCount && (
         <p aria-live="polite" className="text-sm text-fg-muted tabular-nums">

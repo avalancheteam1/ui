@@ -1,7 +1,7 @@
 'use client'
 
 import { Lock, Pencil, Reply, Trash2 } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar } from './avatar'
 import { Button } from './button'
 import { ConfirmDialog } from './confirm-dialog'
@@ -87,6 +87,13 @@ function Composer({
   const [internal, setInternal] = useState(false)
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
+  const form = useRef<HTMLFormElement>(null)
+
+  // An editor opened from a button (edit, reply) takes the focus; the composer at the top of the thread does not.
+  const opened = !!onCancel
+  useEffect(() => {
+    if (opened) form.current?.querySelector<HTMLElement>('textarea, input, [contenteditable="true"]')?.focus()
+  }, [opened])
 
   async function submit() {
     setPending(true)
@@ -105,6 +112,7 @@ function Composer({
 
   return (
     <form
+      ref={form}
       className="flex flex-col gap-2"
       onSubmit={(e) => {
         e.preventDefault()
@@ -157,9 +165,22 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
   const locale = useExplicitLocale()
   const [replyTo, setReplyTo] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
+  const [deleteFailed, setDeleteFailed] = useState(false)
+  const root = useRef<HTMLDivElement>(null)
+  // The button that opened the editor, to give the focus back when the editor closes.
+  const opener = useRef<string | null>(null)
 
+  useEffect(() => {
+    if (editing !== null || replyTo !== null || !opener.current) return
+    // Only when the closed editor held the focus: the user may have moved on while it was saving.
+    if (document.activeElement === document.body) root.current?.querySelector<HTMLElement>(`[data-opener="${CSS.escape(opener.current)}"]`)?.focus()
+    opener.current = null
+  }, [editing, replyTo])
+
+  const ids = new Set(comments.map((c) => c.id))
   function render(parentId: string | undefined, depth: number): ReactNode {
-    const items = comments.filter((c) => c.parentId === parentId)
+    // A reply whose parent is not in the list (deleted, on another page) is shown at the top level instead of being lost.
+    const items = comments.filter((c) => (c.parentId !== undefined && ids.has(c.parentId) ? c.parentId : undefined) === parentId)
     if (!items.length) return null
     return (
       <ul className={depth ? 'ms-4 flex flex-col gap-4 border-s border-border ps-4 sm:ms-10' : 'flex flex-col gap-6'}>
@@ -196,13 +217,13 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
               )}
               <div className="flex items-center gap-1">
                 {canPost && depth < maxDepth && c.canReply !== false && (
-                  <Button variant="ghost" size="sm" onClick={() => setReplyTo(c.id)}>
+                  <Button variant="ghost" size="sm" data-opener={`reply-${c.id}`} onClick={() => { opener.current = `reply-${c.id}`; setReplyTo(c.id) }}>
                     <Reply aria-hidden="true" className="size-4" />
                     {labels.reply}
                   </Button>
                 )}
                 {c.canEdit && onEdit && c.text !== undefined && editing !== c.id && (
-                  <Button variant="ghost" size="sm" onClick={() => setEditing(c.id)}>
+                  <Button variant="ghost" size="sm" data-opener={`edit-${c.id}`} onClick={() => { opener.current = `edit-${c.id}`; setEditing(c.id) }}>
                     <Pencil aria-hidden="true" className="size-4" />
                     {labels.edit}
                   </Button>
@@ -213,7 +234,19 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
                     title={labels.deleteTitle}
                     confirmLabel={labels.delete}
                     cancelLabel={labels.cancel}
-                    onConfirm={() => onDelete(c.id)}
+                    description={
+                      deleteFailed && (
+                        <span role="alert" className="block text-tone-danger">
+                          {labels.deleteError}
+                        </span>
+                      )
+                    }
+                    onOpenChange={() => setDeleteFailed(false)}
+                    onConfirm={() => {
+                      setDeleteFailed(false)
+                      return onDelete(c.id)
+                    }}
+                    onError={() => setDeleteFailed(true)}
                     trigger={<IconButton variant="ghost" size="sm" tone="danger" aria-label={labels.delete}><Trash2 aria-hidden="true" className="size-4" /></IconButton>}
                   />
                 )}
@@ -237,7 +270,7 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div ref={root} className="flex flex-col gap-6">
       {closed && (
         <p className="flex items-center gap-2 text-sm text-fg-muted">
           <Lock aria-hidden="true" className="size-4" />

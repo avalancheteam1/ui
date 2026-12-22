@@ -13,7 +13,7 @@ Bell icon button with an unread count badge (99+) that opens a Popover listing n
 | `onSelect` | `(item) => void` | Item activated |
 | `renderLink` | `(item) => ReactElement` | Renders items with `href` as links, e.g. `<a href={item.href} />` |
 | `footer` | `ReactNode` | Below the list |
-| `labels` | `Partial<...>` | `bell`, `title`, `markAllRead`, `empty` |
+| `labels` | `Partial<...>` | `bell`, `title`, `markAllRead`, `empty`, `unread` (read before the title of an unread item) |
 
 ```tsx
 <NotificationBell items={items} onMarkAllRead={markAll} renderLink={(i) => <a href={i.href} />} />

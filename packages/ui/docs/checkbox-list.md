@@ -9,7 +9,7 @@
 | `onValueChange` | `(value: string[]) => void` | |
 | `aria-label` | `string` | Group name; optional inside a `<Field>`, which names it |
 | `disabled`, `invalid` | `boolean` | |
-| `name` | `string` | Form field name (or from the surrounding `<Field name>`); one entry per checked value is submitted |
+| `name` | `string` | Form field name (or from the surrounding `<Field name>`); one entry per checked value is submitted, also for options the search hides |
 | `error` | `ReactNode` | Message below the group, linked via `aria-describedby`, marks the boxes invalid |
 | `showCount` | `boolean` | "N selected" line below the list (`aria-live="polite"`, text from `labels.checkboxList.selected`) |
 | `searchable` | `boolean \| 'auto'` | Default `'auto'`: search box with 8+ options; `true`/`false` force it. Filters by label (or value for non-string labels). |

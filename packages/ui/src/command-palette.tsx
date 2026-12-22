@@ -140,7 +140,10 @@ function Palette({ items, placeholder, empty, onClose }: { items: CommandItem[];
     const move = { ArrowDown: 1, ArrowUp: -1 }[e.key]
     if (move) {
       e.preventDefault()
-      setActive((flat.indexOf(current!) + move + flat.length) % flat.length)
+      const next = (flat.indexOf(current!) + move + flat.length) % flat.length
+      setActive(next)
+      // The focus stays in the search field, so the browser does not scroll the list by itself. (jsdom has no scrollIntoView.)
+      document.getElementById(`${id}-${flat[next]!.id}`)?.scrollIntoView?.({ block: 'nearest' })
     } else if (e.key === 'Enter' && current && !isComposing(e)) {
       e.preventDefault()
       // Cmd/Ctrl+Enter: new tab, like Cmd/Ctrl-click; the palette stays open for the next one.

@@ -9,7 +9,7 @@ Dropzone on a real `<input type="file">` (focusable, the drop area is its label)
 | `accept` | `string` | `.pdf`, `image/*`, `image/png` (comma separated) |
 | `multiple`, `maxBytes`, `maxFiles` | | Limits |
 | `value` / `defaultValue` | `File[]` | |
-| `onValueChange` | `(files: File[]) => void` | |
+| `onValueChange` | `(files: File[]) => void` | Not called when every picked file was rejected |
 | `onReject` | `(rejections: FileRejection[]) => void` | `{ file, reason: 'type' \| 'size' \| 'count' }` |
 | `variant` | `'dropzone' \| 'button'` | `button` renders one Button that opens the file dialog ("Import CSV"); no drop area |
 | `buttonProps` | `{ variant?, size? }` | Look of the button in `button` mode (default `secondary`, `md`) |

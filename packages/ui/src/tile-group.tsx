@@ -67,6 +67,7 @@ export function TileGroup({
             key={option.value}
             value={option.value}
             disabled={option.disabled}
+            {...(multiple && { name: wired.name })}
             aria-labelledby={titleId}
             // Compact titles truncate: show the full one on hover.
             title={compact && typeof option.title === 'string' ? option.title : undefined}

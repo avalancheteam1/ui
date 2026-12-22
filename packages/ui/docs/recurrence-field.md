@@ -12,6 +12,8 @@ Builds a recurrence rule. The value is an RFC 5545 RRULE string (`FREQ=WEEKLY;IN
 | `untilFormat` | `'date' \| 'utc' \| 'end-of-day-utc'` | How `UNTIL` is written; default `date` |
 | `labels` | `Partial<RecurrenceFieldLabels>` | English defaults |
 
+Inside a `Field` the label names the group, `disabled` and the error state reach every part, and with a `Field` `name` the RRULE string submits with the form.
+
 `untilFormat` (`UntilFormat`) is `date` (default, `UNTIL=20261231`), `utc` (`UNTIL=20261231T225959Z`, the end of the picked local day in UTC, which RFC 5545 asks for when the event start has a time) or `end-of-day-utc` (`UNTIL=20261231T235959Z`, the picked date at 23:59:59 UTC in every time zone). `parseRRule` reads all three and gives back the date the user picked (a `T235959Z` value is read as its own date). `formatRRule(recurrence, { until })` takes the same option (`FormatRRuleOptions`).
 
 Monthly repeats write `BYMONTHDAY` only when a day is set: switching to monthly, or clearing the "On day" input (placeholder `labels.startDay`), leaves it out, so the day comes from the event start (`DTSTART`). `Recurrence.monthDay` is then `undefined`.

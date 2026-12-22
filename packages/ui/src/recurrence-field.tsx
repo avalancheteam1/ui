@@ -2,7 +2,9 @@
 
 import { canonicalLocale } from './internal/locale'
 import { useState, type ComponentProps } from 'react'
+import { FieldReset, useFieldGroupProps } from './field'
 import { Input } from './input'
+import { HiddenInput } from './internal/hidden-input'
 import { Select } from './select'
 import { ToggleChip } from './toggle-chip'
 import { cn } from './utils'
@@ -170,6 +172,8 @@ function NumberDraft({ value, onCommit, onClear, max, ...props }: { value: numbe
 /** Builds a recurrence rule. The value is an RRULE string; a summary line below shows it in words. */
 export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'date', labels: labelsProp, className }: RecurrenceFieldProps) {
   const labels = useLabels('recurrenceField', labelsProp)
+  const [wired] = useFieldGroupProps({ 'aria-label': labels.frequency })
+  const parts = { disabled: wired.disabled, invalid: !!wired['aria-invalid'] }
   const r = parseRRule(value)
   const set = (patch: Partial<Recurrence>) => onValueChange(formatRRule({ ...r, ...patch }, { until: untilFormat }))
   // An emptied end date cannot be read back from the value, so remember the value it produced: any outside change drops it.
@@ -178,8 +182,18 @@ export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'd
   const untilInput = r.until ? `${r.until.slice(0, 4)}-${r.until.slice(4, 6)}-${r.until.slice(6, 8)}` : ''
 
   return (
-    <div role="group" aria-label={labels.frequency} className={cn('flex flex-col gap-3', className)}>
+    <div
+      role="group"
+      id={wired.id}
+      aria-label={wired['aria-label']}
+      aria-labelledby={wired['aria-labelledby']}
+      aria-describedby={wired['aria-describedby']}
+      className={cn('flex flex-col gap-3', className)}
+    >
+      <HiddenInput name={wired.name} value={value} disabled={wired.disabled} />
+      <FieldReset>
       <Select
+        {...parts}
         aria-label={labels.frequency}
         value={r.freq}
         onChange={(e) => set({ freq: e.target.value as RecurrenceFreq })}
@@ -189,7 +203,7 @@ export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'd
         <>
           <div className="flex items-center gap-2 text-sm text-fg-muted">
             <span>{labels.every}</span>
-            <NumberDraft aria-label={labels.every} className="w-20" value={r.interval} onCommit={(interval) => set({ interval })} />
+            <NumberDraft {...parts} aria-label={labels.every} className="w-20" value={r.interval} onCommit={(interval) => set({ interval })} />
             <span>{labels.unit(r.freq, r.interval)}</span>
           </div>
           {r.freq === 'weekly' && (
@@ -197,6 +211,7 @@ export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'd
               {days.map((d) => (
                 <ToggleChip
                   key={d}
+                  disabled={parts.disabled}
                   pressed={r.byDay.includes(d)}
                   onPressedChange={(on) => set({ byDay: on ? [...r.byDay, d] : r.byDay.filter((x) => x !== d) })}
                 >
@@ -209,6 +224,7 @@ export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'd
             <div className="flex items-center gap-2 text-sm text-fg-muted">
               <span>{labels.onDay}</span>
               <NumberDraft
+                {...parts}
                 aria-label={labels.onDay}
                 placeholder={labels.startDay}
                 className="w-28"
@@ -222,6 +238,7 @@ export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'd
           )}
           <div className="flex flex-wrap items-center gap-2 text-sm text-fg-muted">
             <Select
+              {...parts}
               aria-label={labels.ends}
               className="w-40"
               value={end}
@@ -237,10 +254,11 @@ export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'd
               ]}
             />
             {end === 'count' && (
-              <NumberDraft aria-label={labels.occurrences} className="w-20" value={r.count ?? 1} onCommit={(count) => set({ count })} />
+              <NumberDraft {...parts} aria-label={labels.occurrences} className="w-20" value={r.count ?? 1} onCommit={(count) => set({ count })} />
             )}
             {end === 'until' && (
               <Input
+                {...parts}
                 type="date"
                 aria-label={labels.endDate}
                 className="w-44"
@@ -256,6 +274,7 @@ export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'd
           </div>
         </>
       )}
+      </FieldReset>
       <p aria-live="polite" className="text-sm text-fg-muted">
         {summarizeRRule(value, locale, labels)}
       </p>

@@ -12,7 +12,7 @@ Options with a vote count, a share and a bar, for one choice (radios) or several
 | `onValueChange` | `(id: string \| null) => void` (or `(ids: string[]) => void`) | |
 | `multiple` | `boolean` | Checkboxes instead of radios |
 | `showResults` | `boolean` | `false` hides counts, shares and bars (default true) |
-| `name` | `string` | Submitted name; the chosen id(s) submit with the form |
+| `name` | `string` | Submitted name (or from `Field`); the chosen id(s) submit with the form. Without one nothing is submitted |
 | `disabled` | `boolean` | Whole poll |
 | `labels` | `{ votes, total }` | `poll` namespace; both take the number |
 | `className` | `string` | Merged |

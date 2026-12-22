@@ -6,8 +6,8 @@ import { useFieldControlProps } from './field'
 import { Button, type ButtonProps } from './button'
 import { IconButton } from './icon-button'
 import { useControlled } from './internal/use-controlled'
-import { useLabels } from './labels'
-import { cn } from './utils'
+import { useLabels, useLocale } from './labels'
+import { cn, formatBytes } from './utils'
 
 /** A file that is already on the server, or on its way there. */
 export interface FileUploadItem {
@@ -59,17 +59,6 @@ export interface FileUploadProps {
   }>
 }
 
-function formatBytes(n: number) {
-  if (n < 1024) return `${n} B`
-  const units = ['KB', 'MB', 'GB']
-  let i = -1
-  do {
-    n /= 1024
-    i++
-  } while (n >= 1024 && i < units.length - 1)
-  return `${n.toFixed(n < 10 ? 1 : 0)} ${units[i]}`
-}
-
 // accept is a comma list of `.ext`, `type/*` or `type/sub`.
 function matchesAccept(file: File, accept?: string) {
   if (!accept) return true
@@ -103,6 +92,7 @@ export function FileUpload({
   ...props
 }: FileUploadProps) {
   const labels = useLabels('fileUpload', labelOverrides)
+  const locale = useLocale()
   const f = useFieldControlProps({ ...props, 'aria-invalid': invalid || undefined } as {
     id?: string
     name?: string
@@ -138,9 +128,8 @@ export function FileUpload({
     }
     setRejections(rejected)
     if (rejected.length) onReject?.(rejected)
-    // Single mode: keep the current file when nothing valid replaces it.
-    const result = !multiple && next.length === 0 ? files : next
-    setFiles(result)
+    // Nothing accepted: keep the current files and stay silent, or an app that consumes the pick would get the old file again.
+    if (next.length > (multiple ? files.length : 0)) setFiles(next)
   }
 
   function onChange(e: ChangeEvent<HTMLInputElement>) {
@@ -230,7 +219,7 @@ export function FileUpload({
                 ) : (
                   <span className="min-w-0 truncate text-fg-strong">{item.name}</span>
                 )}
-                {item.size !== undefined && <span className="shrink-0 text-fg-muted tabular-nums">{formatBytes(item.size)}</span>}
+                {item.size !== undefined && <span className="shrink-0 text-fg-muted tabular-nums">{formatBytes(item.size, { locale })}</span>}
                 {onRemoveUpload && (
                   <IconButton size="xs" variant="ghost" aria-label={labels.remove(item.name)} disabled={f.disabled} onClick={() => onRemoveUpload(item)}>
                     <X aria-hidden="true" />
@@ -254,7 +243,7 @@ export function FileUpload({
           {files.map((file, i) => (
             <li key={`${file.name}-${i}`} className="flex items-center justify-between gap-2 rounded-control border border-input px-3 py-1.5 text-sm">
               <span className="min-w-0 truncate text-fg-strong">{file.name}</span>
-              <span className="shrink-0 text-fg-muted tabular-nums">{formatBytes(file.size)}</span>
+              <span className="shrink-0 text-fg-muted tabular-nums">{formatBytes(file.size, { locale })}</span>
               <IconButton
                 size="xs"
                 variant="ghost"

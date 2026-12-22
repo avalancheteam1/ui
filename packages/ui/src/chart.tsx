@@ -61,6 +61,9 @@ const tooltip = {
   cursor: { stroke: 'var(--t1-border)', fill: 'var(--t1-border)', fillOpacity: 0.3 },
 } as const
 
+/** A gap (`null`, missing, not a number) is an empty cell, never 0. */
+const cellText = (v: unknown, format: (value: number) => string) => (v == null || v === '' || !Number.isFinite(Number(v)) ? '' : format(Number(v)))
+
 function Frame<T extends object>({ data, xKey, series, height = 240, formatValue, formatX, className, children, ...rest }: ChartProps<T> & { children: React.ReactElement }) {
   const fx = formatX ?? String
   const fv = formatValue ?? String
@@ -88,7 +91,7 @@ function Frame<T extends object>({ data, xKey, series, height = 240, formatValue
             <tr key={i}>
               <th scope="row">{fx(row[xKey] as string | number)}</th>
               {series.map((s) => (
-                <td key={s.key}>{fv(Number((row as Record<string, unknown>)[s.key]))}</td>
+                <td key={s.key}>{cellText((row as Record<string, unknown>)[s.key], fv)}</td>
               ))}
             </tr>
           ))}

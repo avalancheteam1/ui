@@ -38,7 +38,9 @@ export function AsyncSearchSelect({
   const [results, setResults] = useState<ComboboxOption[]>([])
   const [loading, setLoading] = useState(true) // the first list is requested on mount
   const [failed, setFailed] = useState(false)
-  const [selected, setSelected] = useState<ComboboxOption | null>(selectedOption ?? null)
+  const [picked, setSelected] = useState<ComboboxOption | null>(selectedOption ?? null)
+  // `selectedOption` may arrive (or change) after mount, together with `value`: an edit form that loads its record.
+  const selected = selectedOption && selectedOption.value === value ? selectedOption : picked
   const controller = useRef<AbortController | null>(null)
   const load = useRef(loadOptions)
   const seen = useRef(new Map<string, ComboboxOption>())

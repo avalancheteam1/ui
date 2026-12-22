@@ -29,9 +29,9 @@ export function addMonths(date: Date, n: number) {
 export const toInputValue = (date?: Date | null) =>
   date && !Number.isNaN(date.getTime()) ? `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` : ''
 
-/** Local-midnight date from `YYYY-MM-DD`, or undefined when empty or not a real date. */
+/** Local-midnight date from `YYYY-MM-DD`, or undefined when empty, not a real date, or a year below 1000 (one still being typed: `0002`). */
 export function fromInputValue(text: string): Date | undefined {
-  const m = /^(\d{4,})-(\d{2})-(\d{2})$/.exec(text)
+  const m = /^([1-9]\d{3,})-(\d{2})-(\d{2})$/.exec(text)
   if (!m) return undefined
   const date = new Date(+m[1]!, +m[2]! - 1, +m[3]!)
   return date.getMonth() === +m[2]! - 1 && date.getDate() === +m[3]! ? date : undefined
@@ -247,20 +247,25 @@ export function DateInput({
   max?: Date
   label: string
 }) {
+  // Text that is not a selectable date yet. Without it React would write the old value back into the field while the user types.
+  const [draft, setDraft] = useState<string | null>(null)
   return (
     <input
       type="date"
       aria-label={label}
-      value={toInputValue(value)}
+      value={draft ?? toInputValue(value)}
       min={toInputValue(min) || undefined}
       max={toInputValue(max) || undefined}
       onChange={(e) => {
         const date = fromInputValue(e.target.value)
-        if (date) {
-          if ((min && date < min) || (max && date > max)) return
-          onValueChange(date)
-        } else if (e.target.value === '') onClear?.()
+        if (date && !(min && date < min) && !(max && date > max)) {
+          setDraft(null)
+          return onValueChange(date)
+        }
+        setDraft(e.target.value)
+        if (e.target.value === '') onClear?.()
       }}
+      onBlur={() => setDraft(null)}
       className={cn(controlClasses, 'h-control-sm min-w-0 flex-1 px-2 text-sm')}
     />
   )
