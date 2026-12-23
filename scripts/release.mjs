@@ -18,6 +18,6 @@ run('npm', ['version', bump, '--no-git-tag-version'], { cwd: 'packages/ui' })
 const { version } = JSON.parse(readFileSync('packages/ui/package.json', 'utf8'))
 
 git('commit', '-am', `chore: release v${version}`)
-git('tag', `v${version}`)
+git('tag', '-m', `v${version}`, `v${version}`)
 git('push', 'origin', 'main', `v${version}`)
 console.log(`Pushed v${version}. Watch the Release workflow on GitHub.`)
