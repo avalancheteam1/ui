@@ -144,7 +144,6 @@ describe('KanbanBoard', () => {
 describe('DataTable', () => {
   const columns = [{ key: 'name', label: 'Name' }, { key: 'city', label: 'City', hideBelow: 'md' as const }]
   it('a click on a column edge does not freeze the widths', () => {
-    HTMLElement.prototype.setPointerCapture ??= () => {}
     render(<DataTable columns={columns} data={[{ name: 'Ada' }]} layoutKey="edge" />)
     const edge = screen.getAllByRole('separator')[0]!
     fireEvent.pointerDown(edge)

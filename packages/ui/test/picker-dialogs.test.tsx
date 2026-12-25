@@ -20,8 +20,9 @@ it('IconPicker opens, filters by search and reports the selection', async () => 
 })
 
 it('ImageCropDialog shows the Cancel and confirm buttons and takes label overrides', async () => {
-  URL.createObjectURL ??= () => 'blob:x'
-  URL.revokeObjectURL ??= () => {}
+  // Always replaced: Vitest cannot read the Blob of a jsdom that has its own createObjectURL.
+  URL.createObjectURL = () => 'blob:x'
+  URL.revokeObjectURL = () => {}
   const file = new File(['x'], 'a.png', { type: 'image/png' })
   const { unmount } = render(<ImageCropDialog file={file} onClose={vi.fn()} onCropped={vi.fn()} />)
   expect(await screen.findByRole('dialog', { name: 'Crop your photo' })).toBeInTheDocument()
