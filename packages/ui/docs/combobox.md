@@ -14,7 +14,7 @@ Searchable select on Base UI Combobox, single or multi (`multiple`, chips). `Com
 | `placeholder`, `emptyText`, `renderOption` | | |
 | `size` | `'sm' \| 'md' \| 'lg'` | |
 | `name`, `id`, `required`, `disabled` | | `name` submits through a hidden input |
-| `aria-label`, `aria-describedby`, `aria-invalid` | | |
+| `aria-label`, `aria-describedby`, `aria-invalid` | | Inside a Field its label is the name and `aria-label` is ignored |
 | `invalid` | `boolean` | Alias for `aria-invalid` |
 | `clearable` (single) | `boolean` | Default `true`. Only the clear button sets the value to `null`: emptying the text starts a new search, and the label comes back when the list closes without a pick |
 | `clearOnSelect` (single) | `boolean` | Empties the field after a pick, for "add to the list" pickers: `onValueChange` reports the pick, `value` is not used |
@@ -23,7 +23,7 @@ Searchable select on Base UI Combobox, single or multi (`multiple`, chips). `Com
 | `defaultOptions` | `ComboboxOption[]` | Shortlist shown while the search is empty |
 | `onSearchChange`, `searchDelay` | `(query) => void`, `number` | Search text (debounced by `searchDelay` ms, default 0), e.g. to load options from a server |
 | `filter` | `boolean` | `false`: show `options` as given (server-filtered). Default `true` |
-| `loading`, `loadingText` | `boolean`, `ReactNode` | `loadingText` (default `Searching…`) replaces `emptyText` |
+| `loading`, `loadingText` | `boolean`, `ReactNode` | The options still belong to an earlier search: Enter picks nothing and `loadingText` (default `Searching…`) replaces `emptyText`. The wait of `searchDelay` is covered. If you debounce yourself, set `loading` from the first keystroke: `loading={query !== debouncedQuery \|\| isLoading}` |
 | `onCreate`, `createLabel` | `(text) => void`, `(text) => ReactNode` | Adds an `Add “text”` row when the text matches no label or keyword; you add the option and select it |
 | `labels` | `LabelsOf<'combobox'>` | Per-instance strings (keys `empty`, `loading`, `create`, `remove`, `clear`, `open`). |
 

@@ -5,6 +5,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react'
 import { Drawer } from './drawer'
 import { IconButton } from './icon-button'
 import { useLabels, type LabelsOf } from './labels'
+import { AppLink } from './link-provider'
 import { Team1Wordmark } from './team1-logo'
 import { cn } from './utils'
 
@@ -35,7 +36,7 @@ export interface SiteHeaderProps extends Omit<ComponentProps<'header'>, 'childre
   labels?: LabelsOf<'siteHeader'>
 }
 
-const defaultRenderLink = (item: SiteHeaderItem, props: SiteHeaderLinkProps) => <a href={item.href} {...props} />
+const defaultRenderLink = (item: SiteHeaderItem, props: SiteHeaderLinkProps) => <AppLink href={item.href} {...props} />
 
 function NavLinks({ items, renderLink, vertical }: { items: SiteHeaderItem[]; renderLink: NonNullable<SiteHeaderProps['renderLink']>; vertical?: boolean }) {
   return (

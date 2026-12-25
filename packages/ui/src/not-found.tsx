@@ -4,6 +4,7 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { Button } from './button'
 import { Heading } from './heading'
 import { useLabels, type LabelsOf } from './labels'
+import { AppLink } from './link-provider'
 import { cn } from './utils'
 
 export interface NotFoundProps extends Omit<ComponentProps<'div'>, 'title'> {
@@ -42,7 +43,7 @@ export function NotFound({ title, description, onBack, backHref, backRender, bac
       </Heading>
       {(description ?? labels.description) && <p className="max-w-md text-sm text-fg-muted">{description ?? labels.description}</p>}
       {backHref ? (
-        <Button variant="secondary" render={backRender ?? <a href={backHref} />}>
+        <Button variant="secondary" render={backRender ?? <AppLink href={backHref} />}>
           {labels.back}
         </Button>
       ) : (

@@ -118,6 +118,10 @@
       "types": "./dist/collapse-toggle.d.ts",
       "default": "./dist/collapse-toggle.js"
     },
+    "./collapsible-card": {
+      "types": "./dist/collapsible-card.d.ts",
+      "default": "./dist/collapsible-card.js"
+    },
     "./color-dot": {
       "types": "./dist/color-dot.d.ts",
       "default": "./dist/color-dot.js"
@@ -210,6 +214,10 @@
       "types": "./dist/file-upload.d.ts",
       "default": "./dist/file-upload.js"
     },
+    "./filter-bar": {
+      "types": "./dist/filter-bar.d.ts",
+      "default": "./dist/filter-bar.js"
+    },
     "./form": {
       "types": "./dist/form.d.ts",
       "default": "./dist/form.js"
@@ -273,6 +281,10 @@
     "./lightbox": {
       "types": "./dist/lightbox.d.ts",
       "default": "./dist/lightbox.js"
+    },
+    "./link-provider": {
+      "types": "./dist/link-provider.d.ts",
+      "default": "./dist/link-provider.js"
     },
     "./linkify": {
       "types": "./dist/linkify.d.ts",
@@ -385,6 +397,10 @@
     "./recurrence-field": {
       "types": "./dist/recurrence-field.d.ts",
       "default": "./dist/recurrence-field.js"
+    },
+    "./relative-time": {
+      "types": "./dist/relative-time.d.ts",
+      "default": "./dist/relative-time.js"
     },
     "./removable-chip": {
       "types": "./dist/removable-chip.d.ts",

@@ -6,6 +6,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { Card } from './card'
 import { numberFormat } from './internal/number-format'
 import { useLabels, useLocale } from './labels'
+import { AppLink } from './link-provider'
 import { Skeleton } from './skeleton'
 import { Sparkline } from './sparkline'
 import { cn } from './utils'
@@ -49,6 +50,8 @@ export interface StatCardProps {
   loading?: boolean
   /** Makes the whole card a link: `render={<a href="/members" />}` or your router's link. */
   render?: ReactElement
+  /** Makes the whole card a link through the `LinkProvider` router link. */
+  href?: string
   /** `up`/`down` are read by screen readers before the trend; `period` follows it; `empty` replaces a null value. */
   labels?: Partial<{ up: string; down: string; period: string; empty: string }>
   className?: string
@@ -67,12 +70,14 @@ export function StatCard({
   sparklineData,
   chart,
   loading,
-  render,
+  href,
+  render: renderProp,
   labels: labelsProp,
   className,
 }: StatCardProps) {
   const labels = useLabels('statCard', labelsProp)
   const locale = useLocale()
+  const render = renderProp ?? (href === undefined ? undefined : <AppLink href={href} />)
   const up = (trend ?? 0) >= 0
   const Arrow = up ? ArrowUpRight : ArrowDownRight
 
@@ -80,21 +85,22 @@ export function StatCard({
     defaultTagName: 'div',
     render,
     props: {
-      className: cn('group block p-5', render && 'rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'),
+      className: cn('group block p-5 @max-[15rem]:p-4', render && 'rounded-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'),
       children: (
         <>
-          <div className="flex items-start gap-3">
+          <div className={cn('flex items-start gap-3', icon && '@max-[15rem]:flex-wrap')}>
             {icon && (
-              <span aria-hidden="true" className={cn('flex size-11 shrink-0 items-center justify-center rounded-control [&>svg]:size-5', TONE[tone].bg, TONE[tone].fg)}>
+              <span aria-hidden="true" className={cn('flex size-11 shrink-0 items-center @max-[15rem]:size-8 @max-[15rem]:[&>svg]:size-4 justify-center rounded-control [&>svg]:size-5', TONE[tone].bg, TONE[tone].fg)}>
                 {icon}
               </span>
             )}
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm text-fg-muted">{label}</p>
+            {/* In a narrow card the figure gets the full width, below the icon. */}
+            <div className={cn('min-w-0 flex-1', icon && '@max-[15rem]:order-last @max-[15rem]:basis-full')}>
+              <p className="truncate text-sm text-fg-muted @max-[15rem]:whitespace-normal">{label}</p>
               {loading ? (
                 <Skeleton className="mt-1.5 h-8 w-16" />
               ) : (
-                <p className={cn('mt-0.5 text-3xl leading-tight font-bold tabular-nums', valueTone ? TONE[valueTone].fg : 'text-fg-strong')}>
+                <p className={cn('mt-0.5 text-3xl leading-tight font-bold wrap-anywhere tabular-nums @max-[15rem]:text-2xl', valueTone ? TONE[valueTone].fg : 'text-fg-strong')}>
                   <span>{value == null ? labels.empty : typeof value === 'number' ? numberFormat(locale).format(value) : value}</span>
                   {value != null && valueSuffix && <span className="ms-1.5 text-xl font-semibold text-fg-muted">{valueSuffix}</span>}
                 </p>
@@ -103,11 +109,11 @@ export function StatCard({
             {render && (
               <ArrowRight
                 aria-hidden="true"
-                className="mt-1 size-4 shrink-0 text-fg-muted transition rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5 group-hover:translate-x-0.5 group-hover:text-fg-strong motion-reduce:transition-none"
+                className="ms-auto mt-1 size-4 shrink-0 text-fg-muted transition rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5 group-hover:translate-x-0.5 group-hover:text-fg-strong motion-reduce:transition-none"
               />
             )}
           </div>
-          <div className="mt-4 flex min-h-11 items-end justify-between gap-3">
+          <div className="mt-4 flex min-h-11 items-end justify-between gap-3 @max-[15rem]:flex-wrap">
             {loading ? (
               <Skeleton className="h-4 w-32" />
             ) : trend != null ? (
@@ -134,7 +140,7 @@ export function StatCard({
   })
 
   return (
-    <Card interactive={!!render} className={cn('overflow-hidden p-0', className)}>
+    <Card interactive={!!render} className={cn('@container w-full overflow-hidden p-0', className)}>
       {body}
     </Card>
   )

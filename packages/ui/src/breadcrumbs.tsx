@@ -3,6 +3,7 @@
 import { ChevronRight } from 'lucide-react'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { useLabels, type LabelsOf } from './labels'
+import { AppLink } from './link-provider'
 import { cn } from './utils'
 
 export interface BreadcrumbItem {
@@ -35,7 +36,7 @@ export function Breadcrumbs({ items, renderLink, className, 'aria-label': ariaLa
                   {item.label}
                 </span>
               ) : (
-                (renderLink ?? ((it, p) => <a {...p} />))(item, { href: item.href, className: linkClass, children: item.label })
+                (renderLink ?? ((it, p) => <AppLink {...p} />))(item, { href: item.href, className: linkClass, children: item.label })
               )}
               {!last && <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 rtl:-scale-x-100" />}
             </li>

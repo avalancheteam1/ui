@@ -4,6 +4,7 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { Button } from './button'
 import { Heading } from './heading'
 import { useLabels, type LabelsOf } from './labels'
+import { AppLink } from './link-provider'
 import { cn } from './utils'
 
 export interface AccessDeniedProps extends Omit<ComponentProps<'div'>, 'title'> {
@@ -56,7 +57,7 @@ export function AccessDenied({
       </Heading>
       {description && <p className="max-w-md text-sm text-fg-muted">{description}</p>}
       {backHref ? (
-        <Button variant="secondary" render={backRender ?? <a href={backHref} />}>
+        <Button variant="secondary" render={backRender ?? <AppLink href={backHref} />}>
           {l.back}
         </Button>
       ) : (

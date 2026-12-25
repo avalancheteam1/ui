@@ -3,6 +3,7 @@
 import { useRender } from '@base-ui/react/use-render'
 import { cva, type VariantProps } from 'class-variance-authority'
 import type { MouseEvent } from 'react'
+import { AppLink } from './link-provider'
 import { cn, textRuns } from './utils'
 
 export const buttonVariants = cva(
@@ -47,21 +48,25 @@ export const buttonVariants = cva(
 export interface ButtonProps extends useRender.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
   /** Shows a spinner, sets `aria-busy` and ignores clicks. The button keeps the focus (`aria-disabled`, not `disabled`). */
   loading?: boolean
+  /** Makes the button a link: the router link of `LinkProvider` for a path in the app, else a plain `<a>`. */
+  href?: string
 }
 
-/** Button. Pass `render={<a href="..." />}` (or a router link) to render another element. */
+/** Button. `href` makes it a link; `render` renders any other element. */
 export function Button({
   variant,
   size,
   loading = false,
   disabled,
-  render,
+  href,
+  render: renderProp,
   className,
   children,
   onClick,
   ref,
   ...rest
 }: ButtonProps) {
+  const render = renderProp ?? (href === undefined ? undefined : <AppLink href={href} />)
   const inactive = loading || !!disabled
   return useRender({
     defaultTagName: 'button',

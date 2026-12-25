@@ -151,6 +151,7 @@ export const defaultLabels = {
     discardConfirm: undefined as string | undefined,
     discardCancel: undefined as string | undefined,
   },
+  filterBar: { filters: (active: number): string => (active > 0 ? `Filters (${active})` : 'Filters') },
   fileUpload: {
     prompt: 'Choose a file or drop it here',
     hint: 'Drag and drop, or click to browse',

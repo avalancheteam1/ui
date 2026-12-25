@@ -25,14 +25,16 @@ export function PageHeader({ title, description, back, actions, icon, badge, as 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            {icon && (
-              <span aria-hidden="true" className="flex shrink-0 text-accent [&>svg]:size-7">
-                {icon}
-              </span>
-            )}
-            <Heading as={as} className="min-w-0 break-words">
-              {title}
-            </Heading>
+            <div className="flex min-w-0 items-center gap-3">
+              {icon && (
+                <span aria-hidden="true" className="flex shrink-0 text-accent [&>svg]:size-7">
+                  {icon}
+                </span>
+              )}
+              <Heading as={as} className="min-w-0 break-words">
+                {title}
+              </Heading>
+            </div>
             {badge && <span className="flex shrink-0 flex-wrap items-center gap-2">{badge}</span>}
           </div>
           {description && <p className="mt-1 text-fg-muted">{description}</p>}

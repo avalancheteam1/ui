@@ -1,7 +1,7 @@
 'use client'
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import type { ComponentProps, ReactElement, ReactNode } from 'react'
+import { useEffect, useRef, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { Button } from './button'
 import { useLabels, useLocale, type LabelsOf } from './labels'
 import { cn, formatNumber } from './utils'
@@ -88,11 +88,20 @@ export function Pagination({
   const range = itemRange(current, totalItems, pageSize)
   const fmt = (n: number) => formatNumber(n, { locale })
   const rangeText = range && (range[2] === 0 ? t.noItems : t.range(fmt(range[0]), fmt(range[1]), fmt(range[2])))
+  const hasPrevious = current > 1
+  const hasNext = known ? current < pageCount : hasMore
+  const previous = useRef<HTMLButtonElement>(null)
+  const next = useRef<HTMLButtonElement>(null)
+  const focused = useRef<'previous' | 'next' | null>(null)
+  // With `renderLink` the link at an end turns into a button: a new element, so the focus has to move to it.
+  useEffect(() => {
+    if (!focused.current || document.activeElement !== document.body) return
+    ;(focused.current === 'previous' ? previous : next).current?.focus()
+  }, [hasPrevious, hasNext])
   if (known && hideOnSinglePage && pageCount <= 1) {
     // No controls to show, but the item range ("Showing 1–30 of 30", "No items") still informs.
     return rangeText ? <p {...(props as ComponentProps<'p'>)} className={cn('text-sm text-fg-muted tabular-nums', className)}>{rangeText}</p> : null
   }
-  const hasNext = known ? current < pageCount : hasMore
   /** Props that make a Button go to `p`: a link when `renderLink` is set and the control is enabled. */
   const to = (p: number, enabled = true) => ({
     render: enabled && renderLink ? renderLink(p) : undefined,
@@ -108,7 +117,7 @@ export function Pagination({
         </span>
       )}
       {(variant === 'compact' || !known) && <span key={`${current}/${pageCount ?? ''}`} className="me-2 text-sm text-fg-muted tabular-nums">{t.summary(current, pageCount)}</span>}
-      <Button variant="ghost" size="sm" aria-label={t.previous} {...to(current - 1, current > 1)} className="w-control-sm px-0">
+      <Button variant="ghost" size="sm" aria-label={t.previous} {...to(current - 1, hasPrevious)} ref={previous} onFocus={() => { focused.current = 'previous' }} onBlur={() => { focused.current = null }} className="w-control-sm px-0">
         <ChevronLeft aria-hidden="true" className="size-4 rtl:-scale-x-100" />
       </Button>
       {variant === 'pages' &&
@@ -132,7 +141,7 @@ export function Pagination({
             </Button>
           ),
         )}
-      <Button variant="ghost" size="sm" aria-label={t.next} {...to(current + 1, hasNext)} className="w-control-sm px-0">
+      <Button variant="ghost" size="sm" aria-label={t.next} {...to(current + 1, hasNext)} ref={next} onFocus={() => { focused.current = 'next' }} onBlur={() => { focused.current = null }} className="w-control-sm px-0">
         <ChevronRight aria-hidden="true" className="size-4 rtl:-scale-x-100" />
       </Button>
     </nav>

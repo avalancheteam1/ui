@@ -9,6 +9,7 @@ Trigger plus popover with a month grid and two typed date fields (native `<input
 | `value`, `defaultValue`, `onValueChange` | `{ from?: Date; to?: Date }` | |
 | `weekStartsOn` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` | 0 = Sunday. Default: the first weekday of an explicit locale (`locale` prop or LabelsProvider), else Monday |
 | `presets` | `{ id?: string; label: string; value: DateRange \| (() => DateRange) }[]` | A function is evaluated when chosen and on every render while it is the active preset, on the client only (the server render shows `value`). `{}` is an open range ("All time") |
+| `onOpenChange` | `(open: boolean) => void` | The popover opened or closed, e.g. to apply the range once the user is done |
 | `preset`, `defaultPreset`, `onPresetChange` | `string \| null` | Id of the active preset. Choosing a preset with an id reports it (and the range through `onValueChange`); a manual change, Clear or a preset without id reports `null`. An unknown id is ignored (warning in development) |
 | `defaultMonth` | `Date` | Month shown first |
 | `locale` | `string` | BCP 47 tag; default the LabelsProvider locale, then `en-US` |

@@ -99,8 +99,9 @@ export function DialogPanel({
       >
         {title && <BaseDialog.Title render={<Heading as="h2" className="min-w-0 shrink-0 pe-8 text-xl break-words" />}>{title}</BaseDialog.Title>}
         {description && <BaseDialog.Description className="-mt-2 shrink-0 text-sm text-fg-muted">{description}</BaseDialog.Description>}
+        {/* The negative margin and padding leave room for focus rings, which the scroll box would clip. */}
         {/* Only the body scrolls: title, description and close stay put; a ModalFooter sticks to its bottom. */}
-        <div ref={aboveKeyboard} data-modal-body="" className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-1">{children}</div>
+        <div ref={aboveKeyboard} data-modal-body="" className="-mx-1 -mt-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-1 pt-1">{children}</div>
         {/* Last in DOM so initial focus lands on the first control in the content; positioned top-right. */}
         {!hideCloseButton && (
           <BaseDialog.Close

@@ -1,5 +1,6 @@
 import { cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { Heading } from './heading'
+import { AppLink } from './link-provider'
 import { cn } from './utils'
 
 const interactiveClass =
@@ -16,6 +17,8 @@ export interface CardProps extends ComponentProps<'div'> {
   highlighted?: boolean
   /** Render another element instead of the `div`: `render={<a href="/x" />}`, `<button />`, `<section />`. Its own props and className are kept. */
   render?: ReactElement<{ className?: string }>
+  /** Makes the whole card a link through the `LinkProvider` router link. */
+  href?: string
 }
 
 const paddings = { default: 'p-6', compact: 'p-4', none: 'p-0' }
@@ -34,19 +37,20 @@ function cardClasses(
   )
 }
 
-function renderCard(classes: string, render: CardProps['render'], props: ComponentProps<'div'>) {
+function renderCard(classes: string, { render: renderProp, href, ...props }: Pick<CardProps, 'render' | 'href'> & ComponentProps<'div'>) {
+  const render = renderProp ?? (href === undefined ? undefined : <AppLink href={href} />)
   if (render) return cloneElement(render, { ...props, className: cn(classes, render.props.className) } as object, props.children)
   return <div {...props} className={classes} />
 }
 
 /** Surface container: solid (default) or hairline. */
-export function Card({ variant = 'solid', interactive = false, padding = 'default', highlighted = false, render, className, ...props }: CardProps) {
-  return renderCard(cardClasses(variant === 'solid' ? 'bg-surface shadow-card' : 'bg-surface-subtle', { interactive, padding, highlighted, className }), render, props)
+export function Card({ variant = 'solid', interactive = false, padding = 'default', highlighted = false, className, ...props }: CardProps) {
+  return renderCard(cardClasses(variant === 'solid' ? 'bg-surface shadow-card' : 'bg-surface-subtle', { interactive, padding, highlighted, className }), props)
 }
 
 /** Translucent, blurred variant of Card for use over imagery or gradients. Takes the same props as Card (except `variant`). */
-export function GlassCard({ interactive = false, padding = 'default', highlighted = false, render, className, ...props }: Omit<CardProps, 'variant'>) {
-  return renderCard(cardClasses('bg-surface-glass shadow-card backdrop-blur-xl', { interactive, padding, highlighted, className }), render, props)
+export function GlassCard({ interactive = false, padding = 'default', highlighted = false, className, ...props }: Omit<CardProps, 'variant'>) {
+  return renderCard(cardClasses('bg-surface-glass shadow-card backdrop-blur-xl', { interactive, padding, highlighted, className }), props)
 }
 
 export interface CardHeaderProps extends Omit<ComponentProps<'div'>, 'title'> {

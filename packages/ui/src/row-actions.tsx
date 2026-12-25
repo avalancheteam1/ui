@@ -53,31 +53,34 @@ export function RowActions({ name, onEdit, onDelete, confirmDelete = false, labe
       {...props}
       // DataTable: a click anywhere in the cluster (gaps, error text) is not a click on the row.
       data-no-row-click=""
-      className={cn('flex flex-wrap items-center justify-end gap-1 pointer-coarse:gap-2', className)}
+      className={cn('flex flex-wrap items-center justify-end gap-1', className)}
     >
-      {children}
-      {onEdit && (
-        <IconButton variant="ghost" size="xs" className={touch} aria-label={l.edit(name)} onClick={onEdit}>
-          <Pencil aria-hidden="true" />
-        </IconButton>
-      )}
-      {onDelete && (
-        <IconButton
-          variant="ghost"
-          size="xs"
-          className={touch}
-          tone="danger"
-          aria-label={l.delete(name)}
-          loading={pending}
-          onClick={() => {
-            if (!confirmDelete) return void remove()
-            setFailed(false)
-            setOpen(true)
-          }}
-        >
-          <Trash2 aria-hidden="true" />
-        </IconButton>
-      )}
+      {/* One line, however narrow the cell; only the error wraps below. */}
+      <div className="flex shrink-0 items-center gap-1 pointer-coarse:gap-2">
+        {children}
+        {onEdit && (
+          <IconButton variant="ghost" size="xs" className={touch} aria-label={l.edit(name)} onClick={onEdit}>
+            <Pencil aria-hidden="true" />
+          </IconButton>
+        )}
+        {onDelete && (
+          <IconButton
+            variant="ghost"
+            size="xs"
+            className={touch}
+            tone="danger"
+            aria-label={l.delete(name)}
+            loading={pending}
+            onClick={() => {
+              if (!confirmDelete) return void remove()
+              setFailed(false)
+              setOpen(true)
+            }}
+          >
+            <Trash2 aria-hidden="true" />
+          </IconButton>
+        )}
+      </div>
       {onDelete && confirmDelete ? (
         <ConfirmDialog
           open={open}

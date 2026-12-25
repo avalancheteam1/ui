@@ -4,6 +4,7 @@ import { Toggle, type ToggleProps } from '@base-ui/react/toggle'
 import { useRender } from '@base-ui/react/use-render'
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { AppLink } from './link-provider'
 import { cn, textRuns } from './utils'
 
 // Pressed toggle and active link share one look: the link sets `data-pressed` too.
@@ -60,7 +61,7 @@ function ToggleChipButton({ className, indicator = true, children, ...props }: T
 function ToggleChipLink({ active = false, indicator = true, render, className, children, ref, ...rest }: ToggleChipLinkProps) {
   return useRender({
     defaultTagName: 'a',
-    render,
+    render: render ?? <AppLink />,
     ref,
     props: {
       'aria-current': active ? 'page' : undefined,

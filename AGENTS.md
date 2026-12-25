@@ -21,7 +21,7 @@ Node 24+ and pnpm only (`engine-strict` is on). Run from the repo root.
 
 - **Every component meets every requirement** in `packages/ui/AGENTS.md`. There is no "simple component" exemption: a rule that all components but one follow is a bug in that one.
 - **A rule only holds if a test enforces it.** Rules that lived only in prose drifted (callback names, label props, direction classes) until each got a guard. When you add a rule, add its guard to `packages/ui/test/guards.test.ts` in the same change.
-- **No app assumptions.** The library never imports a router, a data layer or a framework. Navigation goes through a `render` prop.
+- **No app assumptions.** The library never imports a router, a data layer or a framework. Navigation goes through the link the app registers with `LinkProvider`, or a `render` prop.
 - **A redesign is one file.** Every colour, radius, font, height and shadow is a `--t1-*` property in `packages/ui/src/theme.css`.
 
 ## Conventions

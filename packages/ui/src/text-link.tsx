@@ -3,6 +3,7 @@
 import { useRender } from '@base-ui/react/use-render'
 import { ExternalLink } from 'lucide-react'
 import { useLabels, type LabelsOf } from './labels'
+import { AppLink } from './link-provider'
 import { cn } from './utils'
 
 export interface TextLinkProps extends useRender.ComponentProps<'a'> {
@@ -22,12 +23,14 @@ export function TextLink({ external = false, newTabLabel, labels: labelOverrides
   const labels = useLabels('textLink', labelOverrides, { newTab: newTabLabel })
   return useRender({
     defaultTagName: 'a',
-    render,
+    render: render ?? (rest.href === undefined ? undefined : <AppLink />),
     ref,
     props: {
       ...(external && { target: '_blank', rel: 'noopener noreferrer' }),
       ...rest,
       className: cn(
+        // `relative` keeps the hidden new-tab text inside a clipping ancestor; else it widens the page.
+        external && 'relative',
         'cursor-pointer rounded-chip text-fg-accent underline underline-offset-2 transition-colors duration-(--t1-duration) ease-t1 hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
         className,
       ),

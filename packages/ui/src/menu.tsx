@@ -4,6 +4,7 @@ import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { Check, ChevronRight, Circle } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { popupMotion } from './internal/motion'
+import { AppLink } from './link-provider'
 import { cn } from './utils'
 
 /** Dropdown menu root. Compose with MenuTrigger and MenuContent; arrow keys, Home/End and typeahead come from Base UI. */
@@ -65,7 +66,7 @@ export function MenuItem({ tone = 'default', className, ...props }: MenuItemProp
 
 /** Navigation item rendered as a link (`<a>`; use `render` for a router link). */
 export function MenuLinkItem({ className, ...props }: ComponentProps<typeof BaseMenu.LinkItem>) {
-  return <BaseMenu.LinkItem {...props} className={cn(itemClasses, className)} />
+  return <BaseMenu.LinkItem render={props.href === undefined ? undefined : <AppLink />} {...props} className={cn(itemClasses, className)} />
 }
 
 /** Toggleable item with a check mark when checked. */

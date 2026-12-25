@@ -5,8 +5,8 @@ import { ChevronDown, X } from 'lucide-react'
 import { useRef } from 'react'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
-import { ComboboxPopup, useComboboxItems, type ComboboxBaseProps } from './combobox'
-import { controlClasses, useFieldControlProps, useFormEdit } from './field'
+import { ComboboxPopup, emptyToNull, useComboboxItems, type ComboboxBaseProps } from './combobox'
+import { controlClasses, useFieldControlProps, useFormEdit, useInField } from './field'
 import { cn } from './utils'
 
 const sizes = { sm: 'h-control-sm', md: 'h-control-md', lg: 'h-control-lg' }
@@ -69,9 +69,9 @@ export function SearchSelect({
   invalid,
   ...aria
 }: SearchSelectProps) {
-  const [current, set] = useControlled<string | null>(value, defaultValue, useFormEdit(name, onValueChange))
+  const [current, set] = useControlled<string | null>(emptyToNull(value, options), emptyToNull(defaultValue, options), useFormEdit(name, onValueChange))
   const l = useLabels('searchSelect', labelOverrides, { placeholder, searchPlaceholder, search: searchLabel, clear: clearLabel })
-  const fieldProps = useFieldControlProps({ ...aria, name, 'aria-invalid': aria['aria-invalid'] ?? (invalid || undefined), disabled, required })
+  const fieldProps = useFieldControlProps({ ...aria, 'aria-label': useInField() ? undefined : aria['aria-label'], name, 'aria-invalid': aria['aria-invalid'] ?? (invalid || undefined), disabled, required })
   const selected = options.find((o) => o.value === current)
   const model = useComboboxItems({ options, defaultOptions, onSearchChange, searchDelay, filter, onCreate, loading })
   const triggerRef = useRef<HTMLButtonElement>(null)
@@ -145,6 +145,7 @@ export function SearchSelect({
           <div className="border-b border-border p-2">
             <BaseCombobox.Input
               aria-label={l.search}
+              onKeyDown={model.ignoreStaleEnter}
               placeholder={l.searchPlaceholder}
               className={cn(controlClasses, 'h-control-sm px-3 text-sm')}
             />

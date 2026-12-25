@@ -47,11 +47,14 @@ export function Banner({ tone = 'info', title, icon, action, onDismiss, dismissL
           {icon ?? <Icon />}
         </span>
       )}
-      <div className="min-w-0 flex-1">
-        {title && <p className="font-medium">{title}</p>}
-        {children && <div>{children}</div>}
+      {/* The action wraps below the text instead of squeezing it under 14rem. */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-2">
+        <div className={cn('min-w-0 flex-1', action && 'basis-56')}>
+          {title && <p className="font-medium">{title}</p>}
+          {children && <div>{children}</div>}
+        </div>
+        {action && <div className="max-w-full shrink-0">{action}</div>}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
       {onDismiss && (
         <IconButton size="xs" variant="ghost" aria-label={labels.dismiss} onClick={onDismiss} className="-my-1 -me-2 shrink-0">
           <X aria-hidden="true" className="size-4" />

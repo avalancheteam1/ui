@@ -5,6 +5,7 @@ import { forwardRef, useEffect, useMemo, useState, type ReactElement, type React
 import { Button } from './button'
 import { Dialog } from './dialog'
 import { useControlled } from './internal/use-controlled'
+import { useFormEdit } from './field'
 import { useLabels, type LabelsOf } from './labels'
 import { SearchInput } from './search-input'
 import { LINKEDIN_PATH } from './social/linkedin'
@@ -96,7 +97,7 @@ const loadBrands = () =>
 /** Dialog with a searchable grid of lucide icons and brand logos. Picking an icon calls `onValueChange` and closes. */
 export function IconPicker({
   value = null,
-  onValueChange,
+  onValueChange: onValueChangeProp,
   icons: iconsProp,
   options,
   showLabels = false,
@@ -114,6 +115,7 @@ export function IconPicker({
   moreText,
   children,
 }: IconPickerProps) {
+  const onValueChange = useFormEdit(undefined, onValueChangeProp)
   const l = useLabels('iconPicker', labelOverrides, { trigger: triggerLabel, search: searchLabel, placeholder: searchPlaceholder })
   const [isOpen, setOpenRaw] = useControlled(open, defaultOpen, onOpenChange)
   const [query, setQuery] = useState('')
@@ -179,7 +181,7 @@ export function IconPicker({
                 aria-pressed={selected}
                 title={o.label}
                 onClick={() => {
-                  onValueChange?.(o.value)
+                  onValueChange(o.value)
                   setOpen(false)
                 }}
                 className={cn(

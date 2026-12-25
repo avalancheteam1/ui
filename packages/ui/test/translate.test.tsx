@@ -1,7 +1,8 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { Badge } from '../src/badge'
 import { BarList } from '../src/bar-list'
 import { Button } from '../src/button'
 import { CollapseToggle } from '../src/collapse-toggle'
@@ -38,6 +39,13 @@ function Loader() {
 }
 
 describe('browser translation', () => {
+  it('keeps two equal text runs apart', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    render(<Badge>a<i />a</Badge>)
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
+  })
+
   it('Button: toggling loading does not throw', async () => {
     const { container } = render(<Loader />)
     translate(container)

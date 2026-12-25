@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { Camera } from 'lucide-react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -12,9 +13,11 @@ import { DataTable } from '../src/data-table'
 import { DatePicker } from '../src/date-picker'
 import { Dialog } from '../src/dialog'
 import { Field } from '../src/field'
+import { Form } from '../src/form'
 import { FormDialog } from '../src/form-dialog'
 import { Heading } from '../src/heading'
 import { IconButton } from '../src/icon-button'
+import { IconPicker } from '../src/icon-picker'
 import { InlineEdit } from '../src/inline-edit'
 import { Input } from '../src/input'
 import { KanbanBoard } from '../src/kanban-board'
@@ -180,6 +183,27 @@ describe('focus is not lost', () => {
     await user.click(next)
     expect(next).toHaveAttribute('aria-disabled', 'true')
     expect(next).toHaveFocus()
+  })
+
+  it('on a pagination link that turns into a disabled button', async () => {
+    const user = userEvent.setup()
+    function Subject() {
+      const [page, setPage] = useState(1)
+      const [last, setLast] = useState(false)
+      return (
+        <>
+          <Pagination page={page} hasMore={!last} renderLink={(p) => <a href={`#${p}`} onClick={() => setPage(p)} />} />
+          <button onClick={() => setLast(true)}>loaded</button>
+        </>
+      )
+    }
+    render(<Subject />)
+    await user.click(screen.getByRole('link', { name: 'Next page' }))
+    // The app learns only after loading the page that it is the last one.
+    act(() => screen.getByText('loaded').click())
+    expect(button('Next page')).toHaveFocus()
+    await user.click(screen.getByRole('link', { name: 'Previous page' }))
+    expect(button('Previous page')).toHaveFocus()
   })
 
   it('when a chip is removed', async () => {
@@ -355,4 +379,26 @@ describe('with browser APIs jsdom lacks', () => {
     act(() => void vv.dispatchEvent(new Event('resize')))
     expect(popup.style.getPropertyValue('--keyboard-height')).toBe('')
   })
+})
+
+it('SortableList: a finger over a list inside a row still counts as that row', async () => {
+  const onValueChange = vi.fn()
+  render(<SortableList aria-label="Rows" defaultValue={[{ id: 'a' }, { id: 'b' }]} onValueChange={onValueChange} itemLabel={(i) => i.id} renderItem={(i) => <ul><li>{`nested ${i.id}`}</li></ul>} />)
+  const original = document.elementFromPoint
+  document.elementFromPoint = () => screen.getByText('nested b')
+  const handle = document.querySelector('[draggable="true"]')!
+  fireEvent.pointerDown(handle, { pointerId: 1, pointerType: 'touch' })
+  fireEvent.pointerMove(document, { pointerId: 1, pointerType: 'touch' })
+  fireEvent.pointerUp(document, { pointerId: 1, pointerType: 'touch' })
+  document.elementFromPoint = original
+  expect(onValueChange).toHaveBeenCalledWith([{ id: 'b' }, { id: 'a' }])
+})
+
+it('IconPicker: a pick marks the surrounding form as edited', async () => {
+  const user = userEvent.setup()
+  const onDirtyChange = vi.fn()
+  render(<Form onSubmit={() => {}} onDirtyChange={onDirtyChange}><IconPicker icons={{ Camera }} /></Form>)
+  await user.click(screen.getByRole('button'))
+  await user.click(await screen.findByRole('button', { name: /camera/i }))
+  expect(onDirtyChange).toHaveBeenCalledWith(true)
 })

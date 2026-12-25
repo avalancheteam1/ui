@@ -2,13 +2,14 @@
 
 import { useRender } from '@base-ui/react/use-render'
 import { ArrowRight } from 'lucide-react'
+import { AppLink } from './link-provider'
 import { cn, textRuns } from './utils'
 
 /** "See all" row at the bottom of a card. Renders `<a>`; pass `render={<RouterLink to="..." />}` for routing. Sized for a default Card (p-6): it bleeds to the card edges. */
 export function CardFooterLink({ render, className, children = 'See all', ref, ...rest }: useRender.ComponentProps<'a'>) {
   return useRender({
     defaultTagName: 'a',
-    render,
+    render: render ?? (rest.href === undefined ? undefined : <AppLink />),
     ref,
     props: {
       ...rest,

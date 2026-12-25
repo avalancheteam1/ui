@@ -1,4 +1,5 @@
 import { Banner } from '@avalancheteam1/ui/banner'
+import { Button } from '@avalancheteam1/ui/button'
 
 export const meta = { group: 'Feedback', name: 'Banner', description: 'Inline message strip in any tone.' }
 
@@ -20,4 +21,12 @@ export function AccentExample() {
 
 export function QuietWarningExample() {
   return <Banner tone="warning" role="status">A warning that is not urgent is announced politely.</Banner>
+}
+
+export function ActionExample() {
+  return (
+    <Banner tone="info" title="Your profile is incomplete" action={<Button size="sm" variant="secondary">Complete profile</Button>} onDismiss={() => {}}>
+      Add your country and your social accounts, so other members can find you.
+    </Banner>
+  )
 }

@@ -3,6 +3,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { Heading } from './heading'
 import { useLabels, type LabelsOf } from './labels'
+import { AppLink } from './link-provider'
 import { SOCIAL_PLATFORM_LABELS, SocialIcon, type SocialPlatform } from './social-icon'
 import { Team1Wordmark } from './team1-logo'
 import { cn } from './utils'
@@ -42,7 +43,7 @@ export interface SiteFooterProps extends Omit<ComponentProps<'footer'>, 'childre
   labels?: LabelsOf<'siteFooter'>
 }
 
-const defaultRenderLink = (link: SiteFooterLink, props: SiteFooterLinkProps) => <a href={link.href} {...props} />
+const defaultRenderLink = (link: SiteFooterLink, props: SiteFooterLinkProps) => <AppLink href={link.href} {...props} />
 
 const linkClass =
   'inline-flex min-h-control-md items-center md:pointer-fine:min-h-8 rounded-chip text-sm text-fg-muted transition-colors duration-(--t1-duration) ease-t1 motion-reduce:transition-none hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'

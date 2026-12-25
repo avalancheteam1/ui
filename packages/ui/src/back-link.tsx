@@ -2,6 +2,7 @@
 
 import { useRender } from '@base-ui/react/use-render'
 import { useLabels, type LabelsOf } from './labels'
+import { AppLink } from './link-provider'
 import { cn } from './utils'
 
 /** "Back" link. Renders `<a>` (a `<button>` without `href`); pass `render={<RouterLink to="..." />}` for client-side routing. */
@@ -11,7 +12,7 @@ export function BackLink({ render, className, children, ref, labels: labelOverri
   const l = useLabels('backLink', labelOverrides)
   return useRender({
     defaultTagName: asButton ? 'button' : 'a',
-    render,
+    render: render ?? (rest.href === undefined ? undefined : <AppLink />),
     ref,
     props: {
       type: asButton ? 'button' : undefined,

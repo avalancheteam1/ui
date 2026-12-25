@@ -5,10 +5,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar } from './avatar'
 import { Button } from './button'
 import { ConfirmDialog } from './confirm-dialog'
-import { relativeTimeFormat } from './internal/intl'
 import { IconButton } from './icon-button'
-import { useExplicitLocale, useLabels, type Team1Labels } from './labels'
-import { formatDate, formatDateTime, toIso } from './utils'
+import { useLabels, type Team1Labels } from './labels'
+import { RelativeTime } from './relative-time'
 import { Textarea } from './textarea'
 import { Checkbox } from './checkbox'
 
@@ -163,25 +162,10 @@ function Composer({
   )
 }
 
-const units: [Intl.RelativeTimeFormatUnit, number][] = [
-  ['day', 86400],
-  ['hour', 3600],
-  ['minute', 60],
-]
-
-function relative(date: Date, locale?: string) {
-  const rtf = relativeTimeFormat(locale)
-  const s = Math.round((date.getTime() - Date.now()) / 1000)
-  if (Math.abs(s) >= 7 * 86400) return formatDate(date, { locale })
-  for (const [unit, size] of units) if (Math.abs(s) >= size) return rtf.format(Math.round(s / size), unit)
-  return rtf.format(0, 'second')
-}
-
 /** Threaded comments with a composer, inline replies and confirmed delete. Data and posting stay in the app. */
 export function CommentThread({ comments, onReply, onEdit, allowInternal, renderEditor, onDelete, canPost: canPostProp = true, closed, maxDepth = 1, composerPosition = 'top', onDraftChange, labels: l }: CommentThreadProps) {
   const canPost = canPostProp && !closed
   const labels = useLabels('commentThread', l)
-  const locale = useExplicitLocale()
   const [replyTo, setReplyTo] = useState<string | null>(null)
   const [editing, setEditing] = useState<string | null>(null)
   const [deleteFailed, setDeleteFailed] = useState(false)
@@ -210,9 +194,7 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
               <div className="flex items-center gap-2 text-sm">
                 <span className="font-semibold text-fg-strong">{c.author.name}</span>
                 {c.badge}
-                <time dateTime={toIso(c.createdAt)} title={formatDateTime(c.createdAt, { locale }) || undefined} suppressHydrationWarning className="text-fg-muted">
-                  {toIso(c.createdAt) ? relative(c.createdAt, locale) : ''}
-                </time>
+                <RelativeTime date={c.createdAt} maxDays={7} className="text-fg-muted" />
                 {c.editedAt && <span className="text-fg-muted">{`(${labels.edited})`}</span>}
                 {c.internal && (
                   <span className="inline-flex items-center gap-1 rounded-pill bg-tone-warning-soft px-2 py-0.5 text-xs font-medium text-tone-warning">

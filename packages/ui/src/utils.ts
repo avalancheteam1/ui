@@ -101,7 +101,8 @@ export function textRuns(children: ReactNode): ReactNode[] {
   const out: ReactNode[] = []
   let run = ''
   const flush = () => {
-    if (run.trim()) out.push(createElement('span', { key: run }, run))
+    // The position keeps two equal runs apart.
+    if (run.trim()) out.push(createElement('span', { key: `${out.length}:${run}` }, run))
     run = ''
   }
   Children.toArray(children).forEach((child) => {

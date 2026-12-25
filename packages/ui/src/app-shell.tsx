@@ -6,6 +6,7 @@ import { Drawer } from './drawer'
 import { useControlled } from './internal/use-controlled'
 import { IconButton } from './icon-button'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import { AppLink } from './link-provider'
 import { cn, isRtl } from './utils'
 import { useLabels, type LabelsOf } from './labels'
 
@@ -68,7 +69,7 @@ const isActive = (item: SidebarNavItem) => !!item.active || !!item.children?.som
 /** Sections of links with an accent bar on the active one, optional collapsible groups. Shrinks to icons inside a collapsed AppShell. */
 export function SidebarNav({
   sections,
-  renderLink = (item, props) => <a href={item.href} {...props} />,
+  renderLink = (item, props) => <AppLink href={item.href} {...props} />,
   density = 'default',
   openItems,
   defaultOpenItems,

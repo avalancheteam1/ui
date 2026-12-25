@@ -2,6 +2,7 @@
 
 import { useRender } from '@base-ui/react/use-render'
 import type { ComponentProps } from 'react'
+import { AppLink } from './link-provider'
 import { cn } from './utils'
 
 export interface NavTabsProps extends ComponentProps<'nav'> {
@@ -27,7 +28,7 @@ export function NavTab({ active = false, render, className, ref, ...rest }: NavT
   const asButton = !render && rest.href === undefined
   return useRender({
     defaultTagName: asButton ? 'button' : 'a',
-    render,
+    render: render ?? (rest.href === undefined ? undefined : <AppLink />),
     ref,
     props: {
       type: asButton ? 'button' : undefined,

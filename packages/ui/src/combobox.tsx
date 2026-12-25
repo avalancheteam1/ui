@@ -3,9 +3,10 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Check, ChevronDown, Plus, X } from 'lucide-react'
 import { useMemo, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react'
+import { isComposing } from './internal/is-composing'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
-import { controlClasses, FieldReset, useFieldControlProps, useFormEdit } from './field'
+import { controlClasses, FieldReset, useFieldControlProps, useFormEdit, useInField } from './field'
 import { RemovableChip } from './removable-chip'
 import { useDebounce } from './search-input/debounce'
 import { popupMotion } from './internal/motion'
@@ -56,7 +57,10 @@ export interface ComboboxBaseProps {
   searchDelay?: number
   /** `false` shows `options` as given, without client-side matching (they come from a server search). Default `true`. */
   filter?: boolean
-  /** Shows `loadingText` in place of `emptyText` while there are no options. */
+  /**
+   * The options still belong to an earlier search: Enter picks nothing, and `loadingText` replaces `emptyText`. When you
+   * debounce the search yourself instead of with `searchDelay`, set it from the first keystroke, not only during the request.
+   */
   loading?: boolean
   /** Default `'Searching…'`. */
   loadingText?: ReactNode
@@ -104,12 +108,17 @@ export interface ComboboxMultiProps extends ComboboxBaseProps {
 
 export type ComboboxProps = ComboboxSingleProps | ComboboxMultiProps
 
+/** An empty string is "nothing chosen", as in a native select, unless an option stands for it. */
+export const emptyToNull = <T extends string | null | undefined>(value: T, options: ComboboxOption[]) => (value === '' && !options.some((o) => o.value === '') ? null : value)
+
 function useOptionLookup(options: ComboboxOption[]) {
   return useMemo(() => new Map(options.map((o) => [o.value, o])), [options])
 }
 
 const itemClasses =
   'flex cursor-pointer items-center gap-2 rounded-chip px-2 py-2 outline-none select-none data-[highlighted]:bg-surface-hover data-[highlighted]:text-fg-strong data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50'
+
+type InputKeyEvent = Parameters<NonNullable<ComponentProps<typeof BaseCombobox.Input>['onKeyDown']>>[0]
 
 /** Value of the synthetic "create" row. */
 const CREATE = '\u0000create'
@@ -146,6 +155,9 @@ export function useComboboxItems({
   const byValue = useOptionLookup(options)
   const [query, setQuery] = useState('')
   const debounce = useDebounce(searchDelay)
+  // Typed, but `onSearchChange` has not been called yet.
+  const [waiting, setWaiting] = useState(false)
+  const stale = loading || waiting
   const q = query.trim()
   const terms = (o: ComboboxOption) => [o.label, ...(o.keywords ?? []), ...(o.group ? [o.group] : [])]
   const canCreate =
@@ -156,8 +168,8 @@ export function useComboboxItems({
     query: q,
     rootProps: {
       // One match left: highlight it, so Enter picks it. With several, Enter does not guess.
-      // While loading the list still belongs to the previous text.
-      autoHighlight: !loading && q !== '' && matches + (canCreate ? 1 : 0) === 1,
+      // Not for stale options: the highlight would stay on the first of the new ones.
+      autoHighlight: !stale && q !== '' && matches + (canCreate ? 1 : 0) === 1,
       items: toItems(canCreate ? [...values, CREATE] : values, byValue),
       filteredItems: !q && defaultOptions ? toItems(defaultOptions.map((o) => o.value), byValue) : undefined,
       filter: filter
@@ -169,8 +181,19 @@ export function useComboboxItems({
       itemToStringLabel: (v: string) => (v === CREATE ? q : (byValue.get(v)?.label ?? v)),
       onInputValueChange: (text: string) => {
         setQuery(text)
-        if (onSearchChange) debounce(() => onSearchChange(text))
+        if (!onSearchChange) return
+        setWaiting(true)
+        debounce(() => {
+          setWaiting(false)
+          onSearchChange(text)
+        })
       },
+    },
+    /** For the input's `onKeyDown`: Enter in an open list of stale options neither picks one nor submits the form. */
+    ignoreStaleEnter: (e: InputKeyEvent) => {
+      if (!stale || e.key !== 'Enter' || isComposing(e) || e.currentTarget.getAttribute('aria-expanded') !== 'true') return
+      e.preventDefault()
+      e.preventBaseUIHandler()
     },
     /** True (and `onCreate` called) when `value` is or contains the create row. */
     created: (value: string | string[] | null) => {
@@ -277,7 +300,8 @@ export function Combobox(props: ComboboxProps) {
   const { name: fieldName, ...inputProps } = useFieldControlProps({
     id: props.id,
     name,
-    'aria-label': props['aria-label'],
+    // The label of a Field names the control.
+    'aria-label': useInField() ? undefined : props['aria-label'],
     'aria-describedby': props['aria-describedby'],
     'aria-invalid': props['aria-invalid'] ?? (props.invalid || undefined),
     required,
@@ -285,6 +309,10 @@ export function Combobox(props: ComboboxProps) {
   })
   const l = useLabels('combobox', props.labels, props.multiple ? { remove: props.removeLabel } : { clear: props.clearLabel, open: props.openLabel })
   const model = useComboboxItems(props)
+  const onKeyDown = (e: InputKeyEvent) => {
+    keepOnEscape(e)
+    model.ignoreStaleEnter(e)
+  }
   const rootProps: RootProps = {
     ...model.rootProps,
     disabled: inputProps.disabled,
@@ -306,7 +334,7 @@ export function Combobox(props: ComboboxProps) {
   )
 
   if (props.multiple)
-    return <MultiCombobox {...props} removePrefix={l.remove} rootProps={rootProps} inputProps={inputProps} created={model.created} popup={popup} />
+    return <MultiCombobox {...props} removePrefix={l.remove} onKeyDown={onKeyDown} rootProps={rootProps} inputProps={inputProps} created={model.created} popup={popup} />
 
   return (
     <SingleCombobox {...props} rootProps={rootProps} created={model.created}>
@@ -323,7 +351,7 @@ export function Combobox(props: ComboboxProps) {
         <BaseCombobox.Input
           {...inputProps}
           placeholder={placeholder}
-          onKeyDown={keepOnEscape}
+          onKeyDown={onKeyDown}
           className={cn(
             controlClasses,
             props.clearable === false ? 'pe-10' : 'pe-18',
@@ -352,7 +380,7 @@ const iconButtonClasses =
   'inline-flex size-8 cursor-pointer items-center justify-center rounded-chip hover:bg-surface-hover hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed'
 
 /** Base UI clears the whole selection on Escape when closed; keep it. */
-const keepOnEscape: ComponentProps<typeof BaseCombobox.Input>['onKeyDown'] = (e) => {
+const keepOnEscape = (e: InputKeyEvent) => {
   if (e.key === 'Escape' && e.currentTarget.getAttribute('aria-expanded') !== 'true') e.preventBaseUIHandler()
 }
 
@@ -368,11 +396,12 @@ function SingleCombobox({
   defaultValue,
   onValueChange,
   clearOnSelect = false,
+  options,
   rootProps,
   created,
   children,
 }: ComboboxSingleProps & { rootProps: RootProps; created: Created; children: ReactNode }) {
-  const [current, set] = useControlled<string | null>(clearOnSelect ? null : value, defaultValue ?? null, useFormEdit(rootProps.name, onValueChange))
+  const [current, set] = useControlled<string | null>(clearOnSelect ? null : emptyToNull(value, options), emptyToNull(defaultValue ?? null, options), useFormEdit(rootProps.name, onValueChange))
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
   return (
@@ -416,12 +445,14 @@ function MultiCombobox({
   rootProps,
   inputProps,
   created,
+  onKeyDown,
   popup,
 }: ComboboxMultiProps & {
   rootProps: RootProps
   removePrefix: string
   inputProps: object
   created: Created
+  onKeyDown: (e: InputKeyEvent) => void
   popup: (anchor: RefObject<HTMLElement | null>) => ReactNode
 }) {
   const [current, set] = useControlled<string[]>(value, defaultValue ?? [], useFormEdit(rootProps.name, onValueChange))
@@ -467,7 +498,7 @@ function MultiCombobox({
         <BaseCombobox.Input
           {...inputProps}
           placeholder={current.length === 0 ? placeholder : undefined}
-          onKeyDown={keepOnEscape}
+          onKeyDown={onKeyDown}
           className="h-7 min-w-24 flex-1 bg-transparent px-2 text-fg-strong outline-none placeholder:text-fg-muted disabled:cursor-not-allowed"
         />
       </BaseCombobox.Chips>

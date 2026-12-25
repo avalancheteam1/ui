@@ -69,6 +69,8 @@ export interface DateRangePickerProps {
   /** Latest selectable day, e.g. today to block future dates. */
   max?: Date
   disabled?: boolean
+  /** Called when the popover opens or closes, e.g. to apply the range once the user is done. */
+  onOpenChange?: (open: boolean) => void
   /** Names the trigger; the selected range is appended. Optional inside a Field (the Field label names it). */
   'aria-label'?: string
   labels?: LabelsOf<'dateRangePicker'>
@@ -94,6 +96,7 @@ export function DateRangePicker({
   min: minProp,
   max: maxProp,
   disabled,
+  onOpenChange,
   'aria-label': ariaLabel,
   labels: labelsProp,
   className,
@@ -118,7 +121,7 @@ export function DateRangePicker({
     commit(range)
     if (presetId !== null) setPresetId(null)
   }
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useControlled<boolean>(undefined, false, onOpenChange)
   const min = minProp && startOfDay(minProp)
   const max = maxProp && startOfDay(maxProp)
   const [focus, setFocus] = useCalendarFocus(startOfDay(value.from ?? value.to ?? validDate(defaultMonth) ?? new Date()), min, max)

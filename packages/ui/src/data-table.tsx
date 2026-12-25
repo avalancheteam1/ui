@@ -21,6 +21,7 @@ import { CollapseToggle } from './collapse-toggle'
 import { numberFormat } from './internal/number-format'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, useLocale, type Team1Labels } from './labels'
+import { AppLink } from './link-provider'
 import { SelectionBar } from './list-state'
 import { Menu, MenuCheckboxItem, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from './menu'
 import { Button } from './button'
@@ -775,7 +776,7 @@ export function DataTable<T extends object>({
                         className={cn(cellPad, compact ? 'text-xs' : 'text-sm', 'text-fg', c.hideBelow && HIDE_BELOW[c.hideBelow], c.className, widths && 'max-w-none overflow-hidden text-ellipsis', href && RAISE)}
                       >
                         {/* The row link is its own empty element (named after the row), so links, buttons and copy buttons in this cell are not nested inside it. */}
-                        {href && ci === 0 ? (renderRowLink ? renderRowLink(item, linkProps) : <a {...linkProps} />) : null}
+                        {href && ci === 0 ? (renderRowLink ? renderRowLink(item, linkProps) : <AppLink {...linkProps} />) : null}
                         {content}
                       </td>
                     )

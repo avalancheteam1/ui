@@ -134,8 +134,9 @@ export function SortableList<T extends { id: string }>({
     const on = (type: 'pointermove' | 'pointerup' | 'pointercancel', run: (ev: PointerEvent) => void) =>
       document.addEventListener(type, (ev) => ev.pointerId === pointerId && run(ev), { signal: controller.signal })
     on('pointermove', (ev) => {
-      const row = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('li')
-      const over = row && list ? [...list.children].indexOf(row) : -1
+      const el = document.elementFromPoint(ev.clientX, ev.clientY)
+      // Not `closest('li')`: a row may hold a list of its own.
+      const over = [...(list?.children ?? [])].findIndex((row) => row.contains(el))
       if (over < 0 || over === to) return
       to = over
       setGrab({ id: item.id, to, mode: 'pointer' })
