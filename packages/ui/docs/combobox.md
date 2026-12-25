@@ -16,7 +16,8 @@ Searchable select on Base UI Combobox, single or multi (`multiple`, chips). `Com
 | `name`, `id`, `required`, `disabled` | | `name` submits through a hidden input |
 | `aria-label`, `aria-describedby`, `aria-invalid` | | |
 | `invalid` | `boolean` | Alias for `aria-invalid` |
-| `clearable` (single) | `boolean` | Default `true` |
+| `clearable` (single) | `boolean` | Default `true`. Only the clear button sets the value to `null`: emptying the text starts a new search, and the label comes back when the list closes without a pick |
+| `clearOnSelect` (single) | `boolean` | Empties the field after a pick, for "add to the list" pickers: `onValueChange` reports the pick, `value` is not used |
 | `leading` (single) | `(value: string) => ReactNode` | Content before the input text for the selected value (icon, flag); hidden while nothing is selected |
 | `clearLabel`, `openLabel` (single), `removeLabel` (multi) | `string` | Deprecated: `clearLabel` (use `labels.clear`); `openLabel` (use `labels.open`); `removeLabel` (use `labels.remove`). |
 | `defaultOptions` | `ComboboxOption[]` | Shortlist shown while the search is empty |

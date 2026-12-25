@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../popover'
 import { cn, isRtl } from '../utils'
 
 export const addDays = (date: Date, n: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n)
-export const sameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && a.getTime() === b.getTime()
+export const sameDay = (a?: Date | null, b?: Date | null) => !!a && !!b && dayKey(a) === dayKey(b)
 export const dayKey = (date: Date) => `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 /** The date itself, or undefined for an invalid `Date` (an invalid one must act as no value, never reach `Intl`). */
 export const validDate = (date?: Date | null) => (date && !Number.isNaN(date.getTime()) ? date : undefined)

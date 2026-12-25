@@ -3,7 +3,7 @@
 import { createContext, use, useEffect, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
 import { Button, type ButtonProps } from './button'
 import { useLabels, type LabelsOf } from './labels'
-import { FieldErrorsContext } from './field'
+import { FieldErrorsContext, FormEditContext } from './field'
 
 // Readonly, as Standard Schema declares it: zod's and valibot's results are assignable without a cast.
 type Issue = { readonly message: string; readonly path?: readonly (PropertyKey | { readonly key: PropertyKey })[] }
@@ -39,8 +39,8 @@ export interface FormProps<T = FormValues> extends Omit<ComponentProps<'form'>, 
   errors?: Record<string, ReactNode>
   warnOnUnsavedChanges?: boolean
   /**
-   * Marks the form dirty from outside, for controls that do not fire `input` events (a date picker, a chip group). Combined with the
-   * form's own tracking: it only adds, it never clears. Controls wired with `FieldValue` need no help.
+   * Marks the form dirty from outside, for your own controls that do not fire `input` events. Combined with the
+   * form's own tracking: it only adds, it never clears. The library's controls and those wired with `FieldValue` need no help.
    */
   dirty?: boolean
   onDirtyChange?: (dirty: boolean) => void
@@ -82,6 +82,10 @@ export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverE
     if (d) revision.current++
     setDirty(d)
     onDirtyChange?.(d)
+  }
+  const markEdited = (name?: string) => {
+    markDirty(true)
+    if (name && name in issues) setIssues(({ [name]: _, ...rest }) => rest)
   }
   useUnsavedChangesWarning(!!warnOnUnsavedChanges && (dirty || !!dirtyProp))
 
@@ -163,17 +167,14 @@ export function Form<T = FormValues>({ schema, labels, onSubmit, errors: serverE
           onSubmit={handleSubmit}
           onInput={(e) => {
             props.onInput?.(e)
-            if (isForeign(e)) return
-            markDirty(true)
-            const name = (e.target as HTMLInputElement).name
-            if (name && name in issues) setIssues(({ [name]: _, ...rest }) => rest)
+            if (!isForeign(e)) markEdited((e.target as HTMLInputElement).name)
           }}
           onChange={(e) => {
             props.onChange?.(e)
             if (!isForeign(e)) markDirty(true)
           }}
         >
-          {children}
+          <FormEditContext value={markEdited}>{children}</FormEditContext>
           {messages.length > 0 && (
             <div role="alert" className="text-sm text-tone-danger">
               {messages.map((message, i) => <p key={`${i}-${message}`}>{message}</p>)}

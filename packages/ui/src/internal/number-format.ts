@@ -1,8 +1,7 @@
-/** Intl.NumberFormat that falls back to `en-US` instead of throwing on a malformed locale. */
+import { numberFormat as format } from './intl'
+import { canonicalLocale } from './locale'
+
+/** Cached `Intl.NumberFormat` that falls back to `en-US` instead of throwing on a malformed locale. */
 export function numberFormat(locale: string, options?: Intl.NumberFormatOptions): Intl.NumberFormat {
-  try {
-    return new Intl.NumberFormat(locale, options)
-  } catch {
-    return new Intl.NumberFormat('en-US', options)
-  }
+  return format(canonicalLocale(locale) ?? 'en-US', options)
 }

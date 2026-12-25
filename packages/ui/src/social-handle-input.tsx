@@ -25,6 +25,8 @@ export interface SocialHandleInputProps
   /** Default: the platform name ("Telegram"). */
   label?: ReactNode
   description?: ReactNode
+  /** A small control at the end of the label row, as on `Field` (a visibility select). */
+  labelExtra?: ReactNode
   value?: string
   defaultValue?: string
   /** Always the canonical value (`normalizeSocialValue`): typing `@foo` reports `foo`. The field shows the typed text until blur. */
@@ -47,6 +49,7 @@ export function SocialHandleInput({
   platform,
   label = SOCIAL_PLATFORM_LABELS[platform],
   description,
+  labelExtra,
   value,
   defaultValue = '',
   onValueChange,
@@ -82,6 +85,7 @@ export function SocialHandleInput({
   return (
     <Field
       label={label}
+      labelExtra={labelExtra}
       description={
         description || href ? (
           <>

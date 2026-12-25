@@ -97,6 +97,8 @@ export function CommandPalette({ open: openProp, onOpenChange, items, shortcut =
   useEffect(() => {
     if (shortcut === false) return
     const onKey = (e: KeyboardEvent) => {
+      // Handled already, e.g. Cmd+K for a link in a rich-text editor.
+      if (e.defaultPrevented) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === shortcut.toLowerCase()) {
         e.preventDefault()
         setOpen(!open)

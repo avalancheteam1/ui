@@ -108,19 +108,17 @@ describe('FormDialog', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
-  it('keeps edits made during a save and submits them on retry', async () => {
+  it('locks the fields during a save and closes after it', async () => {
     const user = userEvent.setup()
     let finish!: () => void
-    const save = vi.fn().mockReturnValueOnce(new Promise<void>((resolve) => { finish = resolve }))
+    const save = vi.fn(() => new Promise<void>((resolve) => { finish = resolve }))
     render(<Subject onSubmit={save} />)
     const input = await openAndType(user, 'A')
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    await user.type(input, 'B')
+    // jsdom does not implement `inert`; the browser blocks typing and clicks inside it.
+    expect(input.closest('[inert]')).not.toBeNull()
     await act(async () => finish())
-    expect(screen.getByRole('textbox')).toHaveValue('AB')
-    expect(save).toHaveBeenCalledWith({ name: 'A' })
-    await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(save).toHaveBeenLastCalledWith({ name: 'AB' })
+    expect(save).toHaveBeenCalledExactlyOnceWith({ name: 'A' })
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 

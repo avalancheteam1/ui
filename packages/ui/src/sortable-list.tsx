@@ -1,8 +1,9 @@
 'use client'
 
 import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type ComponentProps, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ComponentProps, type DragEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { IconButton } from './icon-button'
+import { useFormEdit } from './field'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
 import { cn } from './utils'
@@ -44,7 +45,7 @@ export function SortableList<T extends { id: string }>({
 }: SortableListProps<T>) {
   const l = useLabels('sortableList', labels)
   const uid = useId()
-  const [items, setItems] = useControlled<readonly T[]>(value, defaultValue ?? [], onValueChange as ((next: readonly T[]) => void) | undefined)
+  const [items, setItems] = useControlled<readonly T[]>(value, defaultValue ?? [], useFormEdit(undefined, onValueChange as ((next: readonly T[]) => void) | undefined))
   const [grab, setGrab] = useState<Grab | null>(null)
   const [announce, setAnnounce] = useState('')
   // Element to focus after the next render: a moved node loses focus when React re-inserts it.
@@ -90,6 +91,8 @@ export function SortableList<T extends { id: string }>({
       setAnnounce(l.dropped(name, position(grab.to)))
     } else if (e.key === 'Escape') {
       e.preventDefault()
+      // A surrounding dialog must not close with it.
+      e.stopPropagation()
       refocus.current = { id: item.id, target: 'item' }
       setGrab(null)
       setAnnounce(l.cancelled(name))
@@ -110,6 +113,43 @@ export function SortableList<T extends { id: string }>({
   }
 
   const dragging = grab?.mode === 'pointer'
+
+  // Browsers start no native drag from a touch or pen, so follow the pointer. The listeners sit on the document because the
+  // row moves in the DOM while it is held, which ends its pointer capture.
+  // shortcut: no scrolling at the edge of the screen, add it when lists longer than the screen are reordered by touch.
+  const touch = useRef<AbortController | null>(null)
+  useEffect(() => () => touch.current?.abort(), [])
+  const startTouch = (e: ReactPointerEvent<HTMLElement>, item: T, index: number) => {
+    if (e.pointerType === 'mouse' || touch.current) return
+    const { pointerId } = e
+    const list = e.currentTarget.closest('ol')
+    const controller = new AbortController()
+    touch.current = controller
+    let to = index
+    setGrab({ id: item.id, to, mode: 'pointer' })
+    const end = () => {
+      controller.abort()
+      touch.current = null
+    }
+    const on = (type: 'pointermove' | 'pointerup' | 'pointercancel', run: (ev: PointerEvent) => void) =>
+      document.addEventListener(type, (ev) => ev.pointerId === pointerId && run(ev), { signal: controller.signal })
+    on('pointermove', (ev) => {
+      const row = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('li')
+      const over = row && list ? [...list.children].indexOf(row) : -1
+      if (over < 0 || over === to) return
+      to = over
+      setGrab({ id: item.id, to, mode: 'pointer' })
+    })
+    on('pointerup', () => {
+      end()
+      commit(item.id, to)
+      setAnnounce(l.dropped(itemLabel(item), position(to)))
+    })
+    on('pointercancel', () => {
+      end()
+      setGrab(null)
+    })
+  }
 
   return (
     <>
@@ -166,7 +206,10 @@ export function SortableList<T extends { id: string }>({
                 <span
                   aria-hidden="true"
                   draggable
+                  onPointerDown={(e) => startTouch(e, item, index)}
                   onDragStart={(e: DragEvent<HTMLSpanElement>) => {
+                    // Android can start a native drag on a long press: the pointer handlers have it already.
+                    if (touch.current) return e.preventDefault()
                     e.dataTransfer.setData('text/plain', item.id)
                     e.dataTransfer.effectAllowed = 'move'
                     const row = e.currentTarget.closest('li')

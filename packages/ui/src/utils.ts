@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from 'clsx'
 import { Children, createElement, type ReactNode } from 'react'
 import { extendTailwindMerge } from 'tailwind-merge'
-import { canonicalLocale } from './internal/locale'
+import { dateFormat, numberFormat, relativeTimeFormat } from './internal/intl'
 
 // Teach tailwind-merge the theme.css keys, so e.g. `h-control-lg` overrides `h-control-md`
 // and `shadow-card` is a shadow, not a shadow colour.
@@ -35,14 +35,14 @@ export function toIso(date: DateInput): string | undefined {
 export function formatDate(date: DateInput, { locale, ...opts }: Intl.DateTimeFormatOptions & Locale = {}): string {
   const d = toDate(date)
   if (Number.isNaN(d.getTime())) return ''
-  return new Intl.DateTimeFormat(canonicalLocale(locale), { dateStyle: 'medium', ...opts }).format(d)
+  return dateFormat(locale, { dateStyle: 'medium', ...opts }).format(d)
 }
 
 /** Date and time ("Jan 5, 2026, 2:30 PM"; 12 or 24 hours as the locale has it) in the viewer's time zone. Invalid dates give ''. */
 export function formatDateTime(date: DateInput, { locale, ...opts }: Intl.DateTimeFormatOptions & Locale = {}): string {
   const d = toDate(date)
   if (Number.isNaN(d.getTime())) return ''
-  return new Intl.DateTimeFormat(canonicalLocale(locale), { dateStyle: 'medium', timeStyle: 'short', ...opts }).format(d)
+  return dateFormat(locale, { dateStyle: 'medium', timeStyle: 'short', ...opts }).format(d)
 }
 
 const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -61,18 +61,18 @@ export function formatRelativeTime(date: DateInput, { now = Date.now(), locale }
   if (Number.isNaN(diffSeconds)) return ''
   const abs = Math.abs(diffSeconds)
   const [unit, size] = RELATIVE_UNITS.find(([, s]) => abs >= s) ?? ['second', 1]
-  return new Intl.RelativeTimeFormat(canonicalLocale(locale), { numeric: 'auto' }).format(Math.trunc(diffSeconds / size), unit)
+  return relativeTimeFormat(locale).format(Math.trunc(diffSeconds / size), unit)
 }
 
 /** Grouped number; `compact: true` gives "1.2K". Other Intl.NumberFormat options pass through. */
 export function formatNumber(n: number, { locale, compact, ...opts }: Intl.NumberFormatOptions & Locale & { compact?: boolean } = {}): string {
-  return new Intl.NumberFormat(canonicalLocale(locale), compact ? { notation: 'compact', ...opts } : opts).format(n)
+  return numberFormat(locale, compact ? { notation: 'compact', ...opts } : opts).format(n)
 }
 
 /** File size with 1024-based B, KB, MB or GB and at most one decimal ("1.5 MB"). */
 export function formatBytes(bytes: number, { locale }: Locale = {}): string {
   const i = bytes < 1024 ? 0 : Math.min(3, Math.floor(Math.log(bytes) / Math.log(1024)))
-  const value = new Intl.NumberFormat(canonicalLocale(locale), { maximumFractionDigits: i === 0 ? 0 : 1 }).format(bytes / 1024 ** i)
+  const value = numberFormat(locale, { maximumFractionDigits: i === 0 ? 0 : 1 }).format(bytes / 1024 ** i)
   return `${value} ${['B', 'KB', 'MB', 'GB'][i]}`
 }
 

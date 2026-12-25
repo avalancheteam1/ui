@@ -37,7 +37,7 @@ export function PageHeader({ title, description, back, actions, icon, badge, as 
           </div>
           {description && <p className="mt-1 text-fg-muted">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </header>
   )

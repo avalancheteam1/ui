@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ComponentProps, type DragEvent, type KeyboardEvent, type ReactNode } from 'react'
 import { ArrowRightLeft } from 'lucide-react'
+import { ColorDot } from './color-dot'
 import { IconButton } from './icon-button'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from './menu'
 import { cn, isRtl } from './utils'
@@ -15,6 +16,8 @@ export interface KanbanColumn {
   /** Plain-text title for announcements; defaults to `title` when that is a string. */
   label?: string
   tone?: keyof typeof dots
+  /** Any CSS colour from your data for the header dot, instead of `tone`. */
+  color?: string
   /** Shown in the header under the title, e.g. totals. */
   meta?: ReactNode
   /** Shown at the end of the header, e.g. an add button. */
@@ -46,6 +49,8 @@ export interface KanbanBoardProps<T extends { id: string; columnId: string }> ex
   labels?: Partial<KanbanLabels>
   /** Per-card "Move to…" menu, a pointer- and touch-friendly alternative to dragging. Default true. */
   moveMenu?: boolean
+  /** More destinations for the "Move to…" menu that are not on the board, e.g. closed stages in hidden columns. `onMove` gets their `id`. */
+  moveTargets?: readonly Pick<KanbanColumn, 'id' | 'title' | 'label'>[]
 }
 
 /** Columns of draggable cards. Mouse drag and drop, or keyboard: Space picks up, arrows move, Space drops, Escape cancels. */
@@ -56,6 +61,7 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
   onMove,
   labels,
   moveMenu = true,
+  moveTargets = [],
   className,
   ...props
 }: KanbanBoardProps<T>) {
@@ -76,11 +82,10 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
   })
 
   const others = (colId: string, id: string) => items.filter((i) => i.columnId === colId && i.id !== id)
-  const name = (c: KanbanColumn) => c.label ?? (typeof c.title === 'string' ? c.title : c.id)
-  const where = (col: number, index: number, id: string) => {
-    const c = columns[col]!
-    return l.position(name(c), index + 1, others(c.id, id).length + 1)
-  }
+  const name = (c: Pick<KanbanColumn, 'id' | 'title' | 'label'>) => c.label ?? (typeof c.title === 'string' ? c.title : c.id)
+  const position = (c: Pick<KanbanColumn, 'id' | 'title' | 'label'>, index: number, id: string) => l.position(name(c), index + 1, others(c.id, id).length + 1)
+  const where = (col: number, index: number, id: string) => position(columns[col]!, index, id)
+  const destinations = [...columns, ...moveTargets.filter((t) => !columns.some((c) => c.id === t.id))]
 
   const drop = (id: string, colId: string, index: number) => {
     setDrag(null)
@@ -107,6 +112,8 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
       setKb(null)
     } else if (e.key === 'Escape') {
       e.preventDefault()
+      // A surrounding dialog must not close with it.
+      e.stopPropagation()
       setKb(null)
       setAnnounce(l.cancelled)
     } else if (e.key.startsWith('Arrow')) {
@@ -186,7 +193,7 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <h3 className="flex items-center gap-2 text-sm font-medium text-fg-strong">
-                  <span aria-hidden="true" className={cn('size-2 rounded-pill', dots[col.tone ?? 'neutral'])} />
+                  {col.color ? <ColorDot size="sm" color={col.color} /> : <span aria-hidden="true" className={cn('size-2 rounded-pill', dots[col.tone ?? 'neutral'])} />}
                   <span>{col.title}</span>
                   <span className="ms-auto rounded-chip bg-surface-2 px-2 text-xs text-fg-muted">{colItems.length}</span>
                 </h3>
@@ -205,6 +212,12 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
                   aria-roledescription="draggable item"
                   aria-describedby={hint}
                   onKeyDown={(e) => onKey(e, item)}
+                  onBlur={(e) => {
+                    // The pick-up ends when the focus leaves the card, or Space on another card would move this one.
+                    if (kb?.id !== item.id || e.currentTarget.contains(e.relatedTarget as Node)) return
+                    setKb(null)
+                    setAnnounce(l.cancelled)
+                  }}
                   {...dragProps(item)}
                   className={cn(
                     'group/card relative cursor-grab rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
@@ -212,7 +225,7 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
                   )}
                 >
                   {renderCard(item)}
-                  {moveMenu && columns.length > 1 && (
+                  {moveMenu && destinations.length > 1 && (
                     // Keep pointer and keys on the menu from starting a drag or the keyboard pick-up.
                     <span role="presentation"
                       className="absolute top-1 end-1 opacity-0 group-focus-within/card:opacity-100 group-hover/card:opacity-100 pointer-coarse:opacity-100 max-sm:opacity-100"
@@ -224,7 +237,7 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
                           <ArrowRightLeft aria-hidden="true" />
                         </MenuTrigger>
                         <MenuContent align="end">
-                          {columns
+                          {destinations
                             .filter((c) => c.id !== item.columnId)
                             .map((c) => (
                               <MenuItem
@@ -232,7 +245,7 @@ export function KanbanBoard<T extends { id: string; columnId: string }>({
                                 onClick={() => {
                                   const index = others(c.id, item.id).length
                                   drop(item.id, c.id, index)
-                                  setAnnounce(l.dropped(where(columns.indexOf(c), index, item.id)))
+                                  setAnnounce(l.dropped(position(c, index, item.id)))
                                 }}
                               >
                                 {c.title}

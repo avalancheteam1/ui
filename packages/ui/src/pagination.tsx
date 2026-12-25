@@ -96,7 +96,8 @@ export function Pagination({
   /** Props that make a Button go to `p`: a link when `renderLink` is set and the control is enabled. */
   const to = (p: number, enabled = true) => ({
     render: enabled && renderLink ? renderLink(p) : undefined,
-    disabled: !enabled,
+    // Not `disabled`: reaching the first or last page would drop the focus.
+    'aria-disabled': enabled ? undefined : true,
     onClick: enabled ? () => onPageChange?.(p) : undefined,
   })
   return (

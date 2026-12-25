@@ -2,7 +2,7 @@
 
 import { useId, useState, useSyncExternalStore, type ComponentProps } from 'react'
 import { DatePicker } from './date-picker'
-import { FieldReset, useFieldGroupProps, useNameCheck } from './field'
+import { FieldReset, useFieldGroupProps, useNameCheck, useFormEdit } from './field'
 import { HiddenInput } from './internal/hidden-input'
 import { useControlled } from './internal/use-controlled'
 import { warnOnce } from './internal/dev'
@@ -117,7 +117,7 @@ export function DateTimeInput({
   useNameCheck('DateTimeInput', !!ariaLabel || !!ariaLabelledby)
   const offsetId = useId()
 
-  const [rawValue, setValue] = useControlled<Date | null>(valueProp, defaultValue, onValueChange)
+  const [rawValue, setValue] = useControlled<Date | null>(valueProp, defaultValue, useFormEdit(name, onValueChange))
   const value = rawValue instanceof Date && !Number.isNaN(rawValue.getTime()) ? rawValue : null
   const [zoneState, setZone] = useControlled<string | undefined>(timeZoneProp, undefined, (z) => z && onTimeZoneChange?.(z))
   const viewer = useSyncExternalStore(noSubscribe, viewerZone, serverZone)

@@ -6,7 +6,7 @@ import { useRef } from 'react'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
 import { ComboboxPopup, useComboboxItems, type ComboboxBaseProps } from './combobox'
-import { controlClasses, useFieldControlProps } from './field'
+import { controlClasses, useFieldControlProps, useFormEdit } from './field'
 import { cn } from './utils'
 
 const sizes = { sm: 'h-control-sm', md: 'h-control-md', lg: 'h-control-lg' }
@@ -69,11 +69,11 @@ export function SearchSelect({
   invalid,
   ...aria
 }: SearchSelectProps) {
-  const [current, set] = useControlled<string | null>(value, defaultValue, onValueChange)
+  const [current, set] = useControlled<string | null>(value, defaultValue, useFormEdit(name, onValueChange))
   const l = useLabels('searchSelect', labelOverrides, { placeholder, searchPlaceholder, search: searchLabel, clear: clearLabel })
   const fieldProps = useFieldControlProps({ ...aria, name, 'aria-invalid': aria['aria-invalid'] ?? (invalid || undefined), disabled, required })
   const selected = options.find((o) => o.value === current)
-  const model = useComboboxItems({ options, defaultOptions, onSearchChange, searchDelay, filter, onCreate })
+  const model = useComboboxItems({ options, defaultOptions, onSearchChange, searchDelay, filter, onCreate, loading })
   const triggerRef = useRef<HTMLButtonElement>(null)
   const showClear = clearable && current != null && current !== ''
 

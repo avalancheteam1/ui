@@ -40,7 +40,8 @@ export function Heading({ as: Tag = 'h2', size, stop = true, muted, display = fa
       {...props}
       className={cn('font-heading font-medium text-balance text-fg-strong', display ? 'text-display' : size ? sizes[size] : Tag === 'p' ? sizes.base : levels[Tag], className)}
     >
-      {muted ? <span>{children}</span> : children}
+      {/* Own keyed element: page translation replaces bare text nodes, which breaks React's next update. */}
+      {muted || typeof children === 'string' ? <span key={typeof children === 'string' ? children : undefined}>{children}</span> : children}
       {muted && (
         <>
           {' '}

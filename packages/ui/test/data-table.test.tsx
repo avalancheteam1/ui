@@ -100,7 +100,7 @@ describe('DataTable pagination', () => {
     await user.click(screen.getByRole('button', { name: 'Page 3' }))
     expect(names()).toEqual(['Dave'])
     expect(screen.getByRole('button', { name: 'Page 3' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next page' })).toHaveAttribute('aria-disabled', 'true')
 
     await user.click(screen.getByRole('button', { name: 'Previous page' }))
     expect(names()).toEqual(['Eve', 'Bob'])
@@ -330,7 +330,7 @@ describe('Pagination', () => {
 
   it('disables Previous on the first page', () => {
     render(<Pagination page={1} pageCount={3} onPageChange={() => {}} />)
-    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveAttribute('aria-disabled', 'true')
   })
 })
 

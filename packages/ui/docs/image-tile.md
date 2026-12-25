@@ -2,7 +2,7 @@
 
 `import { ImageTile } from '@avalancheteam1/ui/image-tile'`
 
-Square image with an initial-letter fallback when there is no `src` or it fails to load. With `onUpload` an overlay button opens a hidden image file input. Not round: use `Avatar` for people.
+Square image with an initial-letter fallback when there is no `src` or it fails to load. With `onUpload` an overlay button opens a hidden image file input; on touch screens it shows as a small mark in the corner. Not round: use `Avatar` for people.
 
 | Prop | Type | Notes |
 |---|---|---|

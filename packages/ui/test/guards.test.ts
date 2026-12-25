@@ -282,7 +282,7 @@ function physicalDirection(code: string, exempt?: RegExp): string[] {
 /** Lines that are physical on purpose, per file (a regex over the line), each with the reason. */
 const physicalDirectionExceptions: Record<string, RegExp> = {
   // Drawer side="left" | "right" is a physical API
-  'dialog.tsx': /^\s*(?:left|right):|^\s+'inset-y-0 (?:left|right)-0 /,
+  'dialog.tsx': /^\s*(?:left|right):|^\s+'top-\(--keyboard-top,0px\) bottom-\(--keyboard-bottom,0px\) (?:left|right)-0 /,
 }
 
 describe('physical direction guard rejects a bad fixture', () => {

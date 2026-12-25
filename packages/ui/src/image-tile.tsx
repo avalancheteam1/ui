@@ -73,9 +73,12 @@ export function ImageTile({ src, name, size = 'md', fit = 'cover', onUpload, bus
             aria-label={upload}
             disabled={busy}
             onClick={() => input.current?.click()}
-            className="absolute inset-0 flex cursor-pointer items-center justify-center bg-fg-strong/60 text-background opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
+            className="absolute inset-0 flex cursor-pointer items-center justify-center bg-fg-strong/60 text-background opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none pointer-coarse:items-end pointer-coarse:justify-end pointer-coarse:bg-transparent pointer-coarse:opacity-100"
           >
-            <Upload aria-hidden="true" className="size-1/3" />
+            {/* Touch has no hover: a small mark in the corner instead of the overlay, so the image stays visible. */}
+            <span className="flex size-1/3 items-center justify-center pointer-coarse:min-h-4 pointer-coarse:min-w-4 pointer-coarse:rounded-ss-chip pointer-coarse:bg-fg-strong/60 pointer-coarse:p-0.5">
+              <Upload aria-hidden="true" className="size-full" />
+            </span>
           </button>
         </>
       )}

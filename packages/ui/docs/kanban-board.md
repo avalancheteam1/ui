@@ -6,11 +6,12 @@ Columns of draggable cards. Drag and drop with the mouse, or with the keyboard: 
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `columns` | `{ id, title, label?, tone?, meta?, action? }[]` | `label` is the plain-text name for announcements. `meta` renders under the title (totals), `action` at the header end (e.g. an add button). |
+| `columns` | `{ id, title, label?, tone?, color?, meta?, action? }[]` | `label` is the plain-text name for announcements. `color` (any CSS colour from your data) colours the header dot instead of `tone`. `meta` renders under the title (totals), `action` at the header end (e.g. an add button). |
 | `items` | `{ id, columnId }[]` | In display order. |
 | `renderCard` | `(item) => ReactNode` | |
 | `onMove` | `(itemId, toColumnId, toIndex) => void` | `toIndex` counts within the target column without the moved item. |
 | `moveMenu` | `boolean` | Default `true`. Each card gets a "Move to…" menu (always visible on touch and small screens, on hover or focus on desktop) that moves it to the end of another column. |
+| `moveTargets` | `{ id, title, label? }[]` | More destinations for the "Move to…" menu that are not on the board (closed stages, hidden columns). `onMove` gets their `id`; `toIndex` counts the `items` that already have that `columnId`. |
 | `labels` | `Partial<KanbanLabels>` | Hint, announcements, empty text and `moveTo` (menu button name). |
 
 ```tsx

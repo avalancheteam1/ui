@@ -2,10 +2,10 @@
 
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import { Check, ChevronDown, Plus, X } from 'lucide-react'
-import { useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useMemo, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
-import { controlClasses, FieldReset, useFieldControlProps } from './field'
+import { controlClasses, FieldReset, useFieldControlProps, useFormEdit } from './field'
 import { RemovableChip } from './removable-chip'
 import { useDebounce } from './search-input/debounce'
 import { popupMotion } from './internal/motion'
@@ -78,6 +78,8 @@ export interface ComboboxSingleProps extends ComboboxBaseProps {
   onValueChange?: (value: string | null) => void
   /** Show the clear button (default `true`). */
   clearable?: boolean
+  /** Empties the field after a pick, for "add to the list" pickers: `onValueChange` reports the pick, `value` is not used. */
+  clearOnSelect?: boolean
   /** Content before the input text, given the selected value (e.g. an icon or flag). Not shown while nothing is selected. */
   leading?: (value: string) => ReactNode
   /** Accessible name of the clear button. @deprecated Use `labels.clear`. */
@@ -139,7 +141,8 @@ export function useComboboxItems({
   searchDelay = 0,
   filter = true,
   onCreate,
-}: Pick<ComboboxBaseProps, 'options' | 'defaultOptions' | 'onSearchChange' | 'searchDelay' | 'filter' | 'onCreate'>) {
+  loading = false,
+}: Pick<ComboboxBaseProps, 'options' | 'defaultOptions' | 'onSearchChange' | 'searchDelay' | 'filter' | 'onCreate' | 'loading'>) {
   const byValue = useOptionLookup(options)
   const [query, setQuery] = useState('')
   const debounce = useDebounce(searchDelay)
@@ -153,7 +156,8 @@ export function useComboboxItems({
     query: q,
     rootProps: {
       // One match left: highlight it, so Enter picks it. With several, Enter does not guess.
-      autoHighlight: q !== '' && matches + (canCreate ? 1 : 0) === 1,
+      // While loading the list still belongs to the previous text.
+      autoHighlight: !loading && q !== '' && matches + (canCreate ? 1 : 0) === 1,
       items: toItems(canCreate ? [...values, CREATE] : values, byValue),
       filteredItems: !q && defaultOptions ? toItems(defaultOptions.map((o) => o.value), byValue) : undefined,
       filter: filter
@@ -319,6 +323,7 @@ export function Combobox(props: ComboboxProps) {
         <BaseCombobox.Input
           {...inputProps}
           placeholder={placeholder}
+          onKeyDown={keepOnEscape}
           className={cn(
             controlClasses,
             props.clearable === false ? 'pe-10' : 'pe-18',
@@ -346,6 +351,11 @@ export function Combobox(props: ComboboxProps) {
 const iconButtonClasses =
   'inline-flex size-8 cursor-pointer items-center justify-center rounded-chip hover:bg-surface-hover hover:text-fg-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed'
 
+/** Base UI clears the whole selection on Escape when closed; keep it. */
+const keepOnEscape: ComponentProps<typeof BaseCombobox.Input>['onKeyDown'] = (e) => {
+  if (e.key === 'Escape' && e.currentTarget.getAttribute('aria-expanded') !== 'true') e.preventBaseUIHandler()
+}
+
 type RootProps = ReturnType<typeof useComboboxItems>['rootProps'] & {
   disabled?: boolean
   required?: boolean
@@ -357,13 +367,37 @@ function SingleCombobox({
   value,
   defaultValue,
   onValueChange,
+  clearOnSelect = false,
   rootProps,
   created,
   children,
 }: ComboboxSingleProps & { rootProps: RootProps; created: Created; children: ReactNode }) {
-  const [current, set] = useControlled<string | null>(value, defaultValue ?? null, onValueChange)
+  const [current, set] = useControlled<string | null>(clearOnSelect ? null : value, defaultValue ?? null, useFormEdit(rootProps.name, onValueChange))
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
   return (
-    <BaseCombobox.Root {...rootProps} value={current} onValueChange={(v) => created(v) || set(v)}>
+    <BaseCombobox.Root
+      {...rootProps}
+      open={open}
+      onOpenChange={setOpen}
+      {...(clearOnSelect && {
+        inputValue: text,
+        onInputValueChange: (next: string, details: { reason: string }) => {
+          const shown = details.reason === 'item-press' ? '' : next
+          setText(shown)
+          rootProps.onInputValueChange(shown)
+        },
+      })}
+      value={current}
+      onValueChange={(v, details) => {
+        // Emptying the text starts a new search, it does not clear the value (the clear button does). The list opens,
+        // and Base UI puts the label back when it closes without a pick.
+        if (details.reason === 'input-clear') {
+          details.cancel()
+          setOpen(true)
+        } else if (!created(v)) set(v)
+      }}
+    >
       {children}
     </BaseCombobox.Root>
   )
@@ -390,7 +424,7 @@ function MultiCombobox({
   created: Created
   popup: (anchor: RefObject<HTMLElement | null>) => ReactNode
 }) {
-  const [current, set] = useControlled<string[]>(value, defaultValue ?? [], onValueChange)
+  const [current, set] = useControlled<string[]>(value, defaultValue ?? [], useFormEdit(rootProps.name, onValueChange))
   const anchor = useRef<HTMLDivElement>(null)
   const byValue = useOptionLookup(options)
   return (
@@ -416,7 +450,13 @@ function MultiCombobox({
                 <RemovableChip
                   labels={{ remove: `${removePrefix} ${option.label}`, removeItem: () => `${removePrefix} ${option.label}` }}
                   disabled={rootProps.disabled}
-                  onRemove={() => set(current.filter((x) => x !== v))}
+                  onRemove={() => {
+                    // The focused button goes away: move to a neighbour, so touch does not open the keyboard, else to the input.
+                    const buttons = [...(anchor.current?.querySelectorAll('button') ?? [])]
+                    const i = current.indexOf(v)
+                    ;(buttons[i + 1] ?? buttons[i - 1] ?? anchor.current?.querySelector('input'))?.focus()
+                    set(current.filter((x) => x !== v))
+                  }}
                 >
                   {renderOption ? <span className="flex items-center gap-1.5">{renderOption(option)}</span> : option.label}
                 </RemovableChip>
@@ -427,10 +467,7 @@ function MultiCombobox({
         <BaseCombobox.Input
           {...inputProps}
           placeholder={current.length === 0 ? placeholder : undefined}
-          onKeyDown={(e) => {
-            // Base UI clears the whole selection on Escape when closed; keep the chips.
-            if (e.key === 'Escape' && e.currentTarget.getAttribute('aria-expanded') !== 'true') e.preventBaseUIHandler()
-          }}
+          onKeyDown={keepOnEscape}
           className="h-7 min-w-24 flex-1 bg-transparent px-2 text-fg-strong outline-none placeholder:text-fg-muted disabled:cursor-not-allowed"
         />
       </BaseCombobox.Chips>

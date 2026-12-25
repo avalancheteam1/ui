@@ -181,7 +181,7 @@ describe('ConfirmDialog', () => {
     render(<ConfirmDialog defaultOpen loading title="Saving" onConfirm={() => {}} onCancel={onCancel} />)
     const confirm = await screen.findByRole('button', { name: /Confirm/ })
     expect(confirm).toHaveAttribute('aria-busy', 'true')
-    expect(confirm).toBeDisabled()
+    expect(confirm).toHaveAttribute('aria-disabled', 'true')
     await user.keyboard('{Escape}')
     expect(screen.getByRole('alertdialog')).toBeInTheDocument()
     expect(onCancel).not.toHaveBeenCalled()

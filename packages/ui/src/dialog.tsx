@@ -7,6 +7,7 @@ import { useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { Button } from './button'
 import { Heading } from './heading'
 import { IconButton } from './icon-button'
+import { aboveKeyboard } from './internal/above-keyboard'
 import { warnOnce } from './internal/dev'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
@@ -17,7 +18,7 @@ export type DialogSide = 'center' | 'left' | 'right' | 'start' | 'end' | 'bottom
 
 const sizeClasses = { sm: 'max-w-md', md: 'max-w-lg', lg: 'max-w-2xl', xl: 'max-w-3xl', '2xl': 'max-w-5xl' }
 // `fullscreen`: edge to edge, no radius, no padding; the content brings its own top bar. Dialog only (a Drawer ignores it).
-const fullscreenClasses = 'inset-0 h-dvh w-full max-w-none rounded-none p-0 data-[ending-style]:scale-100 data-[starting-style]:scale-100'
+const fullscreenClasses = 'inset-x-0 top-(--keyboard-top,0px) h-(--keyboard-height,100dvh) max-h-none w-full max-w-none rounded-none p-0 data-[ending-style]:scale-100 data-[starting-style]:scale-100'
 export type DialogSize = keyof typeof sizeClasses | 'fullscreen'
 
 const backdropClasses =
@@ -28,15 +29,15 @@ const popupBase =
 
 const popupBySide: Record<DialogSide, string> = {
   center:
-    'top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-card data-[ending-style]:scale-95 data-[starting-style]:scale-95',
-  left: 'inset-y-0 left-0 max-w-[85vw] rounded-r-card data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full',
+    'top-(--keyboard-center,50%) left-1/2 max-h-[calc(var(--keyboard-height,100dvh)-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-card data-[ending-style]:scale-95 data-[starting-style]:scale-95',
+  left: 'top-(--keyboard-top,0px) bottom-(--keyboard-bottom,0px) left-0 max-w-[85vw] rounded-r-card data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full',
   right:
-    'inset-y-0 right-0 max-w-[85vw] rounded-l-card data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full',
+    'top-(--keyboard-top,0px) bottom-(--keyboard-bottom,0px) right-0 max-w-[85vw] rounded-l-card data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full',
   start:
-    'inset-y-0 start-0 max-w-[85vw] rounded-e-card data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full rtl:data-[ending-style]:translate-x-full rtl:data-[starting-style]:translate-x-full',
-  end: 'inset-y-0 end-0 max-w-[85vw] rounded-s-card data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full rtl:data-[ending-style]:-translate-x-full rtl:data-[starting-style]:-translate-x-full',
+    'top-(--keyboard-top,0px) bottom-(--keyboard-bottom,0px) start-0 max-w-[85vw] rounded-e-card data-[ending-style]:-translate-x-full data-[starting-style]:-translate-x-full rtl:data-[ending-style]:translate-x-full rtl:data-[starting-style]:translate-x-full',
+  end: 'top-(--keyboard-top,0px) bottom-(--keyboard-bottom,0px) end-0 max-w-[85vw] rounded-s-card data-[ending-style]:translate-x-full data-[starting-style]:translate-x-full rtl:data-[ending-style]:-translate-x-full rtl:data-[starting-style]:-translate-x-full',
   bottom:
-    'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-card pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full',
+    'inset-x-0 bottom-(--keyboard-bottom,0px) max-h-[calc(var(--keyboard-height,100dvh)*0.85)] rounded-t-card pb-[max(1.5rem,env(safe-area-inset-bottom))] data-[ending-style]:translate-y-full data-[starting-style]:translate-y-full',
 }
 
 // Width of a left/right drawer by `size` (sm is the original 20rem).
@@ -58,6 +59,8 @@ export interface DialogPanelProps {
   labels?: LabelsOf<'dialog'>
   /** Leave out the top-right close button, e.g. when the content has its own `DialogClose`. Escape still closes. */
   hideCloseButton?: boolean
+  /** Work that must not be interrupted (a save) is running: Escape, the backdrop, the close button, `DialogClose` and a footer Cancel do nothing. */
+  busy?: boolean
   className?: string
   children?: ReactNode
 }
@@ -75,6 +78,7 @@ export function DialogPanel({
   closeLabel,
   labels: labelOverrides,
   hideCloseButton = false,
+  busy = false,
   className,
   children,
 }: DialogPanelProps) {
@@ -96,11 +100,11 @@ export function DialogPanel({
         {title && <BaseDialog.Title render={<Heading as="h2" className="min-w-0 shrink-0 pe-8 text-xl break-words" />}>{title}</BaseDialog.Title>}
         {description && <BaseDialog.Description className="-mt-2 shrink-0 text-sm text-fg-muted">{description}</BaseDialog.Description>}
         {/* Only the body scrolls: title, description and close stay put; a ModalFooter sticks to its bottom. */}
-        <div data-modal-body="" className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-1">{children}</div>
+        <div ref={aboveKeyboard} data-modal-body="" className="-mx-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-1">{children}</div>
         {/* Last in DOM so initial focus lands on the first control in the content; positioned top-right. */}
         {!hideCloseButton && (
           <BaseDialog.Close
-            render={<IconButton variant="ghost" size="sm" aria-label={l.close} className={cn('absolute end-4', (side === 'center' && size !== 'fullscreen') || side === 'bottom' ? 'top-4' : 'top-[calc(1rem+env(safe-area-inset-top,0px))]')} />}
+            render={<IconButton variant="ghost" size="sm" aria-label={l.close} disabled={busy} className={cn('absolute end-4', (side === 'center' && size !== 'fullscreen') || side === 'bottom' ? 'top-4' : 'top-[calc(1rem+env(safe-area-inset-top,0px))]')} />}
           >
             <X aria-hidden="true" className="size-5" />
           </BaseDialog.Close>
@@ -128,6 +132,8 @@ export interface DialogProps extends Omit<DialogPanelProps, 'side'> {
   onOpenChange?: (open: boolean) => void
   /** Unsaved changes: closing (Escape, backdrop, close button, `DialogClose`) asks to discard them first. */
   dirty?: boolean
+  /** Runs when the user confirms discarding, before the dialog closes: reset a draft that lives outside the dialog. */
+  onDiscard?: () => void
   /** @deprecated Use `labels.discardTitle`, `discardDescription`, `discardConfirm`, `discardCancel`. */
   discardLabels?: Partial<DialogDiscardLabels>
 }
@@ -139,6 +145,7 @@ export function Dialog({
   defaultOpen = false,
   onOpenChange,
   dirty = false,
+  onDiscard,
   discardLabels,
   children,
   ...panel
@@ -148,6 +155,7 @@ export function Dialog({
   // What to run once a close that had to be confirmed has happened (a ModalFooter Cancel's `onCancel`).
   const afterClose = useRef<(() => void) | null>(null)
   const requestClose = (then?: () => void) => {
+    if (panel.busy) return
     if (dirty) {
       afterClose.current = then ?? null
       setConfirming(true)
@@ -169,6 +177,7 @@ export function Dialog({
       open={open}
       onOpenChange={(next) => {
         // Root is always controlled here, so not calling setOpen keeps the dialog open.
+        if (!next && panel.busy) return
         if (!next && dirty) return setConfirming(true)
         setOpen(next)
       }}
@@ -185,6 +194,7 @@ export function Dialog({
                   variant="danger"
                   onClick={() => {
                     setConfirming(false)
+                    onDiscard?.()
                     setOpen(false)
                     afterClose.current?.()
                     afterClose.current = null

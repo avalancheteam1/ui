@@ -4,7 +4,7 @@
 
 Reorderable list (`<ol>`). Three ways to move an item, so every input works (WCAG 2.1.1 and 2.5.7):
 
-- **Pointer**: drag by the grip handle at the start of the row. Only the handle starts a drag, so inputs and text inside an item stay selectable.
+- **Pointer**: drag by the grip handle at the start of the row, with mouse, pen or finger. Only the handle starts a drag, so inputs and text inside an item stay selectable.
 - **Buttons**: move up / move down on every row (visible on hover and focus, always on touch and small screens). Focus stays on the button, or falls back to the row at the end of the list.
 - **Keyboard**: focus a row, Space picks it up, ArrowUp / ArrowDown / Home / End move it, Space drops, Escape (or leaving the row) cancels.
 

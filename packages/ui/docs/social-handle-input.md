@@ -8,6 +8,7 @@ Labelled input for one social account. Accepts a handle, `@handle` or any profil
 | --- | --- | --- |
 | `platform` | `SocialPlatform` | Required. Sets icon, placeholder, normalization and the default label |
 | `label`, `description` | `ReactNode` | `label` defaults to the platform name |
+| `labelExtra` | `ReactNode` | A small control at the end of the label row, as on `Field` (a visibility select) |
 | `value`, `defaultValue` | `string` | |
 | `onValueChange` | `(value: string) => void` | Always the canonical value: typing `@foo` reports `foo`. The field shows the typed text until blur |
 | `error` | `ReactNode` | Overrides built-in validation (e.g. server error) |

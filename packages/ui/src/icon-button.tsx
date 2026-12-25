@@ -31,8 +31,13 @@ export type IconButtonProps = Omit<ButtonProps, 'aria-label' | 'size'> & {
 }
 
 /** Square icon-only button. Same variants and sizes as Button. */
-export function IconButton({ size = 'md', tone = 'neutral', tooltip, className, ...props }: IconButtonProps) {
+export function IconButton({ size = 'md', tone = 'neutral', tooltip, className, children, ...props }: IconButtonProps) {
   const inTooltip = use(InTooltipContext)
-  const button = <Button size={size === 'xs' ? 'sm' : size} className={cn(iconSizes[size], tones[tone], className)} {...props} />
+  const button = (
+    <Button size={size === 'xs' ? 'sm' : size} className={cn(iconSizes[size], tones[tone], className)} {...props}>
+      {/* The spinner takes the place of the icon. */}
+      {props.loading ? null : children}
+    </Button>
+  )
   return tooltip === false || inTooltip ? button : <Tooltip content={tooltip ?? props['aria-label']}>{button}</Tooltip>
 }

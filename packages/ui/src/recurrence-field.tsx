@@ -1,8 +1,8 @@
 'use client'
 
-import { canonicalLocale } from './internal/locale'
+import { dateFormat } from './internal/intl'
 import { useState, type ComponentProps } from 'react'
-import { FieldReset, useFieldGroupProps } from './field'
+import { FieldReset, useFieldGroupProps, useFormEdit } from './field'
 import { Input } from './input'
 import { HiddenInput } from './internal/hidden-input'
 import { Select } from './select'
@@ -93,7 +93,7 @@ export function formatRRule(r: Recurrence, { until = 'date' }: FormatRRuleOption
 
 const weekdayName = (day: string, locale?: string) =>
   // 2024-01-01 is a Monday.
-  new Intl.DateTimeFormat(canonicalLocale(locale), { weekday: 'short' }).format(new Date(2024, 0, 1 + days.indexOf(day)))
+  dateFormat(locale, { weekday: 'short' }).format(new Date(2024, 0, 1 + days.indexOf(day)))
 
 /** Summary such as "Every 2 weeks on Mon, Wed, 5 times". Weekday names follow `locale`, the sentence follows `labels` (English by default; usable without React). */
 export function summarizeRRule(rule: string | null | undefined, locale?: string, labels: Pick<RecurrenceFieldLabels, 'none' | 'summary'> = defaultLabels.recurrenceField): string {
@@ -170,9 +170,10 @@ function NumberDraft({ value, onCommit, onClear, max, ...props }: { value: numbe
 }
 
 /** Builds a recurrence rule. The value is an RRULE string; a summary line below shows it in words. */
-export function RecurrenceField({ value, onValueChange, locale, untilFormat = 'date', labels: labelsProp, className }: RecurrenceFieldProps) {
+export function RecurrenceField({ value, onValueChange: onValueChangeProp, locale, untilFormat = 'date', labels: labelsProp, className }: RecurrenceFieldProps) {
   const labels = useLabels('recurrenceField', labelsProp)
   const [wired] = useFieldGroupProps({ 'aria-label': labels.frequency })
+  const onValueChange = useFormEdit(undefined, onValueChangeProp)
   const parts = { disabled: wired.disabled, invalid: !!wired['aria-invalid'] }
   const r = parseRRule(value)
   const set = (patch: Partial<Recurrence>) => onValueChange(formatRRule({ ...r, ...patch }, { until: untilFormat }))

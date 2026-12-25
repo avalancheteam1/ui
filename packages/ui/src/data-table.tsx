@@ -3,6 +3,7 @@
 import { ChevronDown, ChevronRight, ChevronsUpDown, ChevronUp, Columns3 } from 'lucide-react'
 import {
   Fragment,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -17,6 +18,7 @@ import {
 import { Checkbox } from './checkbox'
 import { IconButton } from './icon-button'
 import { CollapseToggle } from './collapse-toggle'
+import { numberFormat } from './internal/number-format'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, useLocale, type Team1Labels } from './labels'
 import { SelectionBar } from './list-state'
@@ -233,8 +235,9 @@ const isHideable = <T,>(c: Column<T>) => c.hideable !== false && typeof c.label 
 // Pads the 20px checkbox to a ~44px touch target without moving the layout.
 // Keeps interactive content above a row link's stretched ::after.
 const HIDE_BELOW = { sm: 'max-sm:hidden', md: 'max-md:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' }
+// z-[1]: the checkbox and expand cells come before the row link in the DOM, so `relative` alone leaves them under its ::after.
 // The row link itself is excluded: made relative, its ::after would be the size of the empty link, not the row.
-const RAISE = '[&_:is(a,button,input,select,[role=checkbox]):not([data-row-link])]:relative'
+const RAISE = '[&_:is(a,button,input,select,[role=checkbox]):not([data-row-link])]:relative [&_:is(a,button,input,select,[role=checkbox]):not([data-row-link])]:z-[1]'
 const ROW_LINK = "after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
 const HIT = "relative after:absolute after:-inset-3 after:content-['']"
 
@@ -391,6 +394,12 @@ export function DataTable<T extends object>({
   const pageCount = pageSize ? Math.max(1, Math.ceil(total / pageSize)) : 1
   const current = Math.min(Math.max(page, 1), pageCount)
   const paged = manual || !pageSize ? sorted : sorted.slice((current - 1) * pageSize, current * pageSize)
+  // Rows were deleted or a link points past the end: go to the last page instead of showing "No data" on it.
+  const pastEnd = manual && !loading && data.length === 0 && total > 0 && page > pageCount
+  useEffect(() => {
+    if (pastEnd) setPage(pageCount)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per page that turns out to be past the end
+  }, [pastEnd, page, pageCount])
   const collapsible = collapseAfter !== undefined && paged.length > collapseAfter
   const rows = collapsible && !expanded ? paged.slice(0, collapseAfter) : paged
 
@@ -466,7 +475,8 @@ export function DataTable<T extends object>({
     const startX = event.clientX
     const sign = isRtl(el) ? -1 : 1
     const startW = base[key] ?? MIN_WIDTH
-    let latest = base
+    // Set on the first move: a plain click on the edge must not freeze the widths.
+    let latest: Record<string, number> | null = null
     const onMove = (ev: PointerEvent) => {
       latest = { ...base, [key]: Math.max(MIN_WIDTH, Math.round(startW + sign * (ev.clientX - startX))) }
       setDragWidths(latest)
@@ -475,7 +485,7 @@ export function DataTable<T extends object>({
     const onEnd = () => {
       el.removeEventListener('pointermove', onMove)
       el.removeEventListener('lostpointercapture', onEnd)
-      setLayout({ ...layout, widths: latest })
+      if (latest) setLayout({ ...layout, widths: latest })
       setDragWidths(null)
     }
     el.addEventListener('pointermove', onMove)
@@ -489,7 +499,7 @@ export function DataTable<T extends object>({
     setLayout({ ...layout, visibility: Object.keys(visibility).length ? visibility : undefined })
   }
 
-  const fmt = new Intl.NumberFormat(locale)
+  const fmt = numberFormat(locale)
   const from = (current - 1) * (pageSize ?? 0) + 1
   const rangeShown = pageSize !== undefined && total > 0
   const countShown = showCount && total > 0
@@ -563,7 +573,7 @@ export function DataTable<T extends object>({
           style={tableWidth ? { width: tableWidth, minWidth: '100%' } : minTotal > (selectable ? 40 : 0) + (expandable ? 40 : 0) ? { minWidth: `max(100%, ${minTotal}px)` } : undefined}
         >
           <thead className={stickyHeader ? 'sticky top-0 z-(--t1-z-sticky)' : undefined}>
-            <tr className={cn('border-b border-border', headerClassName)}>
+            <tr className={cn('border-b border-border', stickyHeader && 'bg-surface', headerClassName)}>
               {selectable && (
                 <th scope="col" className={cn('w-10', cellPad)}>
                   <Checkbox
@@ -693,7 +703,7 @@ export function DataTable<T extends object>({
                   {selectable && <td className={cn('w-10', cellPad)} />}
                   {expandable && <td className={cn('w-10', cellPad)} />}
                   {visible.map((c) => (
-                    <td key={c.key} className={cellPad}>
+                    <td key={c.key} className={cn(cellPad, c.hideBelow && HIDE_BELOW[c.hideBelow])}>
                       <Skeleton className="h-4 w-3/4" />
                     </td>
                   ))}

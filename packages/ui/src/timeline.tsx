@@ -1,7 +1,7 @@
 'use client'
 
 import type { ComponentProps, ReactNode } from 'react'
-import { canonicalLocale } from './internal/locale'
+import { dateFormat } from './internal/intl'
 import { useExplicitLocale, useLabels, type LabelsOf } from './labels'
 import { cn, formatDateTime, toIso } from './utils'
 
@@ -70,7 +70,7 @@ export function Timeline({ items, formatAt, compact = false, groupByMonth = fals
           <section key={g.key} className="mb-4 last:mb-0">
             {g.at && (
               <h3 className="mb-2 text-xs font-medium tracking-wide text-fg-muted uppercase">
-                {new Intl.DateTimeFormat(canonicalLocale(locale), { month: 'long', year: 'numeric' }).format(g.at)}
+                {dateFormat(locale, { month: 'long', year: 'numeric' }).format(g.at)}
               </h3>
             )}
             <Timeline {...props} items={g.items} formatAt={formatAt} compact={compact} labels={labels} />

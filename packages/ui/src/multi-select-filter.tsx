@@ -8,7 +8,7 @@ import type { ComboboxOption } from './combobox'
 import { Popover, PopoverContent, PopoverTrigger } from './popover'
 import { SearchInput } from './search-input'
 import { SectionLabel } from './section-label'
-import { controlClasses, triggerSurface, useFieldGroupProps } from './field'
+import { controlClasses, triggerSurface, useFieldGroupProps, useFormEdit } from './field'
 import { HiddenInput } from './internal/hidden-input'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
@@ -80,7 +80,7 @@ export function MultiSelectFilter({
   className,
 }: MultiSelectFilterProps) {
   const l = useLabels('multiSelectFilter', labels)
-  const [current, setCurrent] = useControlled(value, defaultValue, onValueChange)
+  const [current, setCurrent] = useControlled(value, defaultValue, useFormEdit(name, onValueChange))
   const [wired, inField] = useFieldGroupProps({ disabled, name })
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')

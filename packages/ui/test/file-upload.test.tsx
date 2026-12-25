@@ -93,7 +93,7 @@ describe('FileUpload variant="button"', () => {
     const { container } = render(<FileUpload variant="button" loading aria-label="Import CSV" />)
     const button = screen.getByRole('button', { name: 'Import CSV' })
     expect(button).toHaveAttribute('aria-busy', 'true')
-    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute('aria-disabled', 'true')
     const click = vi.spyOn(container.querySelector('input[type="file"]') as HTMLInputElement, 'click')
     await user.click(button)
     expect(click).not.toHaveBeenCalled()

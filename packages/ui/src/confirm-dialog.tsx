@@ -23,7 +23,9 @@ export interface ConfirmDialogProps {
   onOpenChange?: (open: boolean) => void
   /** Runs on confirm. The dialog closes afterwards, or once the returned promise resolves. If it rejects the dialog stays open (handle it in `onError`; without one the error is rethrown). */
   onConfirm: () => void | Promise<unknown>
-  /** Called with the error when `onConfirm` rejects. */
+  /** Error line above the buttons (`role="alert"`), e.g. set from `onError`. */
+  error?: ReactNode
+  /** Called with the error when `onConfirm` rejects. Without it the dialog shows the error's message itself. */
   onError?: (error: unknown) => void
   /** Runs when dismissed with the cancel button, Escape or the close button. */
   onCancel?: () => void
@@ -53,6 +55,7 @@ export function ConfirmDialog({
   defaultOpen = false,
   onOpenChange,
   onConfirm,
+  error,
   onError,
   onCancel,
   confirmLabel,
@@ -65,7 +68,14 @@ export function ConfirmDialog({
   const l = useLabels('confirmDialog', labelOverrides, { confirm: confirmLabel, cancel: cancelLabel, close: closeLabel })
   const [open, setOpen] = useControlled(openProp, defaultOpen, onOpenChange)
   const [pending, setPending] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
+    setFailure(null)
+  }
   const busy = loading || pending
+  const shownError = error || failure
 
   function change(next: boolean) {
     if (busy && !next) return
@@ -76,12 +86,16 @@ export function ConfirmDialog({
   async function confirm() {
     if (busy) return
     setPending(true)
+    setFailure(null)
     try {
       await onConfirm()
-    } catch (error) {
-      // No handler: rethrow so the failure still reaches error tracking (the dialog stays open either way).
-      if (!onError) throw error
-      onError(error)
+    } catch (e) {
+      if (!onError) {
+        setFailure(e instanceof Error && e.message ? e.message : l.error)
+        // Rethrow so the failure still reaches error tracking.
+        throw e
+      }
+      onError(e)
       return
     } finally {
       setPending(false)
@@ -94,7 +108,8 @@ export function ConfirmDialog({
       {trigger && <AlertDialog.Trigger render={trigger} />}
       <DialogPanel title={title} description={description} labels={{ close: l.close }}>
         {children}
-        <ModalFooter>
+        {/* Keyed so a new message replaces the element instead of writing into a translated text node. */}
+        <ModalFooter error={shownError && <span key={typeof shownError === 'string' ? shownError : undefined}>{shownError}</span>}>
           <AlertDialog.Close render={<Button variant="secondary" disabled={busy} />}>{l.cancel}</AlertDialog.Close>
           <Button variant={tone === 'default' ? 'primary' : tone} loading={busy} onClick={confirm}>
             {l.confirm}

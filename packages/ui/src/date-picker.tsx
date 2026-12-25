@@ -5,6 +5,7 @@ import { useRef, useState } from 'react'
 import { Button } from './button'
 import { CalendarGrid, DateInput, PickerShell, localeWeekStart, sameDay, startOfDay, toInputValue, validDate, useCalendarFocus } from './date-range-picker/calendar'
 import { formatDate } from './utils'
+import { useFormEdit } from './field'
 import { useControlled } from './internal/use-controlled'
 import { useExplicitLocale, useLabels, useLocale } from './labels'
 
@@ -68,7 +69,7 @@ export function DatePicker({
   const locale = canonicalLocale(localeProp) ?? ctxLocale
   const ctxExplicit = useExplicitLocale()
   const explicitLocale = canonicalLocale(localeProp) ?? ctxExplicit
-  const [rawValue, set] = useControlled<Date | null>(valueProp, defaultValue, onValueChange)
+  const [rawValue, set] = useControlled<Date | null>(valueProp, defaultValue, useFormEdit(name, onValueChange))
   const value = validDate(rawValue) ?? null
   const [open, setOpen] = useState(false)
   const min = minProp && startOfDay(minProp)
@@ -128,7 +129,11 @@ export function DatePicker({
       />
       {value && (
         <div className="mt-2 flex justify-end">
-          <Button variant="ghost" size="sm" onClick={() => set(null)}>
+          <Button variant="ghost" size="sm" onClick={() => {
+            set(null)
+            // This button goes away with the value.
+            gridRef.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+          }}>
             {labels.clear}
           </Button>
         </div>

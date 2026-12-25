@@ -78,7 +78,7 @@ describe('WorldMap pinOnClick', () => {
 })
 
 describe('KanbanBoard keyboard', () => {
-  it('drops the picked-up card even when focus moved to another card', async () => {
+  it('cancels the pick-up when focus moves to another card, so Space there moves nothing', async () => {
     const onMove = vi.fn()
     const columns = [{ id: 'a', title: 'Todo' }, { id: 'b', title: 'Done' }]
     const items = [{ id: '1', columnId: 'a', t: 'One' }, { id: '2', columnId: 'a', t: 'Two' }]
@@ -87,7 +87,7 @@ describe('KanbanBoard keyboard', () => {
     await userEvent.keyboard(' {ArrowRight}')
     screen.getByText('Two').focus()
     await userEvent.keyboard(' ')
-    expect(onMove).toHaveBeenCalledWith('1', 'b', 0)
+    expect(onMove).not.toHaveBeenCalled()
   })
 })
 

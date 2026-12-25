@@ -3,7 +3,7 @@
 import { ToggleGroup } from '@base-ui/react/toggle-group'
 import type { ReactNode } from 'react'
 import { HiddenInput } from './internal/hidden-input'
-import { useFieldGroupProps, useNameCheck } from './field'
+import { useFieldGroupProps, useNameCheck, useFormEdit } from './field'
 import { useControlled } from './internal/use-controlled'
 import { ToggleChip } from './toggle-chip'
 import { cn } from './utils'
@@ -43,7 +43,7 @@ export function ToggleChipGroup({
   className,
   'aria-label': ariaLabel,
 }: ToggleChipGroupProps) {
-  const [current, setCurrent] = useControlled(value, defaultValue, onValueChange)
+  const [current, setCurrent] = useControlled(value, defaultValue, useFormEdit(name, onValueChange))
   const [wired] = useFieldGroupProps({ 'aria-label': ariaLabel, disabled, name })
   useNameCheck('ToggleChipGroup', !!ariaLabel)
   const opts = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o))

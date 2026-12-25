@@ -62,7 +62,7 @@ describe('NewsletterSignup', () => {
     expect(screen.getByRole('textbox', { name: 'E-Mail' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Abonnieren' })).toBeDisabled()
     expect(screen.getByText('captcha').compareDocumentPosition(screen.getByRole('button'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
-    expect(screen.getByText('E-Mail')).toHaveClass('sr-only')
+    expect(screen.getByText('E-Mail').closest('label')).toHaveClass('sr-only')
     expect(screen.getByRole('textbox').closest('form')).toHaveClass('extra')
   })
 })

@@ -81,7 +81,7 @@ export const defaultLabels = {
     closed: 'Discussion is closed',
   },
   // `close` has no default: only forwarded to the dialog, so a provider's `dialog.close` still applies when unset.
-  confirmDialog: { confirm: 'Confirm', cancel: 'Cancel', close: undefined as string | undefined },
+  confirmDialog: { confirm: 'Confirm', cancel: 'Cancel', error: 'Something went wrong. Try again.', close: undefined as string | undefined },
   copyButton: { copy: 'Copy', copied: 'Copied', failed: 'Copy failed' },
   // `copied` / `failed` have no default: only forwarded to CopyButton, so a provider's `copyButton` strings still apply.
   copyField: { value: 'Value', copy: 'Copy', copied: undefined as string | undefined, failed: undefined as string | undefined },
@@ -189,7 +189,7 @@ export const defaultLabels = {
     copyUnsupported: 'This browser cannot copy images. Download the image instead.',
   },
   imageTile: { upload: 'Upload image' },
-  inlineEdit: { placeholder: 'Empty', edit: 'Edit', save: 'Save', cancel: 'Cancel', error: 'Could not save' },
+  inlineEdit: { placeholder: 'Empty', edit: 'Edit', save: 'Save', cancel: 'Cancel', error: 'Could not save', saveHint: 'Ctrl/Cmd+Enter to save' },
   lightbox: {
     title: 'Image viewer',
     close: 'Close',

@@ -4,7 +4,7 @@ import { Toggle } from '@base-ui/react/toggle'
 import { ToggleGroup } from '@base-ui/react/toggle-group'
 import type { ReactNode } from 'react'
 import { HiddenInput } from './internal/hidden-input'
-import { useFieldGroupProps, useNameCheck } from './field'
+import { useFieldGroupProps, useNameCheck, useFormEdit } from './field'
 import { useControlled } from './internal/use-controlled'
 import { Tooltip } from './tooltip'
 import { cn } from './utils'
@@ -49,7 +49,7 @@ export function SegmentedControl<T extends string = string>({
   className,
   ...rest
 }: SegmentedControlProps<T>) {
-  const [current, setCurrent] = useControlled<T>(value, defaultValue ?? (options[0]?.value as T), onValueChange)
+  const [current, setCurrent] = useControlled<T>(value, defaultValue ?? (options[0]?.value as T), useFormEdit(name, onValueChange))
   const [wired] = useFieldGroupProps({
     'aria-label': rest['aria-label'],
     disabled,

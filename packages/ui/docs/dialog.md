@@ -14,6 +14,8 @@ Modal on Base UI Dialog: focus trap, Escape closes, focus returns to the trigger
 | `open`, `defaultOpen`, `onOpenChange` | | Controlled or uncontrolled |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | Max width (28, 32, 42, 48, 64rem); default `md` |
 | `dirty` | `boolean` | Unsaved changes: Escape, backdrop, close button and `DialogClose` ask "Discard changes?" first |
+| `onDiscard` | `() => void` | Runs when the user confirms discarding, before the dialog closes: reset a draft that lives outside the dialog |
+| `busy` | `boolean` | A save is running: Escape, backdrop, close button, `DialogClose` and a footer Cancel do nothing |
 | `discardLabels` | `Partial<{ title, description, confirm, cancel }>` | Text of that prompt |
 | `closeLabel` | `string` | Name of the close button. Deprecated: use `labels.close`. |
 | `hideCloseButton` | `boolean` | Drop the top-right close button (Escape still closes); put a `DialogClose` in the content |

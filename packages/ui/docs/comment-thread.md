@@ -12,6 +12,8 @@ Threaded comments with a composer (Textarea and Button with pending and error st
 | `canPost` | `boolean` | Shows the composers, default true |
 | `closed` | `boolean` | A closed discussion: no composer, no reply buttons, a "Discussion is closed" line (`labels.closed`) |
 | `maxDepth` | `number` | Reply levels, default 1 |
+| `composerPosition` | `'top' \| 'bottom'` | Where the composer for a new comment sits, default `top`; `bottom` suits an oldest-first thread |
+| `onDraftChange` | `(text, parentId \| null) => void` | The unsent text of a composer on every change (`null`: a new comment), `''` once it is posted or cancelled |
 | `labels` | `Partial<...>` | `placeholder`, `replyPlaceholder`, `post`, `reply`, `cancel`, `delete`, `deleteTitle`, `error`, `deleteError`, `closed` |
 
 `Comment` also takes `text` (the plain text the editor starts with), `canEdit`, `canReply` (`false` hides Reply), `internal` (an "Internal note" mark with a lock icon) and `editedAt` (shows "(edited)"). On the thread, `onEdit(id, text)` saves an edit (reject to show the error), `allowInternal` adds an "Internal note" checkbox to the composers (the choice is the third argument of `onReply`, `{ internal }`) and `renderEditor({ value, onValueChange, placeholder, disabled })` swaps the text area for your own editor, such as a rich-text one, which keeps the value a string. `CommentEditorProps` is its type. `labels` gains `edit`, `save`, `edited`, `internal`, `internalHint`.

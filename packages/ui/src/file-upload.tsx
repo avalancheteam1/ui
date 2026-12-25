@@ -2,7 +2,7 @@
 
 import { Upload, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
-import { useFieldControlProps } from './field'
+import { useFieldControlProps, useFormEdit } from './field'
 import { Button, type ButtonProps } from './button'
 import { IconButton } from './icon-button'
 import { useControlled } from './internal/use-controlled'
@@ -104,7 +104,7 @@ export function FileUpload({
   })
   const autoId = useId()
   const id = f.id ?? autoId
-  const [files, setFiles] = useControlled(value, defaultValue ?? [], onValueChange)
+  const [files, setFiles] = useControlled(value, defaultValue ?? [], useFormEdit(props.name, onValueChange))
   const [rejections, setRejections] = useState<FileRejection[]>([])
   const [over, setOver] = useState(false)
   const input = useRef<HTMLInputElement>(null)

@@ -8,6 +8,7 @@
 | `description` | `ReactNode` | |
 | `onConfirm` | `() => void \| Promise<unknown>` | Required; closes once it resolves, stays open if it rejects |
 | `onError` | `(error: unknown) => void` | Called when `onConfirm` rejects |
+| `error` | `ReactNode` | Error line above the buttons (`role="alert"`), e.g. set from `onError`. Without `onError` a rejected `onConfirm` shows its own message here, or `labels.error` |
 | `onCancel` | `() => void` | Cancel, Escape or close |
 | `trigger`, `open`, `defaultOpen`, `onOpenChange` | | As Dialog |
 | `confirmLabel`, `cancelLabel`, `closeLabel` | `string` | Deprecated: `confirmLabel` (use `labels.confirm`); `cancelLabel` (use `labels.cancel`); `closeLabel` (use `labels.close`). |

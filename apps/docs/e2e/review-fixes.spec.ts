@@ -60,21 +60,6 @@ test('a nested data-theme="dark" keeps the sharp shape preset', async ({ page, e
   expect(errors).toEqual([])
 })
 
-test('FormDialog preserves a newer draft when the previous save finishes', async ({ page }) => {
-  await openDocs(page, 'light', 'form-dialog')
-  await page.getByRole('button', { name: 'New project' }).click()
-  const dialog = page.getByRole('dialog')
-  const name = dialog.getByRole('textbox', { name: 'Name' })
-  await name.fill('First draft')
-  await dialog.getByRole('button', { name: 'Create' }).click()
-  await name.fill('Updated draft')
-  await expect(page.getByText('Created First draft', { exact: true })).toBeVisible()
-  await expect(name).toHaveValue('Updated draft')
-  await dialog.getByRole('button', { name: 'Create' }).click()
-  await expect(dialog).toBeHidden()
-  await expect(page.getByRole('status').filter({ hasText: 'Created Updated draft' })).toBeVisible()
-})
-
 test('DataTable rowHref link overlay covers the whole row', async ({ page, errors }) => {
   await openDocs(page, 'light', 'data-table')
   const link = page.locator('a[data-row-link]').first()

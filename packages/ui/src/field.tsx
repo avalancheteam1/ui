@@ -24,6 +24,22 @@ const FieldContext = createContext<FieldState | null>(null)
 /** Form-level errors by field name. A Field with a `name` and no own `error` shows `errors[name]`. Provided by Form. */
 export const FieldErrorsContext = createContext<Record<string, ReactNode> | null>(null)
 
+/** Tells the surrounding Form that the user edited a control: marks it dirty and clears the error of field `name`. Provided by Form, internal. */
+export const FormEditContext = createContext<((name?: string) => void) | null>(null)
+
+/**
+ * Wraps a control's value callback so that a user's change counts as an edit of the surrounding Form, with or without a
+ * `name`. For controls whose change fires no native `input` or `change` event. Call it above any `FieldReset`. Internal.
+ */
+export function useFormEdit<A extends unknown[]>(name: string | undefined, callback: ((...args: A) => void) | undefined): (...args: A) => void {
+  const edited = use(FormEditContext)
+  const field = use(FieldContext)
+  return (...args) => {
+    edited?.(name ?? field?.name)
+    callback?.(...args)
+  }
+}
+
 /** True inside a Field. Does not register as a control, so it never claims the Field's id. */
 export function useInField(): boolean {
   return use(FieldContext) !== null
@@ -159,7 +175,8 @@ export function FieldLabel({
 }: ComponentProps<'label'> & { required?: boolean }) {
   return (
     <label {...props} className={cn('text-sm font-medium text-fg-strong', className)}>
-      {children}
+      {/* Own keyed element: page translation replaces bare text nodes, which breaks React's next update. */}
+      {typeof children === 'string' ? <span key={children}>{children}</span> : children}
       {required && (
         <span aria-hidden="true" className="text-fg-accent">
           {' *'}
@@ -214,7 +231,8 @@ export function Field({
   const describedBy = [description ? descriptionId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined
   const labelElement = (
     <FieldLabel id={labelId} htmlFor={id} required={required} className={hideLabel ? 'sr-only' : undefined}>
-      {label}
+      {/* An array for FieldLabel (the marker follows), so the text gets its own keyed element here. */}
+      {typeof label === 'string' ? <span key={label}>{label}</span> : label}
       {optional && !required && <span className="ms-1 font-normal text-fg-muted">({labels.optional})</span>}
     </FieldLabel>
   )

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Avatar } from './avatar'
 import { Button } from './button'
 import { ConfirmDialog } from './confirm-dialog'
+import { relativeTimeFormat } from './internal/intl'
 import { IconButton } from './icon-button'
 import { useExplicitLocale, useLabels, type Team1Labels } from './labels'
 import { formatDate, formatDateTime, toIso } from './utils'
@@ -59,6 +60,10 @@ export interface CommentThreadProps {
   closed?: boolean
   /** Reply levels below a top-level comment. Default 1. */
   maxDepth?: number
+  /** Where the composer for a new comment sits. `bottom` suits a chat-like, oldest-first thread. Default `top`. */
+  composerPosition?: 'top' | 'bottom'
+  /** The unsent text of a composer (`parentId` null for a new comment) on every change, and '' once it is posted or cancelled. */
+  onDraftChange?: (text: string, parentId: string | null) => void
   labels?: Partial<Team1Labels['commentThread']>
 }
 
@@ -69,6 +74,7 @@ function Composer({
   labels,
   onSubmit,
   onCancel,
+  onDraft,
   initial = '',
   submitLabel,
   allowInternal = false,
@@ -78,6 +84,7 @@ function Composer({
   labels: Labels
   onSubmit: (text: string, options: { internal: boolean }) => Promise<unknown>
   onCancel?: () => void
+  onDraft?: (text: string) => void
   initial?: string
   submitLabel?: string
   allowInternal?: boolean
@@ -88,6 +95,10 @@ function Composer({
   const [pending, setPending] = useState(false)
   const [failed, setFailed] = useState(false)
   const form = useRef<HTMLFormElement>(null)
+  const change = (next: string) => {
+    setText(next)
+    onDraft?.(next)
+  }
 
   // An editor opened from a button (edit, reply) takes the focus; the composer at the top of the thread does not.
   const opened = !!onCancel
@@ -100,7 +111,7 @@ function Composer({
     setFailed(false)
     try {
       await onSubmit(text.trim(), { internal })
-      if (!initial) setText('')
+      if (!initial) change('')
       setInternal(false)
       onCancel?.()
     } catch {
@@ -120,9 +131,9 @@ function Composer({
       }}
     >
       {renderEditor ? (
-        renderEditor({ value: text, onValueChange: setText, placeholder, disabled: pending })
+        renderEditor({ value: text, onValueChange: change, placeholder, disabled: pending })
       ) : (
-        <Textarea aria-label={placeholder} placeholder={placeholder} rows={2} autoResize readOnly={pending} value={text} onChange={(e) => setText(e.target.value)} />
+        <Textarea aria-label={placeholder} placeholder={placeholder} rows={2} autoResize readOnly={pending} value={text} onChange={(e) => change(e.target.value)} />
       )}
       {allowInternal && <Checkbox checked={internal} onCheckedChange={setInternal} label={labels.internal} description={labels.internalHint} disabled={pending} />}
       {failed && (
@@ -132,7 +143,15 @@ function Composer({
         )}
       <div className="flex justify-end gap-2">
         {onCancel && (
-          <Button variant="ghost" size="sm" onClick={onCancel} disabled={pending}>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={pending}
+            onClick={() => {
+              onDraft?.('')
+              onCancel()
+            }}
+          >
             {labels.cancel}
           </Button>
         )}
@@ -151,7 +170,7 @@ const units: [Intl.RelativeTimeFormatUnit, number][] = [
 ]
 
 function relative(date: Date, locale?: string) {
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' })
+  const rtf = relativeTimeFormat(locale)
   const s = Math.round((date.getTime() - Date.now()) / 1000)
   if (Math.abs(s) >= 7 * 86400) return formatDate(date, { locale })
   for (const [unit, size] of units) if (Math.abs(s) >= size) return rtf.format(Math.round(s / size), unit)
@@ -159,7 +178,7 @@ function relative(date: Date, locale?: string) {
 }
 
 /** Threaded comments with a composer, inline replies and confirmed delete. Data and posting stay in the app. */
-export function CommentThread({ comments, onReply, onEdit, allowInternal, renderEditor, onDelete, canPost: canPostProp = true, closed, maxDepth = 1, labels: l }: CommentThreadProps) {
+export function CommentThread({ comments, onReply, onEdit, allowInternal, renderEditor, onDelete, canPost: canPostProp = true, closed, maxDepth = 1, composerPosition = 'top', onDraftChange, labels: l }: CommentThreadProps) {
   const canPost = canPostProp && !closed
   const labels = useLabels('commentThread', l)
   const locale = useExplicitLocale()
@@ -217,7 +236,12 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
               )}
               <div className="flex items-center gap-1">
                 {canPost && depth < maxDepth && c.canReply !== false && (
-                  <Button variant="ghost" size="sm" data-opener={`reply-${c.id}`} onClick={() => { opener.current = `reply-${c.id}`; setReplyTo(c.id) }}>
+                  <Button variant="ghost" size="sm" data-opener={`reply-${c.id}`} onClick={() => {
+                    opener.current = `reply-${c.id}`
+                    // Opening another reply drops the one that was open.
+                    if (replyTo !== null && replyTo !== c.id) onDraftChange?.('', replyTo)
+                    setReplyTo(c.id)
+                  }}>
                     <Reply aria-hidden="true" className="size-4" />
                     {labels.reply}
                   </Button>
@@ -257,6 +281,7 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
                   labels={labels}
                   allowInternal={allowInternal}
                   renderEditor={renderEditor}
+                  onDraft={(text) => onDraftChange?.(text, c.id)}
                   onSubmit={(text, options) => onReply(c.id, text, options)}
                   onCancel={() => setReplyTo((current) => current === c.id ? null : current)}
                 />
@@ -269,6 +294,17 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
     )
   }
 
+  const composer = canPost && (
+    <Composer
+      placeholder={labels.placeholder}
+      labels={labels}
+      allowInternal={allowInternal}
+      renderEditor={renderEditor}
+      onDraft={(text) => onDraftChange?.(text, null)}
+      onSubmit={(text, options) => onReply(null, text, options)}
+    />
+  )
+
   return (
     <div ref={root} className="flex flex-col gap-6">
       {closed && (
@@ -277,8 +313,9 @@ export function CommentThread({ comments, onReply, onEdit, allowInternal, render
           <span>{labels.closed}</span>
         </p>
       )}
-      {canPost && <Composer placeholder={labels.placeholder} labels={labels} allowInternal={allowInternal} renderEditor={renderEditor} onSubmit={(text, options) => onReply(null, text, options)} />}
+      {composerPosition === 'top' && composer}
       {render(undefined, 0)}
+      {composerPosition === 'bottom' && composer}
     </div>
   )
 }

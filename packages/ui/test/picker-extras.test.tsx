@@ -140,7 +140,7 @@ describe('Pagination extras', () => {
     const onPageChange = vi.fn()
     render(<Pagination page={1} hasMore onPageChange={onPageChange} />)
     expect(screen.getByText('Page 1')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Previous page' })).toHaveAttribute('aria-disabled', 'true')
     fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
     expect(onPageChange).toHaveBeenCalledWith(2)
   })

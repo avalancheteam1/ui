@@ -154,7 +154,7 @@ describe('Field labelExtra and descriptionPlacement', () => {
     expect(extra).not.toHaveAttribute('id', input.id)
     expect(extra.closest('div')?.previousElementSibling ?? extra.closest('div')?.parentElement).toBeTruthy()
     // Same row as the label.
-    expect(screen.getByText('Email').parentElement).toContainElement(extra)
+    expect(screen.getByText('Email').closest('label')!.parentElement).toContainElement(extra)
   })
 
   it('descriptionPlacement="before" shows the description between label and control', () => {

@@ -4,7 +4,7 @@
 
 Dialog around exactly one `Form`: Cancel and Save in a `ModalFooter`, closes only when `onSubmit` succeeds. Built from [Dialog](dialog.md), [Form](form.md) and [ModalFooter](modal-footer.md).
 
-- Edits made while saving stay in the open dialog for another save. Edits during validation invalidate that submission.
+- The fields are inert while saving, so nothing can be typed that the save would miss; a failed save gives the focus back. Edits during validation invalidate that submission.
 - **Success with no intervening edits**: `onSubmit` returns or its promise resolves, the dialog closes (`onOpenChange(false)`) without a discard prompt.
 - **Failure**: `onSubmit` rejects, the dialog stays open, the input is kept and the error shows above the actions (`role="alert"`): the `Error` message, else `labels.error`.
 - Cancelling during validation discards its result, including after reopening.
@@ -20,14 +20,16 @@ Dialog around exactly one `Form`: Cancel and Save in a `ModalFooter`, closes onl
 | `trigger` | `ReactElement` | Opens it; omit when controlling `open` |
 | `open`, `defaultOpen`, `onOpenChange` | | Controlled or uncontrolled |
 | `schema` | `StandardSchema<T>` | Validation as on `Form`; issues land on `<Field name>` |
-| `onSubmit` | `(values: T) => void \| Promise<unknown>` | Required. Closes once it resolves if the fields still match the submission; stays open with the error if it rejects |
+| `onSubmit` | `(values: T) => void \| Promise<unknown>` | Required. The fields cannot be edited while it is pending. Closes once it resolves; stays open with the error if it rejects |
 | `errors` | `Record<string, ReactNode>` | Server-side errors by field name, as on `Form` |
+| `onDiscard` | `() => void` | Runs when the user confirms discarding, as on Dialog: reset a draft that lives outside the form |
+| `busy` | `boolean` | Work outside `onSubmit` is running (an upload): locks the dialog as a pending submit does |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | Max width, as on Dialog |
 | `className` | `string` | Class of the `<form>` (default `flex flex-col gap-4`) |
 | `children` | `ReactNode` | The fields |
 | `labels` | `LabelsOf<'formDialog'>` | Per-instance strings (keys `submit`, `cancel`, `error`; `close`, `discardTitle`, `discardDescription`, `discardConfirm`, `discardCancel` go to the Dialog). |
 
-`submitTone` (`'danger'`, `'success'`, `'warning'`) styles the confirm button, e.g. a red Reject or Decline. `submitDisabled` disables it until a required choice is made. `dirty` marks the dialog dirty from outside, for pickers that fire no `input` event, so closing asks to discard; it only adds to the form's own tracking.
+`submitTone` (`'danger'`, `'success'`, `'warning'`) styles the confirm button, e.g. a red Reject or Decline. `submitDisabled` disables it until a required choice is made. `dirty` marks the dialog dirty from outside, for your own controls that fire no `input` event (the library's pickers report their changes themselves), so closing asks to discard; it only adds to the form's own tracking.
 
 ```tsx
 <FormDialog

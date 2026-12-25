@@ -21,7 +21,7 @@ export function ColorDot({ color, size = 'md', label, className, style, ...props
       aria-label={label}
       aria-hidden={label ? undefined : true}
       style={{ ...style, backgroundColor: color }}
-      className={cn('inline-block shrink-0 rounded-pill border border-border-strong forced-colors:border-[CanvasText]', sizes[size], className)}
+      className={cn('inline-block shrink-0 rounded-full border border-border-strong forced-colors:border-[CanvasText]', sizes[size], className)}
     />
   )
 }

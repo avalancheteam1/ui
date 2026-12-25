@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { FieldReset, useFieldGroupProps, useNameCheck } from './field'
+import { FieldReset, useFieldGroupProps, useNameCheck, useFormEdit } from './field'
 import { HiddenInput } from './internal/hidden-input'
 import { canonicalLocale } from './internal/locale'
 import { useControlled } from './internal/use-controlled'
@@ -34,7 +34,7 @@ const VALUE = /^(\d{4})-(\d{2})$/
 export function MonthPicker({ value: valueProp, defaultValue, onValueChange, minYear = 1900, maxYear = 2100, disabled, invalid, name, labels, className, ...rest }: MonthPickerProps) {
   const l = useLabels('monthPicker', labels)
   const locale = canonicalLocale(useLocale())
-  const [value, setValue] = useControlled(valueProp, defaultValue ?? '', onValueChange)
+  const [value, setValue] = useControlled(valueProp, defaultValue ?? '', useFormEdit(name, onValueChange))
   const [wired] = useFieldGroupProps({ 'aria-label': rest['aria-label'], 'aria-invalid': invalid || undefined, disabled, name })
   const parts = { disabled: wired.disabled, invalid: !!wired['aria-invalid'], required: (wired as { required?: boolean }).required }
   useNameCheck('MonthPicker', !!rest['aria-label'])

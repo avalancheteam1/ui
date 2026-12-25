@@ -6,6 +6,7 @@ import { Check } from 'lucide-react'
 import { Button } from './button'
 import { CalendarGrid, toInputValue, DateInput, PickerShell, localeWeekStart, monthGrid, sameDay, startOfDay, useCalendarFocus, validDate } from './date-range-picker/calendar'
 import { formatDate } from './utils'
+import { useFormEdit } from './field'
 import { useControlled } from './internal/use-controlled'
 import { warnOnce } from './internal/dev'
 import { useExplicitLocale, useLabels, useLocale, type LabelsOf } from './labels'
@@ -102,9 +103,7 @@ export function DateRangePicker({
   const locale = canonicalLocale(localeProp) ?? ctxLocale
   const ctxExplicit = useExplicitLocale()
   const explicitLocale = canonicalLocale(localeProp) ?? ctxExplicit
-  const [rawValue, commit] = useControlled<DateRange>(valueProp, defaultValue ?? {}, (next) => {
-    onValueChange?.(next)
-  })
+  const [rawValue, commit] = useControlled<DateRange>(valueProp, defaultValue ?? {}, useFormEdit(name, onValueChange))
   const [presetId, setPresetId] = useControlled<string | null>(presetProp, defaultPreset ?? null, onPresetChange)
   const active = presetId == null ? undefined : presets?.find((p) => p.id === presetId)
   useEffect(() => {

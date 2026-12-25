@@ -3,7 +3,7 @@
 import { CheckboxGroup } from '@base-ui/react/checkbox-group'
 import { useId, useState, type ReactNode } from 'react'
 import { Checkbox } from './checkbox'
-import { FieldReset, useFieldGroupProps, useNameCheck } from './field'
+import { FieldReset, useFieldGroupProps, useNameCheck, useFormEdit } from './field'
 import { HiddenInput } from './internal/hidden-input'
 import { useControlled } from './internal/use-controlled'
 import { useLabels, type LabelsOf } from './labels'
@@ -78,7 +78,7 @@ export function CheckboxList({
   const errorId = useId()
   const l = useLabels('checkboxList', labelOverrides, { search: searchPlaceholder })
   const emptyNode = emptyText ?? l.empty
-  const [current, setCurrent] = useControlled(value, defaultValue, onValueChange)
+  const [current, setCurrent] = useControlled(value, defaultValue, useFormEdit(name, onValueChange))
   const [wired] = useFieldGroupProps({
     'aria-label': ariaLabel,
     'aria-describedby': error ? errorId : undefined,

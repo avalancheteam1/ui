@@ -45,7 +45,7 @@ export const buttonVariants = cva(
 )
 
 export interface ButtonProps extends useRender.ComponentProps<'button'>, VariantProps<typeof buttonVariants> {
-  /** Shows a spinner, sets `aria-busy` and disables the button. */
+  /** Shows a spinner, sets `aria-busy` and ignores clicks. The button keeps the focus (`aria-disabled`, not `disabled`). */
   loading?: boolean
 }
 
@@ -70,8 +70,9 @@ export function Button({
     props: {
       // `type` and `disabled` are button-only; other elements get aria-disabled instead.
       type: render ? undefined : 'button',
-      disabled: render ? undefined : inactive,
-      'aria-disabled': render && inactive ? true : undefined,
+      // `disabled` drops the focus to <body>, so a loading button is only aria-disabled; onClick below blocks it.
+      disabled: render ? undefined : inactive && !loading,
+      'aria-disabled': inactive && (render || loading) ? true : undefined,
       'aria-busy': loading ? true : undefined,
       ...rest,
       // `plain` takes no size: its shape comes from className.

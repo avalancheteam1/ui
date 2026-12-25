@@ -8,7 +8,7 @@
 | `pageCount` | `number` | Omit when the total is unknown |
 | `onPageChange` | `(page: number) => void` | |
 | `hasMore` | `boolean` | Unknown total: leave out `pageCount`, previous/next only, `hasMore` enables next |
-| `renderLink` | `(page: number) => ReactElement` | Controls become links: `(p) => <a href={'?page=' + p} />` or your router's `<Link>`; disabled ends stay buttons |
+| `renderLink` | `(page: number) => ReactElement` | Controls become links: `(p) => <a href={'?page=' + p} />` or your router's `<Link>`; the ends stay buttons (`aria-disabled`, so they keep the focus) |
 | `variant` | `'pages' \| 'compact'` | `compact`: "Page X of Y" with previous/next |
 | `totalItems`, `pageSize` | `number` | Both set: an item range before the controls, e.g. "Showing 51–100 of 340" ("No items" for 0); invalid values (NaN, negative, page size below 1) show no range |
 | `hideOnSinglePage` | `boolean` | Default `true`: hides the controls when `pageCount` is known and <= 1 (the item range, if set, stays as plain text) |

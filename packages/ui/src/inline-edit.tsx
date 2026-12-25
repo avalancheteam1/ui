@@ -1,7 +1,7 @@
 'use client'
 
 import { Check, Pencil, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { IconButton } from './icon-button'
 import { Input } from './input'
 import { Textarea } from './textarea'
@@ -60,6 +60,9 @@ export interface InlineEditProps {
   className?: string
 }
 
+// Safari does not focus a clicked button: the input would blur without a target and `saveOnBlur` would save on Cancel.
+const keepFocus = (event: MouseEvent) => event.preventDefault()
+
 /** Click-to-edit text. Enter saves, Escape cancels. */
 export function InlineEdit({
   value,
@@ -84,6 +87,7 @@ export function InlineEdit({
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const errorId = useId()
+  const hintId = useId()
   const root = useRef<HTMLDivElement>(null)
   // True while the focus belongs to this component: false once the user left the editor (`saveOnBlur`).
   const ownsFocus = useRef(false)
@@ -104,6 +108,7 @@ export function InlineEdit({
 
   async function save() {
     if (pending) return
+    if (draft === value) return setEditing(false)
     setPending(true)
     setError(null)
     try {
@@ -122,6 +127,8 @@ export function InlineEdit({
   function onKeyDown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
       event.preventDefault()
+      // A surrounding dialog must not close with it.
+      event.stopPropagation()
       if (!pending) setEditing(false)
     } else if (
       event.key === 'Enter' &&
@@ -136,7 +143,17 @@ export function InlineEdit({
   if (!editing) {
     return (
       <div ref={root} className={cn('group inline-flex max-w-full items-center gap-1', className)}>
-        <span className={cn('min-w-0', !display && 'truncate', !value && 'text-fg-muted')}>{value ? (display ? display(value) : value) : l.placeholder}</span>
+        {/* A larger target for the pointer; the pencil button is the control for keyboard and screen reader. */}
+        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+        <span
+          data-no-row-click=""
+          onClick={(event) => {
+            // A link inside `display` keeps its click, and dragging over the text selects it.
+            if ((event.target as Element).closest('a, button') || window.getSelection()?.toString()) return
+            open()
+          }}
+          className={cn('min-w-0 cursor-text rounded-chip hover:bg-surface-hover', !display && 'truncate', !value && 'text-fg-muted')}
+        >{value ? (display ? display(value) : value) : l.placeholder}</span>
         <IconButton
           variant="ghost"
           size="sm"
@@ -151,6 +168,7 @@ export function InlineEdit({
     )
   }
 
+  const showHint = multiline && !renderInput
   const inputProps: InlineEditInputProps = {
     value: draft,
     onValueChange: setDraft,
@@ -158,7 +176,7 @@ export function InlineEdit({
     disabled: pending,
     'aria-label': label,
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': error ? errorId : undefined,
+    'aria-describedby': [showHint ? hintId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined,
     autoFocus: true,
   }
 
@@ -185,13 +203,18 @@ export function InlineEdit({
             className="min-w-0 flex-1"
           />
         )}
-        <IconButton variant="primary" size="md" aria-label={l.save} loading={pending} onClick={() => void save()}>
+        <IconButton variant="primary" size="md" aria-label={l.save} loading={pending} onMouseDown={keepFocus} onClick={() => void save()}>
           <Check aria-hidden="true" className="size-4" />
         </IconButton>
-        <IconButton variant="secondary" size="md" aria-label={l.cancel} disabled={pending} onClick={() => setEditing(false)}>
+        <IconButton variant="secondary" size="md" aria-label={l.cancel} disabled={pending} onMouseDown={keepFocus} onClick={() => setEditing(false)}>
           <X aria-hidden="true" className="size-4" />
         </IconButton>
       </div>
+      {showHint && (
+        <p id={hintId} className="text-xs text-fg-muted">
+          {l.saveHint}
+        </p>
+      )}
       <p id={errorId} role="alert" className="text-sm text-tone-danger empty:hidden">
         {error}
       </p>

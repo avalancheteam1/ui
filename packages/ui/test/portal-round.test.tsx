@@ -65,7 +65,7 @@ describe('Dialog size fullscreen', () => {
   it('fills the screen without radius, width cap or padding', async () => {
     render(<Dialog open aria-label="Preview" size="fullscreen">body</Dialog>)
     const dialog = await screen.findByRole('dialog')
-    expect(dialog).toHaveClass('inset-0', 'h-dvh', 'max-w-none', 'rounded-none', 'p-0')
+    expect(dialog).toHaveClass('inset-x-0', 'max-h-none', 'max-w-none', 'rounded-none', 'p-0')
     expect(dialog).not.toHaveClass('max-w-lg')
   })
 })

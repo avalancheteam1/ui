@@ -47,3 +47,5 @@ Library pickers (Select, Combobox, SearchSelect, CountrySelect, ...) read the Fi
 Two controls in one Field share one id and log a dev warning.
 
 `labels` overrides the strings of this component per instance (keys `optional`; precedence: defaults, `LabelsProvider`, `labels`). Deprecated flat aliases: `hintLabel` (use `labels.hint`).
+
+`FormEditContext` and `useFormEdit(name, callback)` are internal: the library's pickers use them to report a user's change to the surrounding `Form`, with or without a `name`. For your own control use `FieldValue`.

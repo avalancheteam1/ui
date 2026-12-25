@@ -12,7 +12,7 @@ Sortable, searchable, paginated table with optional row selection, resizable col
 | `sort`, `defaultSort`, `onSortChange` | `Sort \| null`, `Sort` = `{ key, dir }` | |
 | `search`, `defaultSearch`, `onSearchChange`, `searchable` | | Search box (default shown) |
 | `page`, `defaultPage`, `onPageChange`, `pageSize` | | 1-based; without `pageSize` no pagination |
-| `manual`, `totalRows` | | Server-side mode: you sort, filter and slice |
+| `manual`, `totalRows` | | Server-side mode: you sort, filter and slice. An empty page past the last one calls `onPageChange` with the last page |
 | `selectable`, `selected`, `defaultSelected`, `onSelectedChange`, `rowLabel` | | Row checkboxes; shift-click selects a range; keys missing from `data` drop out |
 | `selectionActions`, `selectionBar` | `(selected, clear) => ReactNode`, `'floating' \| 'inline'` | Bulk actions in a SelectionBar while rows are selected; sits below the table and sticks to the viewport bottom while the table runs past it (default), so it never covers rows |
 | `showCount` | `boolean` | Row count above the table, default true (`totalRows` in manual mode); word it with `labels.count`, e.g. `(n) => \`${n} members\`` |

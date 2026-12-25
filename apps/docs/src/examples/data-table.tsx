@@ -150,9 +150,18 @@ export function CompactCollapsedExample() {
   )
 }
 
-// Rows are real links: Cmd/Ctrl-click and middle-click work.
+// Rows are real links: Cmd/Ctrl-click and middle-click work. The checkbox and the expand button stay clickable.
 export function RowHrefExample() {
-  return <DataTable columns={columns} data={members.slice(0, 3)} rowKey={rowKey} rowHref={(m) => `#/data-table?member=${m.id}`} />
+  return (
+    <DataTable
+      columns={columns}
+      data={members.slice(0, 3)}
+      rowKey={rowKey}
+      rowHref={(m) => `#/data-table?member=${m.id}`}
+      selectable
+      renderExpanded={(m) => <p className="text-fg-muted">{m.points} points</p>}
+    />
+  )
 }
 
 export function PageSizeOptionsExample() {

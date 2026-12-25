@@ -2,7 +2,7 @@
 
 import { ChevronDown, ExternalLink, Link2, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ClipboardEvent, type ReactNode } from 'react'
-import { FieldReset, useFieldGroupProps, useNameCheck } from './field'
+import { FieldReset, useFieldGroupProps, useNameCheck, useFormEdit } from './field'
 import { IconButton } from './icon-button'
 import { Input } from './input'
 import { HiddenInput } from './internal/hidden-input'
@@ -116,7 +116,7 @@ function withPlatform<T extends SocialLinkValue>(row: T, choice: Choice, value: 
 export function SocialLinksInput<T extends SocialLinkValue = SocialLinkValue>({
   label: labelProp,
   value,
-  onValueChange,
+  onValueChange: onValueChangeProp,
   platforms = SOCIAL_LINK_PLATFORMS,
   allowCustom = false,
   renderRowExtra,
@@ -136,6 +136,7 @@ export function SocialLinksInput<T extends SocialLinkValue = SocialLinkValue>({
   const l = useLabels('socialLinksInput', labels, { addPlaceholder })
   const [wired, inField] = useFieldGroupProps({ name, disabled, 'aria-describedby': undefined as string | undefined })
   useNameCheck('SocialLinksInput', !!labelProp)
+  const onValueChange = useFormEdit(name, onValueChangeProp)
   const label = labelProp ?? l.group
   const errorId = useId()
   const invalid = Boolean(error) || wired['aria-invalid'] === true || wired['aria-invalid'] === 'true'

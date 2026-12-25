@@ -34,8 +34,8 @@ export interface ListStateProps {
   loadingLabel?: string
   /** Per-instance strings; override the defaults and the `LabelsProvider`. */
   labels?: LabelsOf<'listState'>
-  /** Bordered card frame around the list, dashed around the empty state. */
-  frame?: boolean
+  /** Bordered card frame around the list, dashed around the empty state. `empty` frames only the empty state, for a list with its own frame (`DataTable`). */
+  frame?: boolean | 'empty'
   children?: ReactNode
 }
 
@@ -57,13 +57,17 @@ export function ListState({
   children,
 }: ListStateProps) {
   const l = useLabels('listState', labelOverrides, { loading: loadingLabel })
-  if (loading && keepContent && !empty && !error) {
+  const list = frame === true ? <div className="overflow-hidden rounded-card border border-border">{children}</div> : children
+  if (keepContent && !empty && !error) {
+    // The same wrapper with and without `loading`: a different one would remount the list and lose its focus and scroll.
     return (
-      <div aria-busy="true" className="opacity-60 transition-opacity duration-(--t1-duration) motion-reduce:transition-none">
-        <span role="status" className="sr-only">
-          {l.loading}
-        </span>
-        {frame ? <div className="overflow-hidden rounded-card border border-border">{children}</div> : children}
+      <div aria-busy={loading || undefined} className={cn('transition-opacity duration-(--t1-duration) motion-reduce:transition-none', loading && 'opacity-60')}>
+        {loading && (
+          <span role="status" className="sr-only">
+            {l.loading}
+          </span>
+        )}
+        {list}
       </div>
     )
   }
@@ -102,7 +106,7 @@ export function ListState({
     )
     return frame ? <div className="rounded-card border border-dashed border-border">{content}</div> : <>{content}</>
   }
-  return frame ? <div className="overflow-hidden rounded-card border border-border">{children}</div> : <>{children}</>
+  return <>{list}</>
 }
 
 export interface SelectionBarProps {

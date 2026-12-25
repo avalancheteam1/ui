@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { defaultSwatches } from './color-picker/swatches'
 import { Input } from './input'
 import { cn } from './utils'
+import { useFormEdit } from './field'
 import { useLabels, type LabelsOf } from './labels'
 
 /** Normalises `#rgb` / `#rrggbb` (the `#` is optional) to lowercase `#rrggbb`; `null` when invalid. */
@@ -46,7 +47,7 @@ export interface ColorPickerProps {
 /** Swatch grid plus hex input and native colour picker. */
 export function ColorPicker({
   value,
-  onValueChange,
+  onValueChange: onValueChangeProp,
   swatches = defaultSwatches,
   allowCustom = true,
   hexLabel,
@@ -56,6 +57,7 @@ export function ColorPicker({
   className,
 }: ColorPickerProps) {
   const l = useLabels('colorPicker', labelOverrides, { hex: hexLabel, pick: pickLabel, swatches: swatchesLabel })
+  const onValueChange = useFormEdit(undefined, onValueChangeProp)
   const [draft, setDraft] = useState<string | null>(null)
   const text = draft ?? value
   const invalid = draft !== null && normalizeHex(draft) === null

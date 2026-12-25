@@ -157,7 +157,7 @@ test('CommentThread keeps a reply whose parent is missing, and Cancel returns th
 test('InlineEdit gives the focus back to the input after a failed save', async () => {
   render(<InlineEdit label="Name" value="x" onSave={async () => 'Taken'} />)
   await userEvent.click(screen.getByRole('button'))
-  await userEvent.keyboard('{Enter}')
+  await userEvent.keyboard('y{Enter}')
   await screen.findByText('Taken')
   expect(screen.getByRole('textbox')).toHaveFocus()
 })

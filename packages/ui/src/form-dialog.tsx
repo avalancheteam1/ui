@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { Button } from './button'
 import { Dialog, DialogClose, type DialogSize } from './dialog'
 import { Form, FormSubmit, type FormValues, type StandardSchema } from './form'
@@ -28,8 +28,12 @@ export interface FormDialogProps<T = FormValues> {
   submitTone?: 'default' | 'danger' | 'success' | 'warning'
   /** Disables the confirm button, e.g. until a required choice is made. */
   submitDisabled?: boolean
-  /** Marks the dialog dirty from outside (a picker that fires no `input` event), so closing asks to discard. Only adds to the form's own tracking. */
+  /** Marks the dialog dirty from outside (an own control that fires no `input` event), so closing asks to discard. Only adds to the form's own tracking. */
   dirty?: boolean
+  /** Runs when the user confirms discarding, as on Dialog: reset a draft that lives outside the form. */
+  onDiscard?: () => void
+  /** Work outside `onSubmit` is running (an upload): locks the dialog as a pending submit does. */
+  busy?: boolean
   /** Max width, as on Dialog. */
   size?: DialogSize
   /** Per-instance strings (`submit`, `cancel`, `error`; `close` and `discard*` go to the Dialog). */
@@ -54,6 +58,8 @@ export function FormDialog<T = FormValues>({
   submitTone = 'default',
   submitDisabled,
   dirty: dirtyProp = false,
+  onDiscard,
+  busy = false,
   size,
   labels: labelOverrides,
   className,
@@ -64,13 +70,21 @@ export function FormDialog<T = FormValues>({
   // Async validation can finish after this opening has closed, including during the exit animation.
   const [session, setSession] = useState({ open })
   const active = useRef<typeof session | null>(null)
-  const edits = useRef(0)
   useLayoutEffect(() => {
     active.current = session.open ? session : null
     return () => { active.current = null }
   }, [session])
   const [dirty, setDirty] = useState(false)
   const [pending, setPending] = useState(false)
+  const locked = pending || busy
+  // The fields are inert while a submit is pending, which drops the focus; a failed submit gives it back.
+  const focused = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (pending) return
+    const el = focused.current
+    focused.current = null
+    if (el?.isConnected && !el.closest('form')?.contains(document.activeElement)) el.focus()
+  }, [pending])
   // A failed submit keeps its message and whether there was unsaved input (Form marks itself clean once onSubmit settles).
   const [failure, setFailure] = useState<{ message: ReactNode; dirty: boolean } | null>(null)
 
@@ -86,7 +100,7 @@ export function FormDialog<T = FormValues>({
 
   async function submit(values: T) {
     if (active.current !== session) return
-    const submittedEdits = edits.current
+    focused.current = document.activeElement as HTMLElement | null
     setPending(true)
     setFailure(null)
     try {
@@ -97,7 +111,7 @@ export function FormDialog<T = FormValues>({
     } finally {
       if (active.current === session) setPending(false)
     }
-    if (active.current !== session || edits.current !== submittedEdits) return
+    if (active.current !== session) return
     setDirty(false)
     // Straight to the state setter: a successful save never asks to discard.
     setOpen(false)
@@ -110,11 +124,9 @@ export function FormDialog<T = FormValues>({
       description={description}
       size={size}
       open={open}
-      // Closing is blocked while the submit is pending.
-      onOpenChange={(next) => {
-        if (!next && pending) return
-        setOpen(next)
-      }}
+      onOpenChange={setOpen}
+      busy={locked}
+      onDiscard={onDiscard}
       dirty={!pending && (dirty || dirtyProp || !!failure?.dirty)}
       labels={{ close: l.close, discardTitle: l.discardTitle, discardDescription: l.discardDescription, discardConfirm: l.discardConfirm, discardCancel: l.discardCancel }}
     >
@@ -123,17 +135,18 @@ export function FormDialog<T = FormValues>({
         errors={errors}
         onSubmit={submit}
         onDirtyChange={(next) => {
-          if (active.current !== session) return
-          if (next) edits.current++
-          setDirty(next)
+          if (active.current === session) setDirty(next)
         }}
         className={cn('flex flex-col gap-4', className)}
       >
-        {children}
+        {/* No edits while saving: they would be lost when the dialog closes, or saved twice if it stayed open. */}
+        <div className="contents" inert={pending}>
+          {children}
+        </div>
         {/* Keyed so a new message replaces the element instead of writing into a translated text node. */}
         <ModalFooter error={failure && <span key={String(failure.message)}>{failure.message}</span>}>
-          <DialogClose render={<Button variant="secondary" disabled={pending} />}>{l.cancel}</DialogClose>
-          <FormSubmit loading={pending} disabled={submitDisabled} variant={submitTone === 'default' ? 'primary' : submitTone}>
+          <DialogClose render={<Button variant="secondary" disabled={locked} />}>{l.cancel}</DialogClose>
+          <FormSubmit loading={locked} disabled={submitDisabled} variant={submitTone === 'default' ? 'primary' : submitTone}>
             {l.submit}
           </FormSubmit>
         </ModalFooter>

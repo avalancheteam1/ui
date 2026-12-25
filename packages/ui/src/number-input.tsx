@@ -2,7 +2,7 @@
 
 import { NumberField } from '@base-ui/react/number-field'
 import { Minus, Plus } from 'lucide-react'
-import { controlClasses, useFieldControlProps } from './field'
+import { controlClasses, useFieldControlProps, useFormEdit } from './field'
 import { useLabels } from './labels'
 import { cn } from './utils'
 
@@ -41,12 +41,11 @@ export function NumberInput({ size = 'md', invalid, className, labels: labelOver
     'aria-invalid': invalid || undefined,
   } as FieldBits)
   const { name: _n, disabled: _d, ...numberProps } = props
+  const edit = useFormEdit(props.name, onValueChange)
   void _n
   void _d
   return (
-    <NumberField.Root {...numberProps} id={f.id} name={f.name} disabled={f.disabled} required={f.required} onValueChange={(v) => {
-        onValueChange?.(v)
-      }}>
+    <NumberField.Root {...numberProps} id={f.id} name={f.name} disabled={f.disabled} required={f.required} onValueChange={(v) => edit(v)}>
       <NumberField.Group
         className={cn(
           controlClasses,

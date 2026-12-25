@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cloneElement, type ComponentProps, type ReactElement } from 'react'
-import { cn } from './utils'
+import { cn, textRuns } from './utils'
 
 export const badgeVariants = cva(
   'inline-flex items-center gap-1 rounded-pill border border-transparent px-2.5 py-0.5 text-xs font-medium whitespace-nowrap [&>svg]:size-3 [&>svg]:shrink-0',
@@ -39,10 +39,13 @@ export interface BadgeProps extends ComponentProps<'span'>, VariantProps<typeof 
 }
 
 /** Small status label. Tone: neutral, accent, info, success, warning, danger, or cat-1..cat-8 for categories; variant: soft (tinted fill) or outline. */
-export function Badge({ tone, variant, className, render, ...props }: BadgeProps) {
+export function Badge({ tone, variant, className, render, children, ...props }: BadgeProps) {
+  // Own element per text run once text sits next to something else: page translation detaches bare text nodes, which
+  // crashes React when a sibling icon toggles. A lone text has no sibling.
+  const content = typeof children === 'object' ? textRuns(children) : children
   const classes = cn(badgeVariants({ tone, variant }), className)
-  if (render) return cloneElement(render, { ...props, className: cn(classes, render.props.className) } as Partial<{ className: string }>)
-  return <span {...props} className={classes} />
+  if (render) return cloneElement(render, { ...props, ...(children !== undefined && { children: content }), className: cn(classes, render.props.className) } as Partial<{ className: string }>)
+  return <span {...props} className={classes}>{content}</span>
 }
 
 // A badge is not interactive: `Tooltip` gives it a focusable wrapper so the tooltip is reachable by keyboard.

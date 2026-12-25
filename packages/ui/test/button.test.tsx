@@ -11,7 +11,7 @@ describe('Button', () => {
     expect(onClick).toHaveBeenCalledTimes(1)
   })
 
-  it('loading sets aria-busy and disabled and does not fire clicks', async () => {
+  it('loading sets aria-busy, keeps the focus and does not fire clicks', async () => {
     const onClick = vi.fn()
     render(
       <Button loading onClick={onClick}>
@@ -20,7 +20,9 @@ describe('Button', () => {
     )
     const button = screen.getByRole('button', { name: /Save/ })
     expect(button).toHaveAttribute('aria-busy', 'true')
-    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    button.focus()
+    expect(button).toHaveFocus()
     await userEvent.click(button)
     expect(onClick).not.toHaveBeenCalled()
   })
